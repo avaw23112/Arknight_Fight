@@ -1,0 +1,49 @@
+﻿using System;
+using Core.InputSystem.InputEventSwitcher;
+using LayerBase.DI.Options;
+using UnityEngine;
+
+namespace Core.InputSystem
+{
+    public class InputLayer :IDisposable,IUpdate
+    {
+        PlayerController playerController;
+        PlayerInputSystem playerInputSystem;
+        UIInputSystem uiInputSystem;
+        
+        CharacterControlEventSwitcher characterControlEventSwitcher;
+        UIControlEventSwitcher uiControlEventSwitcher;
+        
+        public InputLayer()
+        {
+            playerController = new PlayerController();
+            playerInputSystem = new PlayerInputSystem(playerController);
+            uiInputSystem = new UIInputSystem(playerController);
+            characterControlEventSwitcher = new CharacterControlEventSwitcher(playerInputSystem);
+            
+        }
+        public void Dispose()
+        {
+            playerInputSystem.Dispose();
+            uiInputSystem.Dispose();
+        }
+        public void SwitchToUI()
+        {
+            uiInputSystem.Enable();
+            playerInputSystem.Dispose();
+        }
+        public void SwitchToPlayer()
+        {
+            playerInputSystem.Enable();
+            uiInputSystem.Dispose();
+        }
+        
+        /// <summary>
+        /// 根据输入系统中的状态值，决定发送的事件
+        /// </summary>
+        public void Update()
+        {
+            characterControlEventSwitcher.Update();
+        }
+    }
+}

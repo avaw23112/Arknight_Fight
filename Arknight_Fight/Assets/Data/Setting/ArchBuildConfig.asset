@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d63caa852e8d6f14ea836e79a13be7fc, type: 3}
+  m_Name: ArchBuildConfig
+  m_EditorClassIdentifier: 
+  compilePipeLineSetting:
+    preBuildProcessors:
+    - "\u70ED\u66F4\u65B0\u73AF\u5883\u9A8C\u8BC1\u5668"
+    - "\u6E05\u7406\u65E7\u70ED\u66F4\u65B0DLL"
+    postProcessors:
+    - "\u534E\u4F57\u70ED\u66F4\u65B0\u7A0B\u5E8F\u96C6\u5BFC\u51FA\u5668"
+    - "DLL \u5BFC\u51FA\u5668"
+    globalPostProcessors:
+    - "\u8865\u5145\u5143\u6570\u636Edll\u5BFC\u51FA\u5668"
+    - "\u81EA\u52A8\u91CD\u5EFA\u7F16\u8F91\u5668\u73AF\u5883"
+    postExportDir: Assets/HybridCLRGenerate/HotFixDll
+    postExportSuffix: .bytes
+    weaverPaths:
+    - D:/unity project/ArchFrameworkForUnity/ArchFramework/Assets/Packages/PropertyChanged.Fody/PropertyChanged.Fody.dll
+  buildSetting:
+    MetaDllPath: Assets/HybridCLRGenerate/MetaDataDll
+    HotFixDllPath: Assets/HybridCLRGenerate/HotFixDll
+    buildMode: 0
+    hotReloadAssemblies:
+    - Code.Logic
+    isolated:
+    - assemblyName: Code.Config
+      outputDir: D:/unity project/WitcherFight/WitcherFight/Library/ScriptAssemblies
+      sourceDirs:
+      - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Config
+      additionalDefines: []
+      additionalReferences: []
+      useEngineModules: 1
+      editorAssembly: 0
+    - assemblyName: Code.Model
+      outputDir: D:/unity project/WitcherFight/WitcherFight/Library/ScriptAssemblies
+      sourceDirs:
+      - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Model
+      additionalDefines: []
+      additionalReferences: []
+      useEngineModules: 1
+      editorAssembly: 0
+    - assemblyName: Code.Logic
+      outputDir: D:\unity project\WitcherFight\WitcherFight\Library\ScriptAssemblies
+      sourceDirs:
+      - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Logic
+      additionalDefines: []
+      additionalReferences: []
+      useEngineModules: 1
+      editorAssembly: 0
+    fullLink:
+      assemblyName: Game.FullLink
+      outputDir: 
+      sourceDirs: []
+      additionalDefines: []
+      additionalReferences: []
+      useEngineModules: 1
+      editorAssembly: 0
+  systemBuildSetting:
+    pureAwakeSystems:
+    - Arch.CommendBufferComponentAwakeSystem
+    - Arch.EntityBindingSystem
+    reactiveAwakeSystems: []
+    updateSystems:
+    - Codes.Logic.Test3System
+    lateUpdateSystems:
+    - Arch.CommendBufferComponentLateUpdateSystem
+    pureDestroySystems: []
+    reactiveDestroySystems:
+    - Arch.CommendBufferComponentAwakeSystem
+    - Arch.EntityBindingSystem
