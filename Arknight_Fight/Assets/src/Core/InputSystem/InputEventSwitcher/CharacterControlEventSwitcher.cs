@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using Core.InputSystem.CharacterControlEvent;
+using Events;
+using UnityEngine;
 
 namespace Core.InputSystem.InputEventSwitcher
 {
@@ -91,70 +93,79 @@ namespace Core.InputSystem.InputEventSwitcher
 
         public void OnCharacterInteract()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerInteractEvent());
         }
         
         public void OnCallUI()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerCallUIEvent());
         }
         public void OnCharacterLook(Vector2 LookDelta)
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerLookEvent()
+            {
+                LookDelta =  LookDelta
+            });
         }
         
         public void OnCharacterMove(float MoveAmount,Vector2 MoveVector)
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerMoveEvent()
+            {
+                MoveAmount =  MoveAmount,
+                MoveVector =  MoveVector
+            });
         }
         
         public void OnCharacterJump()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerJumpEvent());
         }
         
         public void OnCharacterCrouch()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerCrouchEvent());
         }
         
         //点按左键攻击
         public void OnCharacterAttack()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerAttack1Event());
         }
         
         //攻击准备姿势
         public void OnCharacterPrepareAttack()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerPrepareAttack1Event());
         }
         
         //蓄力左键攻击
         public void OnCharacterChargeAttack()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerChargeAttack1Event());
         }
 
         public void OnCharacterBlockingOrAim()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerBlockingOrAimEvent());
         }
         
         //防守的同时攻击
         public void OnCharacterCounterattack()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerCounterattackEvent());
         }
+        
         //点按角色技能1
         public void OnCharacterSkill1()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerSkill1Event());
         }
+        
         //点按角色技能2
         public void OnCharacterSkill2()
         {
-            
+            HU_EVENTBUS.Publish(new LocalPlayerSkill2Event());
         }
     }
 }

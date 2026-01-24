@@ -11,11 +11,11 @@ namespace Events
 	{
 		public void Handle()
 		{
-			HU_EventBus.Subscribe<T>(Run);
+			HU_EVENTBUS.Subscribe<T>(Run);
 		}
 		public void Release()
 		{
-			HU_EventBus.Unsubscribe<T>(Run);
+			HU_EVENTBUS.Unsubscribe<T>(Run);
 		}
 		public abstract void Run(T value);
 	}

@@ -36,11 +36,11 @@ namespace Arch.Runtime
 			{
 				await Initialize();
 
-				// ·¢²¼AOTÊÂ¼þ
+				// ï¿½ï¿½ï¿½ï¿½AOTï¿½Â¼ï¿½
 				ApplicationStartHandler.ApplicationStart();
 
-				// ·¢²¼ÈÈ¸üÐÂÊÂ¼þ
-				HU_EventBus.Publish(new GameStartEvent());
+				// ï¿½ï¿½ï¿½ï¿½ï¿½È¸ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
+				HU_EVENTBUS.Publish(new GameStartEvent());
 			}
 			catch (Exception e)
 			{
@@ -50,7 +50,7 @@ namespace Arch.Runtime
 
 		private static async UniTask Initialize()
 		{
-			//DIÈÝÆ÷×¢²á
+			//DIï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½
 			ArchKernel.Init(new UnityBootstrapModule());
 			ILoadProgress loadProgress = ArchKernel.Resolve<ILoadProgress>();
 			// Init logging
@@ -68,7 +68,7 @@ namespace Arch.Runtime
 
 			loadProgress.Report(0.4f);
 			// Register events
-			HU_EventBus.RegisterEvents();
+			HU_EVENTBUS.RegisterEvents();
 
 			// Register components and serializers
 			ComponentRegistryExtensions.RegisterAllComponents();
@@ -78,7 +78,7 @@ namespace Arch.Runtime
 			Attributes.Collector.CollectBaseAttributes();
 			Attributes.Attributes.RegisterAttributeSystems();
 
-			//ÓÐÁË»ù´¡ÊôÐÔºó£¬×¢²áÓÃÊôÐÔ±ê¼ÇµÄ·þÎñ
+			//ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôºï¿½×¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô±ï¿½ÇµÄ·ï¿½ï¿½ï¿½
 			ArchKernel.InitServiceMarked();
 
 			// Net init (set local ClientId and start session)

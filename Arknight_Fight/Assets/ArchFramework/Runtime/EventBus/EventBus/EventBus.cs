@@ -8,9 +8,9 @@ using System.Runtime.CompilerServices;
 namespace Events
 {
 	/// <summary>
-	/// ÏûÏ¢¹ÜµÀµÄ·¢²¼Õß
+	/// ï¿½ï¿½Ï¢ï¿½Üµï¿½ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½
 	/// </summary>
-	public partial class HU_EventBus : Singleton<HU_EventBus>
+	public partial class HU_EVENTBUS : Singleton<HU_EVENTBUS>
 	{
 		private const int MAX_DEPTH = 0;
 
@@ -20,7 +20,7 @@ namespace Events
 			public static int publishDepth;
 		}
 
-		//±£³ÖÒýÓÃ·ÀGC
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã·ï¿½GC
 		private List<IEvent> Events = new List<IEvent>();
 
 		public static void Subscribe<T>(Action<T> handler) where T : struct
@@ -38,11 +38,11 @@ namespace Events
 		{
 			if (Handlers<T>.publishDepth++ > MAX_DEPTH)
 			{
-				throw new InvalidOperationException($"µÝ¹é´¥·¢ÊÂ¼þ {typeof(T).Name} ±»½ûÖ¹");
+				throw new InvalidOperationException($"ï¿½Ý¹é´¥ï¿½ï¿½ï¿½Â¼ï¿½ {typeof(T).Name} ï¿½ï¿½ï¿½ï¿½Ö¹");
 			}
 			if (Handlers<T>.actions.Count == 0)
 			{
-				throw new NullReferenceException($"Ã»ÓÐ¹ØÓÚ {typeof(T).Name} µÄÊÂ¼þ´¦ÀíÆ÷");
+				throw new NullReferenceException($"Ã»ï¿½Ð¹ï¿½ï¿½ï¿½ {typeof(T).Name} ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 			}
 			try
 			{
@@ -59,7 +59,7 @@ namespace Events
 		}
 
 		/// <summary>
-		/// ×¢²áÈ«²¿ÊÂ¼þ
+		/// ×¢ï¿½ï¿½È«ï¿½ï¿½ï¿½Â¼ï¿½
 		/// </summary>
 		public static void RegisterEvents()
 		{
@@ -89,11 +89,11 @@ namespace Events
 					var aEventInstance = Activator.CreateInstance(aEvent) as IEvent;
 					if (aEventInstance == null)
 					{
-						throw new Exception("´´½¨ÊÂ¼þÊµÀýÊ§°Ü");
+						throw new Exception("ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Êµï¿½ï¿½Ê§ï¿½ï¿½");
 					}
 					if (genericArgs.Length <= 0)
 					{
-						throw new Exception("ÊÂ¼þÀàÐÍ²ÎÊý²»×ã");
+						throw new Exception("ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Í²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 					}
 					aEventInstance.Handle();
 					Instance.Events.Add(aEventInstance);

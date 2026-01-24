@@ -54,7 +54,7 @@ namespace Arch.Editor
 		private static void HotReloadInternal()
 		{
 			//注册事件总线
-			HU_EventBus.RegisterEvents();
+			HU_EVENTBUS.RegisterEvents();
 
 			//调度特性处理系统
 			Attributes.Attributes.RemoveMapping();

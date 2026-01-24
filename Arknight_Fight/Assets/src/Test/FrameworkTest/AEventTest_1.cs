@@ -8,8 +8,8 @@ namespace Assets.Scripts.Test
 		// Use this for initialization
 		private void Start()
 		{
-			HU_EventBus.RegisterEvents();
-			HU_EventBus.Publish<AEventTest_1Event>(new AEventTest_1Event() { num = 10 });
+			HU_EVENTBUS.RegisterEvents();
+			HU_EVENTBUS.Publish<AEventTest_1Event>(new AEventTest_1Event() { num = 10 });
 		}
 
 		// Update is called once per frame

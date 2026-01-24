@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Events
 {
-	public partial class HU_EventBus
+	public partial class HU_EVENTBUS
 	{
 		private static class ActorRPCHandlers<Actor, Request, Response>
 		{

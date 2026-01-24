@@ -1,7 +1,6 @@
 ﻿using System;
 using Core.InputSystem.InputEventSwitcher;
 using LayerBase.DI.Options;
-using UnityEngine;
 
 namespace Core.InputSystem
 {
@@ -20,7 +19,7 @@ namespace Core.InputSystem
             playerInputSystem = new PlayerInputSystem(playerController);
             uiInputSystem = new UIInputSystem(playerController);
             characterControlEventSwitcher = new CharacterControlEventSwitcher(playerInputSystem);
-            
+            uiControlEventSwitcher = new UIControlEventSwitcher(playerInputSystem);
         }
         public void Dispose()
         {
@@ -44,6 +43,7 @@ namespace Core.InputSystem
         public void Update()
         {
             characterControlEventSwitcher.Update();
+            uiControlEventSwitcher.Update();
         }
     }
 }
