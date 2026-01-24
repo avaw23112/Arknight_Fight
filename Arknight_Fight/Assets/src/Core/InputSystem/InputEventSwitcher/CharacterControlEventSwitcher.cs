@@ -61,7 +61,7 @@ namespace Core.InputSystem.InputEventSwitcher
             {
                 OnCharacterBlockingOrAim();
                 //防守反击
-                if (playerInputSystem.IsAttack1Pressed)
+                if (playerInputSystem.IsAttack1AfterAttack2)
                 {
                     OnCharacterCounterattack();
                 }
@@ -73,8 +73,7 @@ namespace Core.InputSystem.InputEventSwitcher
                     //攻击准备
                     OnCharacterPrepareAttack();
                 }
-                
-                if (playerInputSystem.IsAttack1Released)
+                else if (playerInputSystem.IsAttack1Released)
                 {
                     //蓄力攻击
                     if (playerInputSystem.IsAttack1LongPressed)

@@ -41,6 +41,9 @@ namespace Core.InputSystem
         bool skill1LongPressed;
         bool skill2ShortPressed;
         bool skill2LongPressed;
+
+        bool attack1AfterAttack2;
+        bool attack2AfterAttack1;
         
         bool isCallUI;
 
@@ -98,6 +101,9 @@ namespace Core.InputSystem
         public bool IsSkill1LongPressed => skill1LongPressed;
         public bool IsSkill2ShortPressed => skill2ShortPressed;
         public bool IsSkill2LongPressed => skill2LongPressed;
+
+        public bool IsAttack1AfterAttack2 => attack1AfterAttack2;
+        public bool IsAttack2AfterAttack1 => attack2AfterAttack1;
         
         /// <summary>
         /// Clear per-frame short/long/release flags while keeping held state.
@@ -127,6 +133,9 @@ namespace Core.InputSystem
             skill1LongPressed = false;
             skill2ShortPressed = false;
             skill2LongPressed = false;
+
+            attack1AfterAttack2 = false;
+            attack2AfterAttack1 = false;
             
             isCallUI = false;
         }
@@ -155,11 +164,19 @@ namespace Core.InputSystem
         }
         public void OnAttack1(InputAction.CallbackContext context)
         {
+            if (context.started && attack2PressedTime >= 0f)
+            {
+                attack1AfterAttack2 = true;
+            }
             HandlePress(context, ref attack1Pressed, ref attack1ShortPressed, ref attack1LongPressed, ref attack1Released, ref attack1PressedTime);
         }
 
         public void OnAttack2(InputAction.CallbackContext context)
         {
+            if (context.started && attack1PressedTime >= 0f)
+            {
+                attack2AfterAttack1 = true;
+            }
             HandlePress(context, ref attack2Pressed, ref attack2ShortPressed, ref attack2LongPressed, ref attack2Released, ref attack2PressedTime);
         }
 
