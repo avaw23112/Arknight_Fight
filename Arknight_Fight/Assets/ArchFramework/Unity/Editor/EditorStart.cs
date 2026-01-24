@@ -62,6 +62,11 @@ public class EditorStart
 			.Target("Code.Logic")
 			.AddSourceFolder(@"Codes\Logic")
 			.Apply();
+		CsprojPatcher
+			.Begin()
+			.Target("Code.Config")
+			.AddSourceFolder(@"Codes\Config")
+			.Apply();
 	}
 
 	public static void BuildEditorEnvironment()

@@ -34,37 +34,6 @@ namespace Core.InputSystem.InputEventSwitcher
                 OnCharacterSkill2();
             }
             
-            //格挡和瞄准优先于攻击
-            if (playerInputSystem.IsAttack2Pressed)
-            {
-                OnCharacterBlockingOrAim();
-                //防守反击
-                if (playerInputSystem.IsAttack2Pressed && playerInputSystem.IsAttack1Pressed)
-                {
-                    OnCharacterCounterattack();
-                }
-            }
-            //攻击：输入系统已提供长按/短按状态（移动和视角除外）
-            else if(playerInputSystem.IsAttack1Pressed)
-            {
-                //攻击准备
-                OnCharacterPrepareAttack();
-            }
-
-            if (playerInputSystem.IsAttack1Released)
-            {
-                //蓄力攻击
-                if (playerInputSystem.IsAttack1LongPressed)
-                {
-                    OnCharacterChargeAttack();
-                }
-                //点按攻击
-                else if (playerInputSystem.IsAttack1ShortPressed)
-                {
-                    OnCharacterAttack();
-                }
-            }
-            
             //跳的优先级高于蹲
             if (playerInputSystem.IsJumpPressed)
             {
@@ -86,7 +55,40 @@ namespace Core.InputSystem.InputEventSwitcher
             {
                 OnCharacterInteract();
             }
-            
+
+            //格挡和瞄准优先于攻击
+            if (playerInputSystem.IsAttack2Pressed)
+            {
+                OnCharacterBlockingOrAim();
+                //防守反击
+                if (playerInputSystem.IsAttack1Pressed)
+                {
+                    OnCharacterCounterattack();
+                }
+            }
+            else 
+            {
+                if (playerInputSystem.IsAttack1Pressed)
+                {
+                    //攻击准备
+                    OnCharacterPrepareAttack();
+                }
+                
+                if (playerInputSystem.IsAttack1Released)
+                {
+                    //蓄力攻击
+                    if (playerInputSystem.IsAttack1LongPressed)
+                    {
+                        OnCharacterChargeAttack();
+                    }
+                    //点按攻击
+                    else if (playerInputSystem.IsAttack1ShortPressed)
+                    {
+                        OnCharacterAttack();
+                    }
+                }
+            }
+           
             // 仅清理当帧的点按/长按标记
             playerInputSystem.Reset();
         }

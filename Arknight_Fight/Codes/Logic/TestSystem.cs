@@ -13,7 +13,8 @@ namespace Codes.Logic
 			ArchLog.LogDebug("99999");
 		}
 	}
-
+	
+	[Forget]
 	[System]
 	internal class Test3System : IPureUpdate
 	{

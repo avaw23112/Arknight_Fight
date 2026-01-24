@@ -108,14 +108,6 @@ namespace Core.InputSystem
             moveAmount = 0f;
             lookDelta = Vector2.zero;
 
-            attack1Pressed = false;
-            attack2Pressed = false;
-            interactPressed = false;
-            crouchPressed = false;
-            jumpPressed = false;
-            skill1Pressed = false;
-            skill2Pressed = false;
-            
             attack1Released = false;
             attack2Released = false;
             
@@ -229,6 +221,7 @@ namespace Core.InputSystem
             if (context.canceled)
             {
                 released = true;
+                isPressed = false;
                 float duration = pressedTime < 0f ? 0f : Time.time - pressedTime;
                 if (duration < HoldThreshold)
                 {

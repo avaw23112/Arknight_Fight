@@ -12,6 +12,7 @@ namespace Core.InputSystem
         
         CharacterControlEventSwitcher characterControlEventSwitcher;
         UIControlEventSwitcher uiControlEventSwitcher;
+        bool isUIInput;
         
         public InputLayer()
         {
@@ -19,7 +20,7 @@ namespace Core.InputSystem
             playerInputSystem = new PlayerInputSystem(playerController);
             uiInputSystem = new UIInputSystem(playerController);
             characterControlEventSwitcher = new CharacterControlEventSwitcher(playerInputSystem);
-            uiControlEventSwitcher = new UIControlEventSwitcher(playerInputSystem);
+            uiControlEventSwitcher = new UIControlEventSwitcher(uiInputSystem);
         }
         public void Dispose()
         {
@@ -28,11 +29,13 @@ namespace Core.InputSystem
         }
         public void SwitchToUI()
         {
+            isUIInput = true;
             uiInputSystem.Enable();
             playerInputSystem.Dispose();
         }
         public void SwitchToPlayer()
         {
+            isUIInput = false;
             playerInputSystem.Enable();
             uiInputSystem.Dispose();
         }
@@ -42,8 +45,14 @@ namespace Core.InputSystem
         /// </summary>
         public void Update()
         {
-            characterControlEventSwitcher.Update();
-            uiControlEventSwitcher.Update();
+            if (isUIInput)
+            {
+                uiControlEventSwitcher.Update();
+            }
+            else
+            {
+                characterControlEventSwitcher.Update();
+            }
         }
     }
 }
