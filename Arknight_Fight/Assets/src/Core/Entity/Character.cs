@@ -64,7 +64,7 @@ namespace Core.Entity
             //将所有管线合并
             var pipeline = CharacterValueInjectPipeline.Merge(equipPipeline,talentPipeline);
             //运行管线
-            var characterValue =  pipeline.Inject(this);
+            var characterValue =  pipeline.Inject( this);
             //创建实体
             
         }

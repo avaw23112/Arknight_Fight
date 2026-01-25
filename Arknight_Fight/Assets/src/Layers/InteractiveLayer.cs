@@ -5,7 +5,7 @@ using LayerBase.Layers;
 
 namespace Layers
 {
-    public class InteractiveLayer : Layer
+    public partial class InteractiveLayer : Layer
     {
         InputLayer inputLayer;
 

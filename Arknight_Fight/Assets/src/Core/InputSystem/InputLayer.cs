@@ -1,10 +1,13 @@
 ﻿using System;
 using Core.InputSystem.InputEventSwitcher;
+using LayerBase.DI;
 using LayerBase.DI.Options;
+using LayerBase.Layers;
+using Layers;
 
 namespace Core.InputSystem
 {
-    public class InputLayer :IDisposable,IUpdate
+    internal class InputLayer :IDisposable,IUpdate
     {
         PlayerController playerController;
         PlayerInputSystem playerInputSystem;
@@ -54,5 +57,7 @@ namespace Core.InputSystem
                 characterControlEventSwitcher.Update();
             }
         }
+
+    
     }
 }

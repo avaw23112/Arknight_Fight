@@ -67,7 +67,7 @@ namespace InjectPipeline
         /// </summary>
         /// <param name="object"></param>
         /// <returns></returns>
-        public T Inject(T @object)
+        public T Inject( T @object)
         {
             T deepCopyObject = @object.Clone();
             // initialize all injectors
