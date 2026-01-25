@@ -1,5 +1,6 @@
 using Core.InputSystem.UIControlEvent;
 using Events;
+using LayerBase.DI;
 using UnityEngine;
 
 namespace Core.InputSystem.InputEventSwitcher
@@ -7,12 +8,14 @@ namespace Core.InputSystem.InputEventSwitcher
     public class UIControlEventSwitcher
     {
         UIInputSystem uiInputSystem;
-
-        public UIControlEventSwitcher(UIInputSystem UIInputSystem)
+         IService layerContainer;
+ 
+        public UIControlEventSwitcher(UIInputSystem UIInputSystem,IService layerContainer)
         {
-            uiInputSystem = UIInputSystem;
+            this.uiInputSystem = UIInputSystem;
+            this.layerContainer = layerContainer;
         }
-        
+  
         public void Update()
         {
             if (uiInputSystem.NavigateAmount > 0.1f)
@@ -105,93 +108,127 @@ namespace Core.InputSystem.InputEventSwitcher
 
         public void OnNavigate(Vector2 NavigateVector, float NavigateAmount)
         {
-            HU_EVENTBUS.Publish(new LocalUINavigateEvent
+            layerContainer.Drop(new LocalUINavigateEvent
             {
                 NavigateVector = NavigateVector,
                 NavigateAmount = NavigateAmount
             });
+            //HU_EVENTBUS.Publish(new LocalUINavigateEvent
+            //{
+            //    NavigateVector = NavigateVector,
+            //    NavigateAmount = NavigateAmount
+            //});
         }
 
         public void OnSubmit()
         {
-            HU_EVENTBUS.Publish(new LocalUISubmitEvent());
+            layerContainer.Drop(new LocalUISubmitEvent());
+            //HU_EVENTBUS.Publish(new LocalUISubmitEvent());
         }
 
         public void OnSubmitLong()
         {
-            HU_EVENTBUS.Publish(new LocalUILongSubmitEvent());
+            layerContainer.Drop(new LocalUILongSubmitEvent());
+            //HU_EVENTBUS.Publish(new LocalUILongSubmitEvent());
         }
 
         public void OnCancel()
         {
-            HU_EVENTBUS.Publish(new LocalUICancelEvent());
+            layerContainer.Drop(new LocalUICancelEvent());
+            //HU_EVENTBUS.Publish(new LocalUICancelEvent());
         }
 
         public void OnCancelLong()
         {
-            HU_EVENTBUS.Publish(new LocalUILongCancelEvent());
+            layerContainer.Drop(new LocalUILongCancelEvent());
+            //HU_EVENTBUS.Publish(new LocalUILongCancelEvent());
         }
 
         public void OnClick()
         {
-            HU_EVENTBUS.Publish(new LocalUIClickEvent());
+            layerContainer.Drop(new LocalUIClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUIClickEvent());
         }
 
         public void OnClickLong()
         {
-            HU_EVENTBUS.Publish(new LocalUILongClickEvent());
+            layerContainer.Drop(new LocalUILongClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUILongClickEvent());
         }
 
         public void OnRightClick()
         {
-            HU_EVENTBUS.Publish(new LocalUIRightClickEvent());
+            layerContainer.Drop(new LocalUIRightClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUIRightClickEvent());
         }
 
         public void OnRightClickLong()
         {
-            HU_EVENTBUS.Publish(new LocalUILongRightClickEvent());
+            layerContainer.Drop(new LocalUILongRightClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUILongRightClickEvent());
         }
 
         public void OnMiddleClick()
         {
-            HU_EVENTBUS.Publish(new LocalUIMiddleClickEvent());
+            layerContainer.Drop(new LocalUIMiddleClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUIMiddleClickEvent());
         }
 
         public void OnMiddleClickLong()
         {
-            HU_EVENTBUS.Publish(new LocalUILongMiddleClickEvent());
+            layerContainer.Drop(new LocalUILongMiddleClickEvent());
+            //HU_EVENTBUS.Publish(new LocalUILongMiddleClickEvent());
         }
 
         public void OnPoint(Vector2 Position)
         {
-            HU_EVENTBUS.Publish(new LocalUIPointEvent
+            layerContainer.Drop(new LocalUIPointEvent
             {
                 Position = Position
             });
+            //HU_EVENTBUS.Publish(new LocalUIPointEvent
+            //{
+            //    Position = Position
+            //});
         }
 
         public void OnScroll(Vector2 ScrollDelta)
         {
-            HU_EVENTBUS.Publish(new LocalUIScrollEvent
-            {
-                ScrollDelta = ScrollDelta
-            });
+            layerContainer.Drop(new LocalUIScrollEvent
+                {
+                    ScrollDelta = ScrollDelta
+                }
+            );
+            //HU_EVENTBUS.Publish(new LocalUIScrollEvent
+            //{
+            //    ScrollDelta = ScrollDelta
+            //});
         }
 
         public void OnTrackedDevicePosition(Vector3 Position)
         {
-            HU_EVENTBUS.Publish(new LocalUITrackedDevicePositionEvent
+            layerContainer.Drop(new LocalUITrackedDevicePositionEvent
             {
                 Position = Position
             });
+            //HU_EVENTBUS.Publish(new LocalUITrackedDevicePositionEvent
+            //{
+            //    Position = Position
+            //});
         }
 
         public void OnTrackedDeviceOrientation(Quaternion Orientation)
         {
-            HU_EVENTBUS.Publish(new LocalUITrackedDeviceOrientationEvent
+            layerContainer.Drop(new LocalUITrackedDeviceOrientationEvent
             {
                 Orientation = Orientation
             });
+            //HU_EVENTBUS.Publish(new LocalUITrackedDeviceOrientationEvent
+            //{
+            //    Orientation = Orientation
+            //});
         }
+
+        
     }
 }

@@ -15,6 +15,7 @@ namespace Assets.src.Application
 			        .Push(new CoreLayer())
 			        .Push(new NetLayer())
 			        .SetLogTracing((msg)=>ArchLog.LogDebug(msg))
+			        .SetRelease()
 			        .Build();
 		}
 

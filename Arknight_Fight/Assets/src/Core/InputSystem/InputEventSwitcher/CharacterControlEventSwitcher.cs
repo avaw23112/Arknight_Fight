@@ -1,16 +1,21 @@
 ﻿using Core.InputSystem.CharacterControlEvent;
 using Events;
+using LayerBase.DI;
+using LayerBase.Layers;
+using Layers;
 using UnityEngine;
 
 namespace Core.InputSystem.InputEventSwitcher
 {
-    public class CharacterControlEventSwitcher
+    public class CharacterControlEventSwitcher 
     {
         PlayerInputSystem playerInputSystem;
-
-        public CharacterControlEventSwitcher(PlayerInputSystem PlayerInputSystem)
+        IService layerContainer;
+        
+        public CharacterControlEventSwitcher(PlayerInputSystem PlayerInputSystem,IService layerContainer)
         {
             this.playerInputSystem = PlayerInputSystem;
+            this.layerContainer = layerContainer;
         }
         public void Update()
         {
@@ -94,79 +99,101 @@ namespace Core.InputSystem.InputEventSwitcher
 
         public void OnCharacterInteract()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerInteractEvent());
+            layerContainer.Drop(new LocalPlayerInteractEvent());            
+            //HU_EVENTBUS.Publish(new LocalPlayerInteractEvent());
         }
         
         public void OnCallUI()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerCallUIEvent());
+            layerContainer.Drop(new LocalPlayerCallUIEvent());
+            //HU_EVENTBUS.Publish(new LocalPlayerCallUIEvent());
         }
         public void OnCharacterLook(Vector2 LookDelta)
         {
-            HU_EVENTBUS.Publish(new LocalPlayerLookEvent()
+            layerContainer.Drop(new LocalPlayerLookEvent()
             {
                 LookDelta =  LookDelta
             });
+            //HU_EVENTBUS.Publish(new LocalPlayerLookEvent()
+            //{
+            //    LookDelta =  LookDelta
+            //});
         }
         
         public void OnCharacterMove(float MoveAmount,Vector2 MoveVector)
         {
-            HU_EVENTBUS.Publish(new LocalPlayerMoveEvent()
+            layerContainer.Drop(new LocalPlayerMoveEvent()
             {
                 MoveAmount =  MoveAmount,
                 MoveVector =  MoveVector
             });
+            //HU_EVENTBUS.Publish(new LocalPlayerMoveEvent()
+            //{
+            //    MoveAmount =  MoveAmount,
+            //    MoveVector =  MoveVector
+            //});
         }
         
         public void OnCharacterJump()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerJumpEvent());
+            layerContainer.Drop(new LocalPlayerJumpEvent());
+            //HU_EVENTBUS.Publish(new LocalPlayerJumpEvent());
         }
         
         public void OnCharacterCrouch()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerCrouchEvent());
+            layerContainer.Drop(new LocalPlayerCrouchEvent());
+            //HU_EVENTBUS.Publish(new LocalPlayerCrouchEvent());
         }
         
         //点按左键攻击
         public void OnCharacterAttack()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerAttack1Event());
+            layerContainer.Drop(new LocalPlayerAttack1Event());
+            //HU_EVENTBUS.Publish(new LocalPlayerAttack1Event());
         }
         
         //攻击准备姿势
         public void OnCharacterPrepareAttack()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerPrepareAttack1Event());
+            layerContainer.Drop(new LocalPlayerPrepareAttack1Event());
+            //HU_EVENTBUS.Publish(new LocalPlayerPrepareAttack1Event());
         }
         
         //蓄力左键攻击
         public void OnCharacterChargeAttack()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerChargeAttack1Event());
+            layerContainer.Drop(new LocalPlayerChargeAttack1Event());
+            //HU_EVENTBUS.Publish(new LocalPlayerChargeAttack1Event());
         }
 
         public void OnCharacterBlockingOrAim()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerBlockingOrAimEvent());
+            layerContainer.Drop(new LocalPlayerBlockingOrAimEvent());
+            //HU_EVENTBUS.Publish(new LocalPlayerBlockingOrAimEvent());
         }
         
         //防守的同时攻击
         public void OnCharacterCounterattack()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerCounterattackEvent());
+            layerContainer.Drop(new LocalPlayerCounterattackEvent());
+            //HU_EVENTBUS.Publish(new LocalPlayerCounterattackEvent());
         }
         
         //点按角色技能1
         public void OnCharacterSkill1()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerSkill1Event());
+            layerContainer.Drop(new LocalPlayerSkill1Event());
+            //HU_EVENTBUS.Publish(new LocalPlayerSkill1Event());
         }
         
         //点按角色技能2
         public void OnCharacterSkill2()
         {
-            HU_EVENTBUS.Publish(new LocalPlayerSkill2Event());
+            layerContainer.Drop(new LocalPlayerSkill2Event());
+            //HU_EVENTBUS.Publish(new LocalPlayerSkill2Event());
         }
+
+   
     }
 }
