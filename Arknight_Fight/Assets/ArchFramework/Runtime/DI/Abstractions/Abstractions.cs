@@ -34,13 +34,13 @@ namespace Arch.DI
 	}
 
 	// 模块接口：模块化注册的入口
-	public interface IService
+	public interface IFrameworkService
 	{
 		void ConfigureServices(IServiceCollection services);
 	}
 
 	// 标记属性：用于字段、属性、构造函数的自动注入
 	[AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Field | AttributeTargets.Property)]
-	public sealed class InjectAttribute : Attribute
+	public sealed class FrameworkInjectAttribute : Attribute
 	{ }
 }

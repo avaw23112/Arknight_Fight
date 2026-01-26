@@ -2,7 +2,7 @@
 
 namespace Layers
 {
-    public class ApplicationLayer : Layer
+    public class GraphLayer : Layer
     {
      
     }

@@ -15,6 +15,11 @@ namespace Core.InputSystem.CharacterControlEvent
         
     }
 
+    public struct LocalPlayerDodgeEvent
+    {
+        public Vector2 DodgeLocalDirection;
+    }
+
     public struct LocalPlayerLookEvent
     {
         public Vector2 LookDelta;

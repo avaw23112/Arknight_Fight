@@ -4,7 +4,7 @@ using Assets.src.AOT.ECS.SystemScheduler;
 
 namespace Arch.DI
 {
-	public class UnityBootstrapModule : IService
+	public class UnityBootstrapModule : IFrameworkService
 	{
 		public void ConfigureServices(IServiceCollection services)
 		{

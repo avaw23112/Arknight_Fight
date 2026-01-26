@@ -1,5 +1,5 @@
-﻿using Arch;
-using Arch.Tools;
+﻿using System;
+using Core.Core.StateMachine;
 using Core.Equip;
 using InjectPipeline;
 
@@ -25,11 +25,11 @@ namespace Core.Entity
     /// <summary>
     /// 角色基类不会真实作为游戏数据存储,而是作为实体的数据模型存在
     /// </summary>
-    public class Character : ICloneable<Character>,ICharacterDie
+    public class Character : ICloneable<Character>,ICharacterDie,IDisposable
     {
         public CharacterInfo Info;
         public Equips Equips;
-        public Arch.Core.Entity Entity;
+        public CharacterStateMachine StateMachine;
         
         protected EquipValueInjectPipeline equipPipeline = new EquipValueInjectPipeline();
         protected TalentValueInjectPipeline talentPipeline = new TalentValueInjectPipeline();
@@ -38,13 +38,13 @@ namespace Core.Entity
         {
             Info = new CharacterInfo();
             Equips = new Equips();
+            StateMachine = new EmptyCharacterState();
         }
         public Character Clone()
         {
             Character character = new Character();
             character.Info = Info;
             character.Equips = Equips.Clone();
-            character.Entity = Entity;
             return character;
         }
 
@@ -68,7 +68,6 @@ namespace Core.Entity
             //创建实体
             
         }
-
         public void WearEquips()
         {
             equipPipeline.Reset();
@@ -80,6 +79,7 @@ namespace Core.Entity
         {
             talentPipeline.Reset();
         }
+        
         private void WearModule()
         {
             var listModule = Equips[EquipType.Module];
@@ -122,12 +122,9 @@ namespace Core.Entity
             }
         }
 
- 
-
-        public void Reset()
+        public void Dispose()
         {
-            var world = NamedWorld.GetNamed("Character");
-            world.Destroy(Entity);
+            // TODO 在此释放托管资源
         }
     }
 }

@@ -42,7 +42,16 @@ namespace Core.InputSystem.InputEventSwitcher
             //跳的优先级高于蹲
             if (playerInputSystem.IsJumpPressed)
             {
-                OnCharacterJump();
+                //如果有向前的输入向量就是跳，反之则是闪避
+                if (playerInputSystem.MoveVector.y >= 0.1f)
+                {
+                    OnCharacterJump();
+                }
+                else
+                {
+                    //闪避可以突然转向
+                    OnCharacterDodge(playerInputSystem.MoveVector);
+                }
             }
             else if(playerInputSystem.IsCrouchPressed)
             {
@@ -133,7 +142,14 @@ namespace Core.InputSystem.InputEventSwitcher
             //    MoveVector =  MoveVector
             //});
         }
-        
+
+        public void OnCharacterDodge(Vector2 DodgeLocalDirection)
+        {
+            layerContainer.Drop(new LocalPlayerDodgeEvent()
+            {
+                DodgeLocalDirection = DodgeLocalDirection
+            });
+        }
         public void OnCharacterJump()
         {
             layerContainer.Drop(new LocalPlayerJumpEvent());

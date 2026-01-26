@@ -7,7 +7,7 @@ namespace Arch.DI
 	{
 		public static ServiceProvider Root { get; private set; }
 
-		public static void Init(params IService[] modules)
+		public static void Init(params IFrameworkService[] modules)
 		{
 			var services = new ServiceCollection();
 

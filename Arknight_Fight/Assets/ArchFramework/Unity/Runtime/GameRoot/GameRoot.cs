@@ -23,7 +23,7 @@ namespace Arch.Runtime
 			public static string MainEditor = "Assembly-CSharp-Editor";
 			public static string AOT = "ArchFramework.Runtime";
 			public static string Logic = "Code.Logic";
-			public static string Protocol = "Code.Protocol";
+			public static string Config = "Code.Config";
 			public static string Model = "Code.Model";
 			public static string FullLink = "Code.FullLink";
 		}

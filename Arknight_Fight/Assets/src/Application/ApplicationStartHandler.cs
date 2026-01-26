@@ -10,8 +10,8 @@ namespace Assets.src.Application
 		public static void ApplicationStart()
 		{
 			LayerHub.CreateLayers()
+			        .Push(new GraphLayer())
 			        .Push(new InteractiveLayer())
-			        .Push(new ApplicationLayer())
 			        .Push(new CoreLayer())
 			        .Push(new NetLayer())
 			        .SetLogTracing((msg)=>ArchLog.LogDebug(msg))

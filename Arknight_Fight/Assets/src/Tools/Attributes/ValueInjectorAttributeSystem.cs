@@ -15,6 +15,7 @@ namespace Tools.Attributes
             }
             else
             {
+                ArchLog.LogInfo($"注入器{directType.Name}已经完成注册");
                 LocalInjectorCollector.Add(Activator.CreateInstance(directType) as LocalInjector);
             }
         }

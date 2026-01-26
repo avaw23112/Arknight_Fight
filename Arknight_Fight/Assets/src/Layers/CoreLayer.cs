@@ -2,7 +2,7 @@
 
 namespace Layers
 {
-    public class CoreLayer: Layer
+    public partial class CoreLayer: Layer
     {
         
     }

@@ -27,7 +27,7 @@ namespace Arch.Tools
 		public bool LoadAssembliesOnEditor(List<Assembly> result)
 		{
 #if UNITY_EDITOR
-			string[] assembliesToLoad = { GameRoot.Setting.AOT, GameRoot.Setting.Logic, GameRoot.Setting.Model, GameRoot.Setting.Protocol };
+			string[] assembliesToLoad = { GameRoot.Setting.AOT, GameRoot.Setting.Logic, GameRoot.Setting.Model, GameRoot.Setting.Config };
 			foreach (var assemblyName in assembliesToLoad)
 			{
 				try
@@ -60,6 +60,7 @@ namespace Arch.Tools
 					ArchLog.LogInfo($"Loaded AOT metadata: {aot.name}, result: {err}");
 				}
 				Assembly assembly = Assembly.Load(GameRoot.Setting.AOT);
+				
 				if (assembly != null)
 				{
 					result.Add(assembly);

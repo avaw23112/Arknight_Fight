@@ -11,26 +11,37 @@ using Layers;
 namespace Core.InputSystem
 {
     [OwnerLayer(typeof(InteractiveLayer))]
-    internal class InputLayer :IDisposable,IUpdate,IService
+    internal class InputService :IDisposable,IUpdate,IService
     {
+        //OS层的硬件输入驱动
         PlayerController playerController;
+        
+        //输入事件转化为输入状态
         PlayerInputSystem playerInputSystem;
         UIInputSystem uiInputSystem;
         
+        //输入状态转化为角色事件
         CharacterControlEventSwitcher characterControlEventSwitcher;
         UIControlEventSwitcher uiControlEventSwitcher;
+        
+        //当前输入系统
         bool isUIInput;
         
         public void ConfigureServices(IServiceCollection services)
         {
+            //功能初始化
             playerController = new PlayerController();
             playerInputSystem = new PlayerInputSystem(playerController);
             uiInputSystem = new UIInputSystem(playerController);
             characterControlEventSwitcher = new CharacterControlEventSwitcher(playerInputSystem,this);
             uiControlEventSwitcher = new UIControlEventSwitcher(uiInputSystem,this);
             
+            //将两种输入状态控制者标记为全局可用
+            services.AddSingleton(playerInputSystem);
+            services.AddSingleton(uiInputSystem);
+            
+            //注册切换输入系统的事件
             HU_EVENTBUS.Subscribe<SwitchInputSystemEvent>(SwitchInputSystem);
-            HU_EVENTBUS.Publish(new SwitchInputSystemEvent(){inputSystemType = InputSystemType.Player});
         }
         public void SwitchInputSystem(SwitchInputSystemEvent switchInputSystemEvent)
         {
@@ -67,7 +78,6 @@ namespace Core.InputSystem
             {
                 characterControlEventSwitcher.Update();
             }
-            ArchLog.LogDebug("InputLayer Update");
         }
     }
 }
