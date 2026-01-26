@@ -1,9 +1,21 @@
-﻿using UnityEngine;
+﻿using Core.Core.Manager;
+using Core.Entity;
+using LayerBase.LayerHub;
+using Layers;
+using UnityEngine;
 
 namespace Core.Core.StateMachine
 {
     public abstract class CharacterStateMachine:StateMachine,ICharacterEvent
     {
+        public Character Character { get; set; } 
+        public void ChangeTo<T>() where T:CharacterStateMachine
+        {
+             LayerHub.ResolveInstance<CoreLayer>()
+                     .GetService<CharacterStateManager>()
+                     .ChangeState<T>(Character);
+        }
+        
         public abstract override void OnUpdate();
 
         public abstract override void OnEnter();

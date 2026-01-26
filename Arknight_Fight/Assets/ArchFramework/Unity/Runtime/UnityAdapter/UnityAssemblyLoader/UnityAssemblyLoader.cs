@@ -59,12 +59,18 @@ namespace Arch.Tools
 					var err = HybridCLR.RuntimeApi.LoadMetadataForAOTAssembly(aot.bytes, HomologousImageMode.SuperSet);
 					ArchLog.LogInfo($"Loaded AOT metadata: {aot.name}, result: {err}");
 				}
-				Assembly assembly = Assembly.Load(GameRoot.Setting.AOT);
 				
-				if (assembly != null)
+				Assembly runtimeAssembly = Assembly.Load(GameRoot.Setting.AOT);
+				if (runtimeAssembly != null)
 				{
-					result.Add(assembly);
+					result.Add(runtimeAssembly);
 				}
+				Assembly MainAOTAssembly = Assembly.Load(GameRoot.Setting.MainRuntime);
+				if (MainAOTAssembly != null)
+				{
+					result.Add(MainAOTAssembly);
+				}
+				
 				if (archBuildConfig.buildSetting.buildMode == BuildSetting.AssemblyBuildMode.FullLink
 					&& hotfixDlls.Count() > 1)
 				{
@@ -107,12 +113,18 @@ namespace Arch.Tools
 					ArchLog.LogError("Befor loading fullLink assembly,please delete all isolates");
 					throw new Exception("Befor loading fullLink assembly,please delete all isolates");
 				}
+				
 				Assembly assembly = Assembly.Load(GameRoot.Setting.AOT);
 				if (assembly != null)
 				{
 					result.Add(assembly);
 				}
-
+				Assembly MainAOTAssembly = Assembly.Load(GameRoot.Setting.MainRuntime);
+				if (MainAOTAssembly != null)
+				{
+					result.Add(MainAOTAssembly);
+				}
+				
 				foreach (var dll in hotfixDlls)
 				{
 					var asm = Assembly.Load(dll.bytes);

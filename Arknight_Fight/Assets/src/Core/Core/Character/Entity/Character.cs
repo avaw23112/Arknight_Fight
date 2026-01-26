@@ -39,7 +39,9 @@ namespace Core.Entity
             Info = new CharacterInfo();
             Equips = new Equips();
             StateMachine = new EmptyCharacterState();
+            StateMachine.Character = this;
         }
+        
         public Character Clone()
         {
             Character character = new Character();
@@ -47,7 +49,7 @@ namespace Core.Entity
             character.Equips = Equips.Clone();
             return character;
         }
-
+        
         /// <summary>
         /// 从配置初始化角色
         /// </summary>

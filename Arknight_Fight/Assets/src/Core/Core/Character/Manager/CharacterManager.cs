@@ -29,10 +29,19 @@ namespace Core.Core.Manager
                 return m_playerCharacter;
             }
         }
+        
+        //TODO:对接网络端
+        public Character GetOtherCharacter()
+        {
+            return null;
+        }
 
         public void Update()
         {
-            m_playerCharacter.StateMachine.OnUpdate();
+            if (IsMarkedLocalCharacter)
+            {
+                m_playerCharacter.StateMachine.OnUpdate();
+            }
             int count = m_otherCharacters.Count;
             for (int i = 0; i<count; i++)
             {
