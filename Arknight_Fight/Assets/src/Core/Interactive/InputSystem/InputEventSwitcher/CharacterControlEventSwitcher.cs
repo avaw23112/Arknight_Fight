@@ -108,7 +108,7 @@ namespace Core.InputSystem.InputEventSwitcher
 
         public void OnCharacterInteract()
         {
-            layerContainer.Drop(new LocalPlayerInteractEvent());            
+            layerContainer.Drop( new LocalPlayerInteractEvent());            
             //HU_EVENTBUS.Publish(new LocalPlayerInteractEvent());
         }
         

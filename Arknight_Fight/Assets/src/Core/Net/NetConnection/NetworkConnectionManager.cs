@@ -1,0 +1,115 @@
+﻿using Core.Net.NetEvent.ClientEvent;
+using Core.Net.NetEvent.ServerEvent;
+using LayerBase.DI;
+using Mirror;
+
+namespace Core.Net
+{
+    public class NetworkConnectionManager : NetworkManager
+    {
+        private IService layContainer;
+        public NetworkConnectionManager(IService  service)
+        {
+            layContainer = service;
+        }
+
+        /// <summary>
+        /// 当该客户端连接上服务器时调用
+        /// </summary>
+        public override void OnClientConnect()
+        {
+            layContainer.PostBubble(new LocalClientConnectedEvent());
+            base.OnClientConnect();
+        }
+        
+        /// <summary>
+        /// 当该客户端断开连接时调用
+        /// </summary>
+        public override void OnClientDisconnect()
+        {
+            layContainer.PostBubble(new LocalClientDisconnectedEvent());
+            base.OnClientDisconnect();
+        }
+        
+        /// <summary>
+        /// 当该客户端的连接出现问题时调用
+        /// </summary>
+        public override void OnClientError(TransportError error, string reason)
+        {
+            layContainer.PostBubble(new LocalClientErrorEvent(error,reason));
+            base.OnClientError(error, reason);
+        }
+        
+        /// <summary>
+        /// 当该客户端被冻结时调用.例如服务器在切换场景,所有客户端都会被冻结,冻结期间客户端不会接受服务器的消息,直到服务端主动解冻.
+        /// </summary>
+        public override void OnClientNotReady()
+        {
+            layContainer.PostBubble(new LocalClientFreezeEvent());
+            base.OnClientNotReady();
+        }
+        
+        /// <summary>
+        /// 当该客户端主动或被动切换场景时触发.
+        /// </summary>
+        /// <param name="newSceneName"></param>
+        /// <param name="sceneOperation"></param>
+        /// <param name="customHandling"></param>
+        public override void OnClientChangeScene(string newSceneName, SceneOperation sceneOperation, bool customHandling)
+        {
+            layContainer.PostBubble(new LocalClientSceneChangeEvent(newSceneName, sceneOperation, customHandling));
+            base.OnClientChangeScene(newSceneName, sceneOperation, customHandling);
+        }
+        
+        /// <summary>
+        /// 当该客户端主动或被动切换场景完成时触发.
+        /// </summary>
+        public override void OnClientSceneChanged()
+        {
+            layContainer.PostBubble(new LocalClientSceneChangedEvent());
+            layContainer.PostBubble(new LocalClientUnfreezeEvent());
+            base.OnClientSceneChanged();
+        }
+        
+        /// <summary>
+        /// 当作为服务器接受到一个连接请求时触发
+        /// </summary>
+        /// <param name="conn"></param>
+        public override void OnServerConnect(NetworkConnectionToClient conn)
+        {
+            layContainer.PostBubble(new ServerAcceptConnectEvent(conn));
+            base.OnServerConnect(conn);
+        }
+        
+        /// <summary>
+        /// 当作为服务器得知一个连接断开时触发
+        /// </summary>
+        public override void OnServerDisconnect(NetworkConnectionToClient conn)
+        {
+            layContainer.PostBubble(new ServerLoseConnectEvent(conn));
+            base.OnServerDisconnect(conn);
+        }
+        
+        /// <summary>
+        /// 当服务器出现错误时触发
+        /// </summary>
+        /// <param name="conn"></param>
+        /// <param name="error"></param>
+        /// <param name="reason"></param>
+        public override void OnServerError(NetworkConnectionToClient conn, TransportError error, string reason)
+        {
+            layContainer.PostBubble(new ServerAcceptErrorEvent(conn,error, reason));
+            base.OnServerError(conn, error, reason);
+        }
+        
+        /// <summary>
+        /// 当服务器调用ServerChangeScene时触发
+        /// </summary>
+        /// <param name="newSceneName"></param>
+        public override void OnServerChangeScene(string newSceneName)
+        {
+            layContainer.PostBubble(new ServerChangeSceneEvent(newSceneName));
+            base.OnServerChangeScene(newSceneName);
+        }
+    }
+}

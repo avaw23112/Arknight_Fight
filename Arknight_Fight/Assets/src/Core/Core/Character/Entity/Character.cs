@@ -50,6 +50,9 @@ namespace Core.Entity
             return character;
         }
         
+        public void Dispose()
+        {
+        }
         /// <summary>
         /// 从配置初始化角色
         /// </summary>
@@ -70,6 +73,8 @@ namespace Core.Entity
             //创建实体
             
         }
+        
+        
         public void WearEquips()
         {
             equipPipeline.Reset();
@@ -124,9 +129,5 @@ namespace Core.Entity
             }
         }
 
-        public void Dispose()
-        {
-            // TODO 在此释放托管资源
-        }
     }
 }

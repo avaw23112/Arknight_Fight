@@ -2,7 +2,7 @@
 
 namespace Layers
 {
-    public class NetLayer: Layer
+    public partial class NetLayer: Layer
     {
         
     }

@@ -50,16 +50,26 @@ namespace Core.Core.Manager
         public void ChangeState<T>(Character character) where T : CharacterStateMachine
         {
             character.StateMachine.OnExit();
+            
             if (!StateMachineRegistrar.TryReturnInstance(character.StateMachine))
             {
                 throw new Exception($"未注册的状态机类型 {character.StateMachine.GetType().Name}");
             }
+            
             var  token = StateMachineRegistrar.GetToken<T>();
             if (!StateMachineRegistrar.TryGetInstance(token, out var stateMachine))
             {
                 throw new Exception($"未注册的状态机类型 {typeof(T).Name}");
             }
-
+            
+            if (character == characterManager.LocalCharacter)
+            {
+                layerContainer.PostDrop(new LocalCharacterStateChangeEvent()
+                {
+                    Token = token,
+                });
+            }
+            
             if (stateMachine is not CharacterStateMachine characterState)
             {
                 throw new Exception($"注册了错误的状态机类型 {stateMachine.GetType().Name}");
