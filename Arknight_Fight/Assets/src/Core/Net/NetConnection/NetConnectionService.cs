@@ -13,17 +13,30 @@ namespace Core.Net
     [OwnerLayer(typeof(NetLayer))]
     public class NetConnectionService : IService
     {
-        NetworkConnectionManager networkManager;
+        private NetworkConnectionManager m_networkManager;
+        private NetworkIdentifyManager m_networkIdentifyManager;
         
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddSingleton(networkManager);
+            services.AddSingleton(m_networkManager);
             
-            this.Subscribe<NetworkStartEvent>(OnNetworkStartEvent);
+            this.Subscribe<NetworkServerStartEvent>(OnNetworkServerStartEvent);
+            this.Subscribe<NetworkClientRequireConnectEvent>(OnNetworkClientRequireConnectEvent);
             this.Subscribe<NetworkConfigEvent>(OnCreateNetworkManager);
             this.Subscribe<NetworkStopEvent>(OnNetworkStopEvent);
         }
-
+        
+        /// <summary>
+        /// 客户端请求网络连接事件
+        /// </summary>
+        /// <param name="netEvent"></param>
+        /// <returns></returns>
+        private EventHandledState OnNetworkClientRequireConnectEvent(in NetworkClientRequireConnectEvent netEvent)
+        {
+            m_networkManager.RequestConnect(netEvent.address);
+            return EventHandledState.Handled;
+        }
+        
         /// <summary>
         /// 配置网络管理器
         /// TODO:后续还需修改Transport
@@ -45,55 +58,59 @@ namespace Core.Net
                 
                 transport.Port = networkConfigEvent.port;             
             
-                networkManager = root.AddComponent<NetworkConnectionManager>();
-                networkManager.transport = transport;
+                m_networkManager = root.AddComponent<NetworkConnectionManager>();
+                m_networkManager.transport = transport;
+                m_networkManager.layContainer = this;
+                
+                m_networkIdentifyManager = new NetworkIdentifyManager();
+                m_networkIdentifyManager.layContainer = this;
             
                 //禁止自动托管游戏事件,转而用事件命令完成
-                networkManager.autoCreatePlayer = false;
+                m_networkManager.autoCreatePlayer = false;
             }
             return EventHandledState.Handled;
         }
         
         private EventHandledState OnNetworkStopEvent(in NetworkStopEvent networkEvent)
         {
-            if (!networkManager)
+            if (!m_networkManager)
             {
                 ArchLog.LogError("尚未配置网络");
                 return EventHandledState.Handled;
             }
-            if (!networkManager.isNetworkActive)
+            if (!m_networkManager.isNetworkActive)
             {
                 ArchLog.LogError("网络不可用");
                 return EventHandledState.Handled;
             }
             
             //直接全部关闭
-            networkManager.StopHost();
+            m_networkManager.StopHost();
             return EventHandledState.Handled;
         }
         
-        public EventHandledState OnNetworkStartEvent(in NetworkStartEvent networkEvent)
+        public EventHandledState OnNetworkServerStartEvent(in NetworkServerStartEvent networkServerEvent)
         {
-            if (!networkManager)
+            if (!m_networkManager)
             {
                 ArchLog.LogError("尚未配置网络");
                 return EventHandledState.Handled;
             }
-            if (!networkManager.isNetworkActive)
+            if (!m_networkManager.isNetworkActive)
             {
                 ArchLog.LogError("网络不可用");
                 return EventHandledState.Handled;
             }
-            switch (networkEvent.type)
+            switch (networkServerEvent.type)
             {
                 case NetworkStartType.Client:
-                    networkManager.StartClient();
+                    m_networkManager.StartClient();
                     break;
                 case NetworkStartType.Host:
-                    networkManager.StartHost();
+                    m_networkManager.StartHost();
                     break;
                 case NetworkStartType.Server:
-                    networkManager.StartServer();
+                    m_networkManager.StartServer();
                     break;
             }
             return EventHandledState.Handled;

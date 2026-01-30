@@ -1,18 +1,58 @@
-﻿using Core.Net.NetEvent.ClientEvent;
+﻿using Arch.Tools;
+using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.ServerEvent;
 using LayerBase.DI;
 using Mirror;
 
 namespace Core.Net
 {
+    /// <summary>
+    /// 统一管理所有网络事件，并且将网络事件转化为层级事件
+    /// </summary>
     public class NetworkConnectionManager : NetworkManager
     {
-        private IService layContainer;
+        public IService layContainer;
         public NetworkConnectionManager(IService  service)
         {
             layContainer = service;
+            
+            
         }
+        
+        /// <summary>
+        /// 客户端请求连接服务器
+        /// </summary>
+        /// <param name="address"></param>
+        /// <returns></returns>
+        public bool RequestConnect(string address)
+        {
+            if (NetworkClient.active)
+                return false;                             // 已经在连接/已连接：拒绝重复连接
 
+            networkAddress = address;                     // 设置要连接的服务器地址
+
+            if (transport == null)
+            {
+                ArchLog.LogError("No Transport assigned on NetworkManager."); // 没Transport就无法连接
+                return false;
+            }
+
+            StartClient();
+
+            return true;                                  // 成功发起连接
+        }
+        
+        #region 自定义网络事件
+        
+        // 场景转化事件
+        
+        
+        
+        #endregion
+        
+        #region 客户端网络事件
+        
+        
         /// <summary>
         /// 当该客户端连接上服务器时调用
         /// </summary>
@@ -71,6 +111,10 @@ namespace Core.Net
             base.OnClientSceneChanged();
         }
         
+        #endregion
+        
+        #region 服务器网络事件
+        
         /// <summary>
         /// 当作为服务器接受到一个连接请求时触发
         /// </summary>
@@ -111,5 +155,7 @@ namespace Core.Net
             layContainer.PostBubble(new ServerChangeSceneEvent(newSceneName));
             base.OnServerChangeScene(newSceneName);
         }
+        
+        #endregion
     }
 }

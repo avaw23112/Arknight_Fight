@@ -44,7 +44,6 @@ namespace Core.InputSystem
 
         bool attack1AfterAttack2;
         bool attack2AfterAttack1;
-        
         bool isCallUI;
 
         float attack1PressedTime = -1f;
@@ -54,6 +53,9 @@ namespace Core.InputSystem
         float jumpPressedTime = -1f;
         float skill1PressedTime = -1f;
         float skill2PressedTime = -1f;
+        
+        
+
 
         public PlayerInputSystem(PlayerController PlayerController)
         {

@@ -5,9 +5,14 @@
         Client,Host,Server
     }
     
-    public struct NetworkStartEvent
+    public struct NetworkServerStartEvent
     {
         public NetworkStartType type;
+    }
+
+    public struct NetworkClientRequireConnectEvent
+    {
+        public string address;
     }
 
     public struct NetworkConfigEvent

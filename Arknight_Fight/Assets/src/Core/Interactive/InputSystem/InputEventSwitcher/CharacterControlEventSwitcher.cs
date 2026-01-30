@@ -12,6 +12,13 @@ namespace Core.InputSystem.InputEventSwitcher
         PlayerInputSystem playerInputSystem;
         IService layerContainer;
         
+        //------------自定义选项-------------------------
+        
+        /// <summary>
+        /// 当选项中配置为ForwardDoge时，会将玩家向前移+平移的跳跃也判断为闪避
+        /// </summary>
+        public bool IsForwardDoge = false;
+        
         public CharacterControlEventSwitcher(PlayerInputSystem PlayerInputSystem,IService layerContainer)
         {
             this.playerInputSystem = PlayerInputSystem;
@@ -42,15 +49,34 @@ namespace Core.InputSystem.InputEventSwitcher
             //跳的优先级高于蹲
             if (playerInputSystem.IsJumpPressed)
             {
-                //如果有向前的输入向量就是跳，反之则是闪避
-                if (playerInputSystem.MoveVector.y >= 0.1f)
+                //热路径
+                if (IsForwardDoge)
                 {
-                    OnCharacterJump();
+                    //如果有向前的输入向量，且左右各存在向量，则可判定向前闪避
+                    if (playerInputSystem.MoveVector.y >= 0.1f &&
+                        playerInputSystem.MoveVector.x >= 0.1f ||
+                        playerInputSystem.MoveVector.x <= -0.1f)
+                    {
+                        OnCharacterDodge(playerInputSystem.MoveVector);
+                    }
+                    //纯粹按向前输入，则判定为跳跃
+                    else 
+                    {
+                        OnCharacterJump();
+                    }
                 }
                 else
                 {
-                    //闪避可以突然转向
-                    OnCharacterDodge(playerInputSystem.MoveVector);
+                    //如果向前有向量，则判定为跳跃
+                    if (playerInputSystem.MoveVector.y >= 0.1f)
+                    {
+                        OnCharacterJump();
+                    }
+                    //否则一律判定为闪避
+                    else
+                    {
+                        OnCharacterDodge(playerInputSystem.MoveVector);
+                    }
                 }
             }
             else if(playerInputSystem.IsCrouchPressed)
