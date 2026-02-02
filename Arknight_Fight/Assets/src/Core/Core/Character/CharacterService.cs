@@ -12,13 +12,16 @@ namespace Core.Core
     {
         CharacterManager characterManager;
         LocalPlayerEventReceiver localPlayerEventReceiver; 
+        NetPlayerEventReceiver netPlayerEventReceiver;
         CharacterStateManager characterStateManager;
-        
+
+
         public void ConfigureServices(IServiceCollection services)
         {
             characterManager = new CharacterManager(this);
             characterStateManager = new CharacterStateManager(characterManager,this);
             localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this);
+            netPlayerEventReceiver = new NetPlayerEventReceiver(characterManager, this);
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);

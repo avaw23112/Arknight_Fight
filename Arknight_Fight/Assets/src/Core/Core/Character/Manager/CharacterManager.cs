@@ -1,14 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using Arch.Tools;
 using Core.Entity;
+using Core.Net;
+using Core.Net.NetEvent.NetEvent.CharacterStateEvent;
 using LayerBase.DI;
 using LayerBase.DI.Options;
+using Tools.WorldState;
 
 namespace Core.Core.Manager
 {
-    public class CharacterManager:IUpdate
+    public class CharacterManager:IUpdate,IWorldState<CharactersCurrentState>
     {
-        List<Character> m_otherCharacters = new List<Character>();
+        Dictionary<NetworkIdentifyToken, Character> m_otherCharactersDic = new Dictionary<NetworkIdentifyToken, Character>();
         Character m_playerCharacter;
         IService layerContainer;
         
@@ -30,22 +34,34 @@ namespace Core.Core.Manager
             }
         }
         
-        //TODO:对接网络端
-        public Character GetOtherCharacter()
+        public Character GetOtherCharacter(NetworkIdentifyToken  token)
         {
-            return null;
+            if (token.IsValid)
+            {
+                throw new Exception("无效的网络角色！");
+            }
+
+            return m_otherCharactersDic.GetValueOrDefault(token);
+        }
+        public void ExportState(ref CharactersCurrentState stateSyncEvent)
+        {
         }
 
+        public void ImportState(in CharactersCurrentState stateSyncEvent)
+        {
+        }
+        
+        
         public void Update()
         {
             if (IsMarkedLocalCharacter)
             {
                 m_playerCharacter.StateMachine.OnUpdate();
             }
-            int count = m_otherCharacters.Count;
-            for (int i = 0; i<count; i++)
+
+            foreach (var m_otherCharacter in m_otherCharactersDic.Values)
             {
-                m_otherCharacters[i].StateMachine.OnUpdate();
+                m_otherCharacter.StateMachine.OnUpdate();
             }
         }
         
@@ -55,24 +71,40 @@ namespace Core.Core.Manager
             {
                 throw new NullReferenceException("添加角色失败，角色为空！");
             }
-            if (m_otherCharacters.Contains(character))
+
+            if (!character.Identify.IsValid)
+            {
+                throw new NullReferenceException("无效网络角色！");
+            }
+            
+            if (!m_otherCharactersDic.TryAdd(character.Identify, character))
             {
                 throw new Exception("添加角色失败，角色已存在！");
             }
-            m_otherCharacters.Add(character);
         }
+        
         public void RemoveOtherCharacter(Character character)
         {
-            if (character == null)
+            if (m_otherCharactersDic.Remove(character.Identify))
             {
-                throw new NullReferenceException("移除角色失败，角色为空！");
+                ArchLog.LogDebug($"角色移除成功 : {character}");
             }
-            if (!m_otherCharacters.Contains(character))
+            else
             {
-                throw new Exception("移除角色失败，角色不存在！");
+                ArchLog.LogDebug($"角色{character}不存在于管理器");
             }
-            character.Dispose();
-            m_otherCharacters.Remove(character);
+        }
+        
+        public void RemoveOtherCharacter(NetworkIdentifyToken token)
+        {
+            if (m_otherCharactersDic.Remove(token))
+            {
+                ArchLog.LogDebug($"角色移除成功 : {token}");
+            }
+            else
+            {
+                ArchLog.LogDebug($"角色 {token} 不存在于管理器");
+            }
         }
 
         public void MarkLocalCharacter(Character LocalCharacter)
@@ -91,5 +123,7 @@ namespace Core.Core.Manager
             m_playerCharacter.Dispose();
             m_playerCharacter = null;
         }
+
+      
     }
 }

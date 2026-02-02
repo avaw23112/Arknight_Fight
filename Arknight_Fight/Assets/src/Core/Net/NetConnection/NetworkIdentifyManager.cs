@@ -15,14 +15,14 @@ namespace Core.Net
         
         public NetworkIdentifyManager()
         {
-            layContainer.Subscribe<ServerAcceptConnectEvent>(OnServerAcceptConnectEvent);
-            layContainer.Subscribe<ServerLoseConnectEvent>(OnServerLoseConnectEvent);
+            layContainer.Subscribe<LocalSRC_AcceptConnectEvent>(OnServerAcceptConnectEvent);
+            layContainer.Subscribe<LocalSRC_LoseConnectEvent>(OnServerLoseConnectEvent);
             
         }
 
         //--------------事件监听------------------
         
-        private EventHandledState OnServerAcceptConnectEvent(in ServerAcceptConnectEvent value)
+        private EventHandledState OnServerAcceptConnectEvent(in LocalSRC_AcceptConnectEvent value)
         {
             var id = new NetworkIdentifyToken(value.conn);
             Register(id, value.conn);
@@ -30,7 +30,7 @@ namespace Core.Net
             return EventHandledState.Handled;
         }
         
-        private EventHandledState OnServerLoseConnectEvent(in ServerLoseConnectEvent value)
+        private EventHandledState OnServerLoseConnectEvent(in LocalSRC_LoseConnectEvent value)
         {
             var id = new NetworkIdentifyToken(value.conn);
             UnRegister(id);

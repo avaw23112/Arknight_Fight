@@ -1,6 +1,11 @@
 ﻿using Arch.Tools;
+using Core.Net.Event.LocalEvent;
+using Core.Net.Event.NetEvent.ClientMessage;
+using Core.Net.Event.NetEvent.Commen;
 using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.ServerEvent;
+using Core.Net.NetEvent.ServerMessage;
+using Core.Net.NetEventBus;
 using LayerBase.DI;
 using Mirror;
 
@@ -16,9 +21,65 @@ namespace Core.Net
         {
             layContainer = service;
             
+            NET_EVENTBUS.SubscribeClient<STC_ChangeSceneMessage>(OnServerChangeSceneMessage);
+            NET_EVENTBUS.SubscribeClient<STC_ChangedSceneMessage>(OnServerChangedSceneMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_ChangedSceneMessage>(OnClientChangedSceneMessage);
+        }
+
+        #region 自定义网络事件
+        
+        private void OnClientChangedSceneMessage(NetworkConnectionToClient arg1, CTS_ChangedSceneMessage arg2)
+        {
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+
+            if (arg2.flag == NetworkFlag.Failed)
+            {
+                ArchLog.LogError(arg2.message);
+                return;
+            }
             
+            layContainer.PostBubble(new LocalCTS_ChangedSceneEvent()
+            {
+                token =  new NetworkIdentifyToken(arg1.connectionId),
+                SceneName = arg2.sceneName
+            });
         }
         
+        /// <summary>
+        /// 由客户端接受，处理服务器发送的场景转化完毕事件
+        /// </summary>
+        /// <param name="value"></param>
+        private void OnServerChangedSceneMessage(STC_ChangedSceneMessage value)
+        {
+            if (NetworkServer.active)
+            {
+                return;
+            }
+            
+            layContainer.PostBubble(new LocalSTC_ChangedSceneEvent());
+        }
+        
+        /// <summary>
+        /// 由客户端接收，处理服务器发送的场景切换事件
+        /// </summary>
+        /// <param name="obj"></param>
+        private void OnServerChangeSceneMessage(STC_ChangeSceneMessage value)
+        {
+            if (NetworkServer.active)
+            {
+                return;
+            }
+
+            layContainer.PostBubble(new LocalSTC_ChangeSceneEvent());
+        }
+        
+        
+        #endregion
+     
+
         /// <summary>
         /// 客户端请求连接服务器
         /// </summary>
@@ -42,13 +103,7 @@ namespace Core.Net
             return true;                                  // 成功发起连接
         }
         
-        #region 自定义网络事件
-        
-        // 场景转化事件
-        
-        
-        
-        #endregion
+ 
         
         #region 客户端网络事件
         
@@ -58,7 +113,7 @@ namespace Core.Net
         /// </summary>
         public override void OnClientConnect()
         {
-            layContainer.PostBubble(new LocalClientConnectedEvent());
+            layContainer.PostBubble(new LocalCRS_ConnectedEvent());
             base.OnClientConnect();
         }
         
@@ -67,7 +122,7 @@ namespace Core.Net
         /// </summary>
         public override void OnClientDisconnect()
         {
-            layContainer.PostBubble(new LocalClientDisconnectedEvent());
+            layContainer.PostBubble(new LocalCRS_DisconnectedEvent());
             base.OnClientDisconnect();
         }
         
@@ -76,40 +131,10 @@ namespace Core.Net
         /// </summary>
         public override void OnClientError(TransportError error, string reason)
         {
-            layContainer.PostBubble(new LocalClientErrorEvent(error,reason));
+            layContainer.PostBubble(new LocalCRS_ErrorEvent(error,reason));
             base.OnClientError(error, reason);
         }
         
-        /// <summary>
-        /// 当该客户端被冻结时调用.例如服务器在切换场景,所有客户端都会被冻结,冻结期间客户端不会接受服务器的消息,直到服务端主动解冻.
-        /// </summary>
-        public override void OnClientNotReady()
-        {
-            layContainer.PostBubble(new LocalClientFreezeEvent());
-            base.OnClientNotReady();
-        }
-        
-        /// <summary>
-        /// 当该客户端主动或被动切换场景时触发.
-        /// </summary>
-        /// <param name="newSceneName"></param>
-        /// <param name="sceneOperation"></param>
-        /// <param name="customHandling"></param>
-        public override void OnClientChangeScene(string newSceneName, SceneOperation sceneOperation, bool customHandling)
-        {
-            layContainer.PostBubble(new LocalClientSceneChangeEvent(newSceneName, sceneOperation, customHandling));
-            base.OnClientChangeScene(newSceneName, sceneOperation, customHandling);
-        }
-        
-        /// <summary>
-        /// 当该客户端主动或被动切换场景完成时触发.
-        /// </summary>
-        public override void OnClientSceneChanged()
-        {
-            layContainer.PostBubble(new LocalClientSceneChangedEvent());
-            layContainer.PostBubble(new LocalClientUnfreezeEvent());
-            base.OnClientSceneChanged();
-        }
         
         #endregion
         
@@ -121,7 +146,7 @@ namespace Core.Net
         /// <param name="conn"></param>
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
-            layContainer.PostBubble(new ServerAcceptConnectEvent(conn));
+            layContainer.PostBubble(new LocalSRC_AcceptConnectEvent(conn));
             base.OnServerConnect(conn);
         }
         
@@ -130,7 +155,7 @@ namespace Core.Net
         /// </summary>
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {
-            layContainer.PostBubble(new ServerLoseConnectEvent(conn));
+            layContainer.PostBubble(new LocalSRC_LoseConnectEvent(conn));
             base.OnServerDisconnect(conn);
         }
         
@@ -142,20 +167,10 @@ namespace Core.Net
         /// <param name="reason"></param>
         public override void OnServerError(NetworkConnectionToClient conn, TransportError error, string reason)
         {
-            layContainer.PostBubble(new ServerAcceptErrorEvent(conn,error, reason));
+            layContainer.PostBubble(new LocalSRC_AcceptErrorEvent(conn,error, reason));
             base.OnServerError(conn, error, reason);
         }
-        
-        /// <summary>
-        /// 当服务器调用ServerChangeScene时触发
-        /// </summary>
-        /// <param name="newSceneName"></param>
-        public override void OnServerChangeScene(string newSceneName)
-        {
-            layContainer.PostBubble(new ServerChangeSceneEvent(newSceneName));
-            base.OnServerChangeScene(newSceneName);
-        }
-        
+
         #endregion
     }
 }

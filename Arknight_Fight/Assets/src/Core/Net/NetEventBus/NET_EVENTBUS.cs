@@ -62,14 +62,9 @@ namespace Core.Net.NetEventBus
         /// <param name="channelId">
         /// channelId：通道；默认可靠 Channels.Reliable。:contentReference[oaicite:13]{index=13}
         /// </param>
-        /// <param name="requireReady">
-        /// requireReady：是否要求客户端已 ready（已加入世界）才允许发送。
-        /// - true：适合“世界内协议”（比如输入/战斗指令），避免加载阶段乱发
-        /// - false：适合“登录/匹配/选角”等不依赖 ready 的协议
-        /// </param>
         /// <typeparam name="NetMsg">NetMsg：消息类型</typeparam>
         /// <returns>是否发送成功（连接状态不满足则 false）</returns>
-        public static bool SendToServer<NetMsg>(NetMsg msg, int channelId = Channels.Reliable, bool requireReady = false)
+        public static bool SendToServer<NetMsg>(NetMsg msg, int channelId = Channels.Reliable)
             where NetMsg : struct, NetworkMessage
         {
             // NetworkClient.isConnected：是否已连接完成（比 active 更适合用来判断“能不能发”）。:contentReference[oaicite:14]{index=14}
@@ -78,12 +73,6 @@ namespace Core.Net.NetEventBus
                 return false;               // 未连接完成：不发送
             }
 
-            // NetworkClient.ready：状态值；表示是否已 ready（注意：不是 NetworkClient.Ready()！）。:contentReference[oaicite:15]{index=15}
-            if (requireReady && !NetworkClient.ready)
-                return false;               // 需要 ready 但当前没 ready：不发送
-
-            // NetworkClient.Send<T>(T message, int channelId=Channels.Reliable)
-            // - 真正发包 API；会发给服务器。:contentReference[oaicite:16]{index=16}
             NetworkClient.Send(msg, channelId);
 
             return true;                    // 走到这里说明“已调用发送”

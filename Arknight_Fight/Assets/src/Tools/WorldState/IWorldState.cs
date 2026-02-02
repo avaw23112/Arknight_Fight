@@ -1,4 +1,6 @@
-﻿namespace Tools.WorldState
+﻿using Core.Net.NetEvent.NetEvent;
+
+namespace Tools.WorldState
 {
     public interface IWorldState<StateSyncEvent> where StateSyncEvent : struct
     {

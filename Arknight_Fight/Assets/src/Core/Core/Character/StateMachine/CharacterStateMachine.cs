@@ -1,4 +1,5 @@
-﻿using Core.Core.Manager;
+﻿using Core.Core.Event;
+using Core.Core.StateMachine.Collector;
 using Core.Entity;
 using LayerBase.LayerHub;
 using Layers;
@@ -11,9 +12,11 @@ namespace Core.Core.StateMachine
         public Character Character { get; set; } 
         public void ChangeTo<T>() where T:CharacterStateMachine
         {
-             LayerHub.ResolveInstance<CoreLayer>()
-                     .GetService<CharacterStateManager>()
-                     .ChangeState<T>(Character);
+             LayerHub.ResolveInstance<CoreLayer>().Bubble(new LocalCommend_ChangeCharacterState()
+             {
+                 changeToStateToken = StateMachineRegistrar.GetToken<T>(),
+                 character = Character
+             });
         }
         
         public abstract override void OnUpdate();

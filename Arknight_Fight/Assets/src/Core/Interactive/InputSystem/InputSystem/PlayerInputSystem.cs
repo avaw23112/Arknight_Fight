@@ -54,9 +54,6 @@ namespace Core.InputSystem
         float skill1PressedTime = -1f;
         float skill2PressedTime = -1f;
         
-        
-
-
         public PlayerInputSystem(PlayerController PlayerController)
         {
             playerController = PlayerController;

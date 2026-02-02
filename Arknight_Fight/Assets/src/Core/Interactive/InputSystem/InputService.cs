@@ -1,8 +1,9 @@
 ﻿using System;
-using Arch.Tools;
+using Core.InputSystem.Event.Commend;
 using Core.InputSystem.Event.InteractLayerEvent;
 using Core.InputSystem.InputEventSwitcher;
 using Events;
+using LayerBase.Core.Event;
 using LayerBase.DI;
 using LayerBase.DI.Options;
 using LayerBase.Layers;
@@ -42,7 +43,17 @@ namespace Core.InputSystem
             
             //注册切换输入系统的事件
             HU_EVENTBUS.Subscribe<SwitchInputSystemEvent>(SwitchInputSystem);
+            this.Subscribe<LocalCommend_SetPlayerInputConfig>(OnSetPlayerInputConfig);
         }
+
+        private EventHandledState OnSetPlayerInputConfig(in LocalCommend_SetPlayerInputConfig value)
+        {
+            //在这里可以动态设置输入系统的阈值
+            
+            
+            return EventHandledState.Handled;
+        }
+
         public void SwitchInputSystem(SwitchInputSystemEvent switchInputSystemEvent)
         {
             if (switchInputSystemEvent.inputSystemType == InputSystemType.Player)
