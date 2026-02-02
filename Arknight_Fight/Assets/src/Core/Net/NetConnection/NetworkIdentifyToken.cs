@@ -6,9 +6,9 @@ namespace Core.Net
 {
     public struct NetworkIdentifyToken : IEquatable<NetworkIdentifyToken>
     {
-        internal readonly long Id;
+        internal readonly int Id;
 
-        internal NetworkIdentifyToken(long Id)
+        internal NetworkIdentifyToken(int Id)
         {
             this.Id = Id;
         }

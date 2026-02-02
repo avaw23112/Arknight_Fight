@@ -14,8 +14,8 @@ namespace Core.Net
     [OwnerLayer(typeof(NetLayer))]
     public class NetConnectionService : IService
     {
-        private NetworkConnectionManager m_networkManager;
-        private NetworkIdentifyManager m_networkIdentifyManager;
+        private NetworkConnectionManager m_networkManager ;
+        private NetworkIdentifyManager m_networkIdentifyManager ;
         private ClientStateTracer m_clientStateTracer;
         
         public void ConfigureServices(IServiceCollection services)

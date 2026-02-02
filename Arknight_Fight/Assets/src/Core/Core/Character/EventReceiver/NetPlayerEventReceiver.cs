@@ -8,13 +8,11 @@ namespace Core.Core.EventReceiver
     {
         CharacterManager characterManager;
         IService layerContainer;
-
+        
         public NetPlayerEventReceiver(CharacterManager characterManager,IService layerContainer)
         {
             this.layerContainer = layerContainer;
             this.characterManager = characterManager;
-            
-            
         }
         
     }

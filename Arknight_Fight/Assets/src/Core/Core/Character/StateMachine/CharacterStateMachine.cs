@@ -10,20 +10,25 @@ namespace Core.Core.StateMachine
     public abstract class CharacterStateMachine:StateMachine,ICharacterEvent
     {
         public Character Character { get; set; } 
-        public void ChangeTo<T>() where T:CharacterStateMachine
+        
+        protected void ChangeTo<T>() where T:CharacterStateMachine
         {
-             LayerHub.ResolveInstance<CoreLayer>().Bubble(new LocalCommend_ChangeCharacterState()
-             {
+            if (Character == null)
+            {
+                return;
+            }
+
+            if (!Character.IsLocalCharacter)
+            {
+                return;
+            }
+            
+            LayerHub.ResolveInstance<CoreLayer>().Bubble(new LocalCommend_ChangeCharacterState()
+            {
                  changeToStateToken = StateMachineRegistrar.GetToken<T>(),
                  character = Character
-             });
+            });
         }
-        
-        public abstract override void OnUpdate();
-
-        public abstract override void OnEnter();
-
-        public abstract override void OnExit();
         
         public virtual void OnAttack1()
         {

@@ -1,5 +1,6 @@
 ﻿using Arch.Tools;
 using Core.Net.Event.LocalEvent;
+using Core.Net.Event.LocalEvent.Server;
 using Core.Net.Event.NetEvent.ClientMessage;
 using Core.Net.Event.NetEvent.Commen;
 using Core.Net.NetEvent.ClientEvent;
@@ -23,10 +24,90 @@ namespace Core.Net
             
             NET_EVENTBUS.SubscribeClient<STC_ChangeSceneMessage>(OnServerChangeSceneMessage);
             NET_EVENTBUS.SubscribeClient<STC_ChangedSceneMessage>(OnServerChangedSceneMessage);
+
             NET_EVENTBUS.SubscribeServer<CTS_ChangedSceneMessage>(OnClientChangedSceneMessage);
+     
+            
+            //角色状态机同步
+            NET_EVENTBUS.SubscribeClient<STC_ChangeCharacterStateMessage>(OnServerCharacterChangeStateMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_ChangeCharacterStateMessage>(OnClientCharacterChangeStateMessage);
+            
+            //角色基本数据同步
+            NET_EVENTBUS.SubscribeClient<STC_CharacterPositionSyncMessage>(OnServerCharacterPositionSyncMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_CharacterPositionSyncMessage>(OnClientCharacterPositionSyncMessage);
+            NET_EVENTBUS.SubscribeClient<STC_CharacterQuaternionSyncMessage>(OnServerCharacterQuaternionSyncMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_CharacterQuaternionSyncMessage>(OnClientCharacterQuaternionSyncMessage);
+            
+            
+        }
+
+        private void OnServerCharacterQuaternionSyncMessage(STC_CharacterQuaternionSyncMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_CharacterQuaternionSyncMessage()
+            {
+                identifyToken = obj.Identity,
+                quaternion = obj.Rotation
+            });
+        }
+        
+        private void OnServerCharacterPositionSyncMessage(STC_CharacterPositionSyncMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_CharacterPositionSyncMessage()
+            {
+                identifyToken = obj.Identity,
+                position = obj.Position
+            }); 
+        }
+        
+        private void OnClientCharacterQuaternionSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterQuaternionSyncMessage arg2)
+        {
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+            layContainer.PostBubble(new LocalSRC_CharacterQuaternionSyncMessage()
+            {
+                identity = new NetworkIdentifyToken(arg1),
+                rotation = arg2.rotation
+            });
+        }
+        private void OnClientCharacterPositionSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterPositionSyncMessage arg2)
+        {
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+            layContainer.PostBubble(new LocalSRC_CharacterPositionSyncMessage()
+            {
+                identity = new NetworkIdentifyToken(arg1),
+                position = arg2.position
+            });
         }
 
         #region 自定义网络事件
+
+        private void OnServerCharacterChangeStateMessage(STC_ChangeCharacterStateMessage obj)
+        {
+            layContainer.PostBubble(new LocalSTC_ChangeCharacterStateMessage()
+            {
+                Token = obj.Token,
+                Identity = obj.Identity
+            });
+        }
+
+        private void OnClientCharacterChangeStateMessage(NetworkConnectionToClient arg1, CTS_ChangeCharacterStateMessage arg2)
+        {
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+            
+            layContainer.PostBubble(new LocalCTS_ChangeCharacterStateMessage()
+            {
+                stateMachineToken = arg2.token,
+                identifyToken = new NetworkIdentifyToken(arg1)
+            });
+        }
         
         private void OnClientChangedSceneMessage(NetworkConnectionToClient arg1, CTS_ChangedSceneMessage arg2)
         {
@@ -54,11 +135,6 @@ namespace Core.Net
         /// <param name="value"></param>
         private void OnServerChangedSceneMessage(STC_ChangedSceneMessage value)
         {
-            if (NetworkServer.active)
-            {
-                return;
-            }
-            
             layContainer.PostBubble(new LocalSTC_ChangedSceneEvent());
         }
         
@@ -68,11 +144,6 @@ namespace Core.Net
         /// <param name="obj"></param>
         private void OnServerChangeSceneMessage(STC_ChangeSceneMessage value)
         {
-            if (NetworkServer.active)
-            {
-                return;
-            }
-
             layContainer.PostBubble(new LocalSTC_ChangeSceneEvent());
         }
         

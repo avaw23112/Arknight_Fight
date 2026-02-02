@@ -6,6 +6,10 @@ namespace Core.Net.NetEventBus
 {
     public partial class NET_EVENTBUS
     {
+        public static bool IsHost => NetworkServer.active && NetworkClient.active;
+        public static bool IsClient => NetworkClient.active && !NetworkServer.active;
+        public static bool IsServer => NetworkServer.active && !NetworkClient.active;
+        
         /// <summary>
         /// 订阅网络消息
         /// </summary>
@@ -73,6 +77,11 @@ namespace Core.Net.NetEventBus
                 return false;               // 未连接完成：不发送
             }
 
+            if (!IsClient)
+            {
+                return false;
+            }
+
             NetworkClient.Send(msg, channelId);
 
             return true;                    // 走到这里说明“已调用发送”
@@ -96,13 +105,42 @@ namespace Core.Net.NetEventBus
             // NetworkServer.active：服务器是否已启动。:contentReference[oaicite:22]{index=22}
             if (!NetworkServer.active)
             {
-                return false;               // 服务器未启动：不发送
+                return false;               
             }
 
-            // NetworkServer.SendToAll<T>(T message, int channelId=..., bool sendToReadyOnly=false)
-            // - 内部会遍历所有连接，按 sendToReadyOnly 过滤 conn.isReady 后发送。:contentReference[oaicite:23]{index=23}
             NetworkServer.SendToAll(msg, channelId, sendToReadyOnly);
 
+            return true;
+        }
+        
+        public static bool BroadcastExpect<NetMsg>(NetMsg msg,NetworkConnectionToClient expect_conn, int channelId = Channels.Reliable, bool sendToReadyOnly = true)
+            where NetMsg : struct, NetworkMessage
+        {
+            // NetworkServer.active：服务器是否已启动。:contentReference[oaicite:22]{index=22}
+            if (!NetworkServer.active)
+            {
+                return false;               
+            }
+
+            foreach (var connections in NetworkServer.connections.Values)
+            {
+                if (connections == expect_conn)
+                    continue;
+                connections.Send(msg,channelId);
+            }
+            return true;
+        }
+
+        public static bool BroadcastExpect<NetMsg>(NetMsg msg, NetworkIdentifyToken expect_conn,
+                                                   int    channelId = Channels.Reliable, bool sendToReadyOnly = true)
+            where NetMsg : struct, NetworkMessage
+        {
+            if (!NetworkServer.active)
+            {
+                return false;
+            }
+            var conn = NetworkServer.connections[expect_conn.Id];
+            BroadcastExpect(msg, conn, channelId, sendToReadyOnly);
             return true;
         }
 
@@ -131,6 +169,20 @@ namespace Core.Net.NetEventBus
             conn.Send(msg, channelId);
 
             return true;
+        }
+
+        public static bool SendToServerOrBroadCast<NetMsg, NetMsg2>(NetMsg STC_Msg, NetMsg2 CTS_Msg,int channelId = Channels.Reliable)
+            where NetMsg: struct, NetworkMessage
+            where NetMsg2: struct, NetworkMessage
+        {
+            if (IsHost || IsServer)
+            {
+                return Broadcast(STC_Msg, channelId);
+            }
+            else
+            {
+                return SendToServer(CTS_Msg, channelId);
+            }
         }
     }
 }

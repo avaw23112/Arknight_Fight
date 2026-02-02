@@ -2,11 +2,13 @@
 {
     public interface IStateMachine
     {
-        void OnUpdate();
+        public void OnUpdate_Local();
+        public void OnUpdate_Net();
 
-        void OnEnter();
-
-        void OnExit();
+        public void OnEnter_Local();
+        public void OnEnter_Net();
+        public void OnExit_Local();
+        public void OnExit_Net();
 
     }
 }

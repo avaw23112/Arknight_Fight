@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Core.Core.StatModifier.Buff
 {

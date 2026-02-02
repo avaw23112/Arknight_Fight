@@ -10,7 +10,7 @@ namespace Core.Core.StateMachine.Event
         public NetworkIdentifyToken Identity;
     }
 
-    public struct NetCharacterStateChangeEvent
+    public struct LocalCommend_NetCharacterStateChangeEvent
     {
         public StateMachineToken Token;
         public NetworkIdentifyToken Identity;

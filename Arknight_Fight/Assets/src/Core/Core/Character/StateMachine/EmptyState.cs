@@ -9,23 +9,41 @@ namespace Core.Core.StateMachine
     [StateMachine]
     public class EmptyCharacterState : CharacterStateMachine
     {
-        public Action OnEnterAction;
-        public Action OnExitAction;
-        public Action OnUpdateAction;
+        public Action OnLocalEnterAction;
+        public Action OnLocalExitAction;
+        public Action OnLocalUpdateAction;
+        public Action OnNetEnterAction;
+        public Action OnNetExitAction;
+        public Action OnNetUpdateAction;
         
-        public override void OnUpdate()
+        public override void OnUpdate_Local()
         {
-            OnUpdateAction?.Invoke();
+            OnLocalUpdateAction?.Invoke();
         }
 
-        public override void OnEnter()
+        public override void OnUpdate_Net()
         {
-            OnEnterAction?.Invoke();
+            OnNetUpdateAction?.Invoke();
         }
 
-        public override void OnExit()
+        public override void OnEnter_Local()
         {
-            OnExitAction?.Invoke();
+            OnLocalEnterAction?.Invoke();
+        }
+
+        public override void OnEnter_Net()
+        {
+            OnNetEnterAction?.Invoke();
+        }
+
+        public override void OnExit_Local()
+        {
+            OnLocalExitAction?.Invoke();
+        }
+
+        public override void OnExit_Net()
+        {
+            OnNetExitAction?.Invoke();
         }
     }
 }

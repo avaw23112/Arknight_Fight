@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Arch.Tools;
 using Core.Core.StatModifier.Modifier;
@@ -12,7 +13,8 @@ namespace Core.Core.StatModifier.Context
     {
         private TStat BaseStat;
         private TStat finalCache;
-
+        
+        public Type StatType => typeof(TStat);
         public bool Dirty { get; private set; } = true;
         public uint Version { get; private set; }
         public string LastDirtyReason { get; private set; } = string.Empty;
