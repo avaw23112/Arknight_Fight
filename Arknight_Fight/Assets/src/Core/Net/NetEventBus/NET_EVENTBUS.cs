@@ -87,33 +87,42 @@ namespace Core.Net.NetEventBus
             return true;                    // 走到这里说明“已调用发送”
         }
         
-        /// <summary>
-        /// 服务器：广播给所有客户端
-        /// </summary>
-        /// <param name="msg">msg：要广播的消息</param>
-        /// <param name="channelId">channelId：通道（默认可靠）</param>
-        /// <param name="sendToReadyOnly">
-        /// sendToReadyOnly：是否只发给“已 ready”的客户端。
-        /// - Mirror 的 SendToAll 默认 sendToReadyOnly=false，连未 ready 的也会收到。:contentReference[oaicite:20]{index=20}
-        /// - 如果你不想发给加载中/未进世界的连接：传 true，或直接用 NetworkServer.SendToReady。:contentReference[oaicite:21]{index=21}
-        /// </param>
-        /// <typeparam name="NetMsg">NetMsg：消息类型</typeparam>
-        /// <returns>是否调用成功（服务器未启动则 false）</returns>
-        public static bool Broadcast<NetMsg>(NetMsg msg, int channelId = Channels.Reliable, bool sendToReadyOnly = true)
+        public static bool Broadcast<NetMsg>(
+            NetMsg msg,
+            int    channelId       = Channels.Reliable,
+            bool   sendToReadyOnly = false)
             where NetMsg : struct, NetworkMessage
         {
-            // NetworkServer.active：服务器是否已启动。:contentReference[oaicite:22]{index=22}
+            // NetworkServer.active：服务器是否已启动（Dedicated Server 或 Host 都算）。
             if (!NetworkServer.active)
-            {
-                return false;               
-            }
+                return false;
 
-            NetworkServer.SendToAll(msg, channelId, sendToReadyOnly);
+            // NetworkServer.localConnection：
+            // - Host 模式下：代表“本机客户端 -> 本机服务器”的那条本地连接（你要排除的“自己”）。
+            // - Dedicated Server 下：通常为 null（因为没有本机客户端）。
+            NetworkConnectionToClient localConn = NetworkServer.localConnection;
+
+            // NetworkServer.connections：
+            // 服务器当前所有客户端连接（Host 时一般也会包含 localConn）。
+            foreach (NetworkConnectionToClient conn in NetworkServer.connections.Values)
+            {
+                // 关键逻辑：排除本机(Host)连接，只给远端客户端发。
+                // ReferenceEquals：引用相等比较，确保确实是同一条连接对象。
+                if (localConn != null && ReferenceEquals(conn, localConn))
+                    continue;
+
+                // 如果要求只发给 ready 客户端，则过滤掉未 ready 的连接。
+                if (sendToReadyOnly && !conn.isReady)
+                    continue;
+
+                // conn.Send：向指定客户端连接发送该 NetworkMessage。
+                conn.Send(msg, channelId);
+            }
 
             return true;
         }
         
-        public static bool BroadcastExpect<NetMsg>(NetMsg msg,NetworkConnectionToClient expect_conn, int channelId = Channels.Reliable, bool sendToReadyOnly = true)
+        public static bool BroadcastExpect<NetMsg>(NetMsg msg,NetworkConnectionToClient expect_conn, int channelId = Channels.Reliable, bool sendToReadyOnly = false)
             where NetMsg : struct, NetworkMessage
         {
             // NetworkServer.active：服务器是否已启动。:contentReference[oaicite:22]{index=22}
@@ -125,6 +134,9 @@ namespace Core.Net.NetEventBus
             foreach (var connections in NetworkServer.connections.Values)
             {
                 if (connections == expect_conn)
+                    continue;
+                // 如果要求只发给 ready 客户端，则过滤掉未 ready 的连接。
+                if (sendToReadyOnly && !connections.isReady)
                     continue;
                 connections.Send(msg,channelId);
             }

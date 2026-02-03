@@ -7,7 +7,8 @@ namespace Core.InputSystem
     public class UIInputSystem : PlayerController.IUIActions, IDisposable
     {
         PlayerController playerController;
-        const float HoldThreshold = 0.35f;
+        
+        public float HoldThreshold = 0.35f;
 
         Vector2 navigateVector;
         float navigateAmount;

@@ -29,13 +29,15 @@ namespace Core.Core.Scene
             
             services.AddSingleton(sceneManager);
             
-            this.Subscribe<LocalManagerSceneChangedEvent>(OnManagerChangedSceneEvent);
-            this.Subscribe<LocalCTS_ChangedSceneEvent>(OnClientChangedSceneEvent);
             this.Subscribe<LocalCommendChangeSceneEvent>(OnServerChangeSceneEvent);
-            this.Subscribe<LocalSTC_ChangeSceneEvent>(OnCRSChangeSceneEvent);
+            
+            this.Subscribe<LocalManagerSceneChangedEvent>(OnManagerChangedSceneEvent);
+            
+            this.Subscribe<LocalSRC_ChangedSceneEvent>(OnClientChangedSceneEvent);
+            this.Subscribe<LocalCRS_ChangeSceneEvent>(OnCRSChangeSceneEvent);
         }
 
-        private EventHandledState OnClientChangedSceneEvent(in LocalCTS_ChangedSceneEvent value)
+        private EventHandledState OnClientChangedSceneEvent(in LocalSRC_ChangedSceneEvent value)
         {
             if (!NetworkServer.active)
             {
@@ -44,7 +46,7 @@ namespace Core.Core.Scene
             
             var clientStateTracer = this.GetService<ClientStateTracer>();
             
-            clientStateTracer.SetState(value.token,value,((LocalCTS_ChangedSceneEvent value, ref ClientState state) =>
+            clientStateTracer.SetState(value.token,value,((LocalSRC_ChangedSceneEvent value, ref ClientState state) =>
             {
                 state.CurrentSceneName = value.SceneName;
             } ));
@@ -88,7 +90,7 @@ namespace Core.Core.Scene
             }
             
             //Host自己也发送场景切换完毕通知
-            this.Post(new LocalSTC_ChangedSceneEvent());
+            this.Post(new LocalCRS_ChangedSceneEvent());
             
             //取消定时器任务
             if(_timerToken.IsValid)
@@ -102,7 +104,7 @@ namespace Core.Core.Scene
         /// <returns></returns>
         private EventHandledState OnManagerChangedSceneEvent(in LocalManagerSceneChangedEvent value)
         {
-            if (!NetworkServer.active)
+            if (NET_EVENTBUS.IsClient)
             {
                 //发送场景切换完毕通知
                 NET_EVENTBUS.SendToServer(new CTS_ChangedSceneMessage
@@ -116,7 +118,7 @@ namespace Core.Core.Scene
             {
                 //如果服务端已经将场景加载完毕,启动定时任务
                 //如果30秒内没有接收到全部客户端的场景加载完毕请求,则当作异常处理
-                _timerToken = TimerScheduler.RegisterAfter(30f, OnReceiveAllClientSceneChanged);
+                _timerToken = TimerScheduler.RegisterAfter(10f, OnReceiveAllClientSceneChanged);
             }
             
             //处理,且允许传播至其他层
@@ -128,13 +130,8 @@ namespace Core.Core.Scene
         /// Client Receive Server：场景切换开始事件
         /// </summary>
         /// <param name="value"></param>
-        private EventHandledState OnCRSChangeSceneEvent(in LocalSTC_ChangeSceneEvent value)
+        private EventHandledState OnCRSChangeSceneEvent(in LocalCRS_ChangeSceneEvent value)
         {
-            if (NetworkServer.active)
-            {
-                return EventHandledState.HandledAndContinue;
-            }
-
             if (string.IsNullOrEmpty(value.newSceneName))
             {
                 ArchLog.LogError($"不可能的场景名称{value.newSceneName}");
@@ -168,9 +165,14 @@ namespace Core.Core.Scene
 
             NetworkServer.SetAllClientsNotReady();
             
+            //广播给其他客户端
             NET_EVENTBUS.Broadcast<STC_ChangeSceneMessage>(new STC_ChangeSceneMessage());
-            
-            sceneManager.ChangeScene(value.newSceneName).Forget();
+                
+            //发送场景切换事件
+            this.Post(new LocalCRS_ChangeSceneEvent()
+            {
+                newSceneName = value.newSceneName
+            });
 
             return EventHandledState.HandledAndContinue;
         }

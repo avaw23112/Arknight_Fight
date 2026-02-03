@@ -8,6 +8,7 @@ using Core.Net;
 using Core.Net.Event.NetEvent.ClientMessage;
 using Core.Net.NetEvent.ServerMessage;
 using Core.Net.NetEventBus;
+using LayerBase.Async;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -122,10 +123,12 @@ namespace Core.Entity
         /// 绑定数值上下文，同时创建将上下文绑定到Entity.
         /// </summary>
         /// <param name="entity"></param>
-        public abstract void Init();
+        public abstract LBTask Init();
         
         public void Dispose()
         {
+            IsLocalCharacter = false;
+            NamedWorld.DefaultWord.Destroy(Entity);
             Object.Destroy(gameObject);
         }
     }

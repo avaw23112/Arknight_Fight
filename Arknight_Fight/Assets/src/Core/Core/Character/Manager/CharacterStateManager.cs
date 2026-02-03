@@ -25,13 +25,14 @@ namespace Core.Core.Manager
         {
             this.characterManager = characterManager;
             this.layerContainer = layerContainer;
-            layerContainer.Subscribe<LocalCommend_NetCharacterStateChangeEvent>(OnNetCharacterStateChangeEvent);
+            
+            //角色状态机同步
             layerContainer.Subscribe<LocalCommend_ChangeCharacterState>(OnLocalCharacterStateChangeEvent);
-            layerContainer.Subscribe<LocalCTS_ChangeCharacterStateMessage>(OnSRCCharacterStateChangeMessage);
-            layerContainer.Subscribe<LocalSTC_ChangeCharacterStateMessage>(OnCRSCharacterStateChangeMessage);
+            layerContainer.Subscribe<LocalSRC_ChangeCharacterStateMessage>(OnSRCCharacterStateChangeMessage);
+            layerContainer.Subscribe<LocalCRS_ChangeCharacterStateMessage>(OnCRSCharacterStateChangeMessage);
         }
 
-        private EventHandledState OnCRSCharacterStateChangeMessage(in LocalSTC_ChangeCharacterStateMessage value)
+        private EventHandledState OnCRSCharacterStateChangeMessage(in LocalCRS_ChangeCharacterStateMessage value)
         {
             var character = characterManager.GetOtherCharacter(value.Identity);
             if (character == null)
@@ -43,7 +44,7 @@ namespace Core.Core.Manager
             return EventHandledState.Handled;
         }
 
-        private EventHandledState OnSRCCharacterStateChangeMessage(in LocalCTS_ChangeCharacterStateMessage value)
+        private EventHandledState OnSRCCharacterStateChangeMessage(in LocalSRC_ChangeCharacterStateMessage value)
         {
             if (!NetworkServer.active)
             {
@@ -84,7 +85,7 @@ namespace Core.Core.Manager
             if (character.IsLocalCharacter)
             {
                 character.StateMachine.OnExit_Local();
-                var stateMachineToken = StateMachineRegistrar.GetTokenByInstance(targetState);
+                var stateMachineToken = StateMachineRegistrar.GetToken(targetState.GetType());
                 //发送本地状态切换消息
                 layerContainer.PostDrop(new LocalManager_CharacterStateChangeEvent()
                 {
@@ -135,37 +136,12 @@ namespace Core.Core.Manager
         /// <returns></returns>
         private EventHandledState OnLocalCharacterStateChangeEvent(in LocalCommend_ChangeCharacterState value)
         {
-            ChangeState(value.character, value.changeToStateToken);
-            return EventHandledState.Handled;
-        }
-        
-        /// <summary>
-        /// 收到来自网络的状态切换请求
-        /// </summary>
-        /// <param name="eventData"></param>
-        /// <returns></returns>
-        public EventHandledState OnNetCharacterStateChangeEvent(in LocalCommend_NetCharacterStateChangeEvent eventData)
-        {
-            //获取对应的状态
-            if (!StateMachineRegistrar.TryGetInstance(eventData.Token, out var stateMachine))
+            if (!value.character.IsLocalCharacter)
             {
-                throw new Exception($"未注册的状态机类型 {eventData.Token}");
-            }
-            if (stateMachine is not CharacterStateMachine characterStateMachine)
-            {
-                throw new Exception($"注册了错误的状态机类型 {eventData.Token} : {stateMachine.GetType().Name}");
-            }
-            
-            //获取对应的角色
-            var character = characterManager.GetOtherCharacter(eventData.Identity);
-            if (character == null)
-            {
-                ArchLog.LogError("无效角色！");
+                ArchLog.LogError("非本地角色不能使用{LocalCommend_ChangeCharacterState}事件执行状态切换！");
                 return EventHandledState.Handled;
             }
-                
-            //直接切换状态,不校验
-            ChangeState(character,characterStateMachine);
+            ChangeState(value.character, value.changeToStateToken);
             return EventHandledState.Handled;
         }
     }

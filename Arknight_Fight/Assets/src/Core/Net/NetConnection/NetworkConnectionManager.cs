@@ -38,7 +38,57 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeClient<STC_CharacterQuaternionSyncMessage>(OnServerCharacterQuaternionSyncMessage);
             NET_EVENTBUS.SubscribeServer<CTS_CharacterQuaternionSyncMessage>(OnClientCharacterQuaternionSyncMessage);
             
-            
+            //角色管理
+            NET_EVENTBUS.SubscribeClient<STC_CreateCharacterMessage>(OnServerCreateCharacter);
+            NET_EVENTBUS.SubscribeClient<STC_DestroyCharacterMessage>(OnServerDestroyCharacter);
+            NET_EVENTBUS.SubscribeServer<CTS_CreateCharacterMessage>(OnClientCreateCharacter);
+            NET_EVENTBUS.SubscribeClient<CTS_DestroyCharacterMessage>(OnClientDestroyCharacter);
+        }
+        
+        #region 自定义网络事件
+
+        private void OnClientDestroyCharacter(CTS_DestroyCharacterMessage obj)
+        {
+            layContainer.PostBubble(new LocalSRC_DestroyCharacterEvent()
+            {
+                identifyToken = obj.identifyToken,
+            });
+        }
+
+        private void OnClientCreateCharacter(NetworkConnectionToClient arg1, CTS_CreateCharacterMessage arg2)
+        {
+            layContainer.PostBubble(new LocalSRC_CreateCharacterEvent()
+            {
+                identifyToken = new NetworkIdentifyToken(arg1),
+                characterToken = arg2.characterToken,
+                equipTokens = arg2.equipTokens,
+                equipTokensSlotIndex = arg2.equipTokensSlotIndex,
+                skillTokens = arg2.skillTokens,
+                position = arg2.position,
+                rotation = arg2.rotation
+            });
+        }
+
+        private void OnServerDestroyCharacter(STC_DestroyCharacterMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_DestroyCharacterEvent()
+            {
+                identifyToken = obj.identifyToken
+            });
+        }
+
+        private void OnServerCreateCharacter(STC_CreateCharacterMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_CreateCharacterEvent()
+            {
+                characterToken = obj.characterToken,
+                equipTokens = obj.equipTokens,
+                equipTokensSlotIndex = obj.equipSlotIndex,
+                skillTokens = obj.skillTokens,
+                position = obj.position,
+                rotation = obj.rotation,
+                identifyToken = obj.identifyToken
+            });
         }
 
         private void OnServerCharacterQuaternionSyncMessage(STC_CharacterQuaternionSyncMessage obj)
@@ -84,11 +134,10 @@ namespace Core.Net
             });
         }
 
-        #region 自定义网络事件
 
         private void OnServerCharacterChangeStateMessage(STC_ChangeCharacterStateMessage obj)
         {
-            layContainer.PostBubble(new LocalSTC_ChangeCharacterStateMessage()
+            layContainer.PostBubble(new LocalCRS_ChangeCharacterStateMessage()
             {
                 Token = obj.Token,
                 Identity = obj.Identity
@@ -102,7 +151,7 @@ namespace Core.Net
                 return;
             }
             
-            layContainer.PostBubble(new LocalCTS_ChangeCharacterStateMessage()
+            layContainer.PostBubble(new LocalSRC_ChangeCharacterStateMessage()
             {
                 stateMachineToken = arg2.token,
                 identifyToken = new NetworkIdentifyToken(arg1)
@@ -122,7 +171,7 @@ namespace Core.Net
                 return;
             }
             
-            layContainer.PostBubble(new LocalCTS_ChangedSceneEvent()
+            layContainer.PostBubble(new LocalSRC_ChangedSceneEvent()
             {
                 token =  new NetworkIdentifyToken(arg1.connectionId),
                 SceneName = arg2.sceneName
@@ -135,7 +184,7 @@ namespace Core.Net
         /// <param name="value"></param>
         private void OnServerChangedSceneMessage(STC_ChangedSceneMessage value)
         {
-            layContainer.PostBubble(new LocalSTC_ChangedSceneEvent());
+            layContainer.PostBubble(new LocalCRS_ChangedSceneEvent());
         }
         
         /// <summary>
@@ -144,7 +193,7 @@ namespace Core.Net
         /// <param name="obj"></param>
         private void OnServerChangeSceneMessage(STC_ChangeSceneMessage value)
         {
-            layContainer.PostBubble(new LocalSTC_ChangeSceneEvent());
+            layContainer.PostBubble(new LocalCRS_ChangeSceneEvent());
         }
         
         

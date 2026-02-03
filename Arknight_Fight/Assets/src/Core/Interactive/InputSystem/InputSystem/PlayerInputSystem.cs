@@ -10,7 +10,10 @@ namespace Core.InputSystem
     public class PlayerInputSystem : PlayerController.IPlayerActions, IDisposable
     {
         PlayerController playerController;
-        const float HoldThreshold = 0.35f; // Long press threshold in seconds
+        
+        public float HoldThreshold = 0.35f; // Long press threshold in seconds
+        
+        
 
         Vector2 moveVector;
         float moveAmount;

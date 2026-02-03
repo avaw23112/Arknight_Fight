@@ -2,7 +2,7 @@
 
 namespace Core.Net.NetEvent.ClientEvent
 {
-    public struct LocalCTS_ChangeCharacterStateMessage
+    public struct LocalSRC_ChangeCharacterStateMessage
     {
         public NetworkIdentifyToken identifyToken;
         public StateMachineToken stateMachineToken;

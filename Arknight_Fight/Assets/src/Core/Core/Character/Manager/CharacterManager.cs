@@ -1,14 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using Arch.Tools;
+using Core.Core.Collector;
+using Core.Core.Event;
 using Core.Entity;
 using Core.Net;
 using Core.Net.Event.LocalEvent.Server;
+using Core.Net.Event.NetEvent.ClientMessage;
 using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.NetEvent.CharacterStateEvent;
 using Core.Net.NetEvent.ServerMessage;
 using Core.Net.NetEventBus;
-using LayerBase.Core.Event;
+using LayerBase.Async;
 using LayerBase.DI;
 using LayerBase.DI.Options;
 using Tools.WorldState;
@@ -24,79 +27,158 @@ namespace Core.Core.Manager
         public CharacterManager(IService  service)
         {
             layerContainer = service;
-            layerContainer.Subscribe<LocalCRS_CharacterPositionSyncMessage>(OnServerPositionSyncMessageEvent);
-            layerContainer.Subscribe<LocalCRS_CharacterQuaternionSyncMessage>(
-                OnServerQuaternionSyncMessageEvent);
+
+            //本地命令
+            layerContainer.SubscribeAsync<LocalCommend_CreateCharacter>(OnCommendCreateCharacter);
+            layerContainer.SubscribeAsync<LocalCommend_DestroyCharacter>(OnCommendDestroyCharacter);
             
-            layerContainer.Subscribe<LocalSRC_CharacterPositionSyncMessage>(OnClientPositionSyncMessageEvent);
-            layerContainer.Subscribe<LocalSRC_CharacterQuaternionSyncMessage>(OnClientQuaternionSyncMessageEvent);
-        }
-
-        private EventHandledState OnClientQuaternionSyncMessageEvent(in LocalSRC_CharacterQuaternionSyncMessage value)
-        {
-            if (value.identity.IsValid)
-            {
-                Character character = GetOtherCharacter(value.identity);
-                if (character != null)
-                {
-                    character.SyncQuaternion(value.rotation);
-                }
-            }
-
-            NET_EVENTBUS.BroadcastExpect(new STC_CharacterQuaternionSyncMessage()
-            {
-                Identity = value.identity,
-                Rotation = value.rotation
-            }, value.identity);
+            //服务端命令
+            layerContainer.SubscribeAsync<LocalCRS_CreateCharacterEvent>(OnServerCreateCharacter);
+            layerContainer.SubscribeAsync<LocalCRS_DestroyCharacterEvent>(OnServerDestroyCharacter);
             
-            return EventHandledState.Handled;
+            //客户端命令
+            layerContainer.SubscribeAsync<LocalSRC_CreateCharacterEvent>(OnClientCreateCharacter);
+            layerContainer.SubscribeAsync<LocalSRC_DestroyCharacterEvent>(OnClientDestroyCharacter);
         }
 
-        private EventHandledState OnClientPositionSyncMessageEvent(in LocalSRC_CharacterPositionSyncMessage value)
+        private async LBTask OnClientDestroyCharacter(LocalSRC_DestroyCharacterEvent value)
         {
-            if (value.identity.IsValid)
+            DestroyCharacter(new LocalCommend_DestroyCharacter()
             {
-                Character character = GetOtherCharacter(value.identity);
-                if (character != null)
-                {
-                    character.SyncPosition(value.position);
-                }
-            }
+                identifyToken = value.identifyToken
+            });
+
+            NET_EVENTBUS.BroadcastExpect(new STC_DestroyCharacterMessage()
+            {
+                identifyToken = value.identifyToken,
+            },value.identifyToken);
+        }
+
+        private async LBTask OnClientCreateCharacter(LocalSRC_CreateCharacterEvent value)
+        {
+            await CreateCharacter(new LocalCommend_CreateCharacter()
+            {
+                characterToken = value.characterToken,
+                equipTokens = value.equipTokens,
+                equipSlots = value.equipTokensSlotIndex,
+                skillTokens = value.skillTokens,
+                position = value.position,
+                rotation = value.rotation,
+                isLocalCharacter = false,
+                reason = "创建角色"
+            });
+
+            NET_EVENTBUS.BroadcastExpect(new STC_CreateCharacterMessage()
+            {
+                characterToken = value.characterToken,
+                identifyToken = value.identifyToken,
+                equipTokens = value.equipTokens,
+                equipSlotIndex = value.equipTokensSlotIndex,
+                position = value.position,
+                rotation = value.rotation,
+            }, value.identifyToken);
+        }
+
+        private async LBTask OnServerCreateCharacter(LocalCRS_CreateCharacterEvent value)
+        {
+            await CreateCharacter(new LocalCommend_CreateCharacter()
+            {
+                characterToken = value.characterToken,
+                equipTokens = value.equipTokens,
+                equipSlots = value.equipTokensSlotIndex,
+                skillTokens = value.skillTokens,
+                position = value.position,
+                rotation = value.rotation,
+                isLocalCharacter = false,
+                reason = "创建角色"
+            });
+        }
+
+        private async LBTask OnServerDestroyCharacter(LocalCRS_DestroyCharacterEvent value)
+        {
+            DestroyCharacter(new LocalCommend_DestroyCharacter()
+            {
+                identifyToken = value.identifyToken,
+                reason = "销毁角色"
+            });
+        }
+
+        private async LBTask OnCommendDestroyCharacter(LocalCommend_DestroyCharacter value)
+        {
+            if (DestroyCharacter(value)) return;
+
+            NET_EVENTBUS.SendToServerOrBroadCast(new STC_DestroyCharacterMessage()
+            {
+                identifyToken = value.identifyToken,
+            }, new CTS_DestroyCharacterMessage());
+        }
+
+
+        private async LBTask OnCommendCreateCharacter(LocalCommend_CreateCharacter value)
+        {
+            if (await CreateCharacter(value)) 
+                return;
             
-            NET_EVENTBUS.BroadcastExpect(new STC_CharacterPositionSyncMessage()
+            NET_EVENTBUS.SendToServerOrBroadCast(new STC_CreateCharacterMessage()
             {
-                Identity = value.identity,
-                Position = value.position
-            }, value.identity);
-
-            return EventHandledState.Handled;
+                characterToken = value.characterToken,
+                identifyToken = value.identifyToken,
+                equipTokens = value.equipTokens,
+                equipSlotIndex = value.equipSlots,
+                position = value.position,
+                rotation = value.rotation,
+            }, new CTS_CreateCharacterMessage()
+            {
+                characterToken = value.characterToken,
+                equipTokens =  value.equipTokens,
+                equipTokensSlotIndex = value.equipSlots,
+                skillTokens = value.skillTokens,
+                position = value.position,
+                rotation = value.rotation,
+            });
         }
-
-        private EventHandledState OnServerQuaternionSyncMessageEvent(in LocalCRS_CharacterQuaternionSyncMessage value)
+        private bool DestroyCharacter(LocalCommend_DestroyCharacter value)
         {
-            if (value.identifyToken.IsValid)
+            Character character = GetOtherCharacter(value.identifyToken);
+            if (character == null)
             {
-                Character character = GetOtherCharacter(value.identifyToken);
-                if (character != null)
-                {
-                    character.SyncQuaternion(value.quaternion);
-                }
+                return true;
+            }
+            if (value.identifyToken == LocalCharacter.Identify)
+            {
+                RemoveLocalCharacter();
+            }
+            else
+            {
+                RemoveOtherCharacter(character);
             }
 
-            return EventHandledState.Handled;
+            return false;
         }
 
-        private EventHandledState OnServerPositionSyncMessageEvent(in LocalCRS_CharacterPositionSyncMessage value)
+        private async LBTask<bool> CreateCharacter(LocalCommend_CreateCharacter value)
         {
-            if (value.identifyToken.IsValid)
+            //无论客户端还是服务器，都必须创建角色
+             Character character = await GetCharacterInstance(value.identifyToken,value.characterToken, value.isLocalCharacter);
+            if (character == null)
             {
-                Character character = GetOtherCharacter(value.identifyToken);
-                if (character != null)
-                {
-                    character.SyncPosition(value.position);
-                }
+                ArchLog.LogError($"角色Token无效，创建事件失败，创建原因：{value.reason}");
+                return true;
             }
-            return EventHandledState.Handled;
+            //根据装备和天赋配置
+                
+                
+            //调整角色创建位置
+            character.SyncPosition(value.position);
+            character.SyncQuaternion(value.rotation);
+            if (!character.gameObject)
+            {
+                ArchLog.LogError($"角色未初始化资源，创建事件失败，创建原因：{value.reason}");
+                return true;
+            }
+            character.gameObject.transform.position = value.position;
+            character.gameObject.transform.rotation = value.rotation;
+            return false;
         }
 
         public IEnumerable<Character> OtherCharacters => m_otherCharactersDic.Values;
@@ -149,21 +231,26 @@ namespace Core.Core.Manager
                 m_otherCharacter.StateMachine.OnUpdate_Net();
             }
         }
-
-        public Character CreateCharacter<T>(bool isLocalCharacter,NetworkIdentifyToken identify) where T : Character, new()
-        {   
-            Character character = new T();
+        
+        public async LBTask<Character> GetCharacterInstance(NetworkIdentifyToken identify,CharacterToken characterToken,bool isLocalCharacter) 
+        {
+            if (!CharacterCollector.TryGetInstance(characterToken, out var instance))
+            {
+                ArchLog.LogError($"无效角色Token {characterToken}");
+                return null;
+            }
+            
             if (isLocalCharacter)
             {
-                MarkLocalCharacter(character);
+                MarkLocalCharacter(instance);
             }
             else
             {
-                AddOtherCharacter(character);
+                AddOtherCharacter(instance);
             }
-            character.Identify = identify;
-            character.Init();
-            return character;
+            instance.Identify = identify;
+            await instance.Init();
+            return instance;
         }
         
         public void AddOtherCharacter(Character character)
@@ -186,6 +273,11 @@ namespace Core.Core.Manager
         
         public void RemoveOtherCharacter(Character character)
         {
+            if (character == null)
+            {
+                ArchLog.LogDebug("角色为空，无法移除！");
+                return;
+            }
             if (m_otherCharactersDic.Remove(character.Identify))
             {
                 ArchLog.LogDebug($"角色移除成功 : {character}");
@@ -194,11 +286,18 @@ namespace Core.Core.Manager
             {
                 ArchLog.LogDebug($"角色{character}不存在于管理器");
             }
+            character.Dispose();
         }
         
         public void RemoveOtherCharacter(NetworkIdentifyToken token)
         {
-            if (m_otherCharactersDic.Remove(token))
+            Character character = m_otherCharactersDic.GetValueOrDefault(token);
+            if (character == null)
+            {
+                ArchLog.LogDebug("角色为空，无法移除！");
+                return;
+            }
+            if (m_otherCharactersDic.Remove(character.Identify))
             {
                 ArchLog.LogDebug($"角色移除成功 : {token}");
             }
@@ -206,6 +305,7 @@ namespace Core.Core.Manager
             {
                 ArchLog.LogDebug($"角色 {token} 不存在于管理器");
             }
+            character.Dispose();
         }
 
         public void MarkLocalCharacter(Character LocalCharacter)
