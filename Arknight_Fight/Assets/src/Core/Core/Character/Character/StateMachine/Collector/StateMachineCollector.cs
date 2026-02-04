@@ -3,7 +3,7 @@ using Core.Core.Collector;
 
 namespace Core.Core.StateMachine.Collector
 {
-    public static class StateMachineRegistrar
+    public static class StateMachineCollector
     {
         private static readonly TypeCollector<StateMachineToken, StateMachine> collector =
             new TypeCollector<StateMachineToken, StateMachine>(id => new StateMachineToken(id));

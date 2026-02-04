@@ -15,6 +15,7 @@ using LayerBase.Async;
 using LayerBase.DI;
 using LayerBase.DI.Options;
 using Tools.WorldState;
+using UnityEngine;
 
 namespace Core.Core.Manager
 {
@@ -222,13 +223,15 @@ namespace Core.Core.Manager
         {
             if (IsMarkedLocalCharacter)
             {
-                m_playerCharacter.StateMachine.OnUpdate_Local();
+                m_playerCharacter.StateMachineShell.CurrentStateMachine.OnUpdate_Local();
                 m_playerCharacter.UploadingCharacterState();
+                m_playerCharacter.BuffController.Update(Time.deltaTime);
             }
 
             foreach (var m_otherCharacter in m_otherCharactersDic.Values)
             {
-                m_otherCharacter.StateMachine.OnUpdate_Net();
+                m_otherCharacter.StateMachineShell.CurrentStateMachine.OnUpdate_Net();
+                m_otherCharacter.BuffController.Update(Time.deltaTime);
             }
         }
         

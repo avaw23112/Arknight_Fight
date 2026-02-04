@@ -9,30 +9,10 @@ namespace Core.Core.StateMachine
 {
     public abstract class CharacterStateMachine:StateMachine,ICharacterEvent
     {
-        public Character Character { get; set; } 
-        
-        protected void ChangeTo<T>() where T:CharacterStateMachine
-        {
-            if (Character == null)
-            {
-                return;
-            }
-
-            if (!Character.IsLocalCharacter)
-            {
-                return;
-            }
-            
-            LayerHub.ResolveInstance<CoreLayer>().Bubble(new LocalCommend_ChangeCharacterState()
-            {
-                 changeToStateToken = StateMachineRegistrar.GetToken<T>(),
-                 character = Character
-            });
-        }
-        
+        public StateMachineShell.StateMachineShell Shell { get; set; }
+ 
         public virtual void OnAttack1()
         {
-            
         }
         public virtual void OnChargeAttack1()
         {

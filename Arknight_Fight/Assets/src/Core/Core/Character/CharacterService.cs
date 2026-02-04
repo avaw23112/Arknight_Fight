@@ -1,7 +1,6 @@
 ﻿using Core.Core.EventReceiver;
 using Core.Core.Manager;
 using Core.Entity;
-using Core.Net.Event.LocalEvent;
 using Core.Net.Event.LocalEvent.Server;
 using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.ServerEvent;
@@ -20,14 +19,12 @@ namespace Core.Core
     {
         CharacterManager characterManager;
         LocalPlayerEventReceiver localPlayerEventReceiver; 
-        NetPlayerEventReceiver netPlayerEventReceiver;
         CharacterStateManager characterStateManager;
         public void ConfigureServices(IServiceCollection services)
         {
             characterManager = new CharacterManager(this);
             characterStateManager = new CharacterStateManager(characterManager,this);
             localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this);
-            netPlayerEventReceiver = new NetPlayerEventReceiver(characterManager, this);
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);

@@ -1,4 +1,5 @@
 ﻿using System;
+using Arch.Tools;
 using Core.Core.Tool;
 
 namespace Core.Core.StateMachine
@@ -9,41 +10,32 @@ namespace Core.Core.StateMachine
     [StateMachine]
     public class EmptyCharacterState : CharacterStateMachine
     {
-        public Action OnLocalEnterAction;
-        public Action OnLocalExitAction;
-        public Action OnLocalUpdateAction;
-        public Action OnNetEnterAction;
-        public Action OnNetExitAction;
-        public Action OnNetUpdateAction;
-        
         public override void OnUpdate_Local()
         {
-            OnLocalUpdateAction?.Invoke();
+            ArchLog.LogDebug("Current is Empty State");
         }
 
         public override void OnUpdate_Net()
         {
-            OnNetUpdateAction?.Invoke();
+            ArchLog.LogDebug("Current is Empty State");
         }
 
         public override void OnEnter_Local()
         {
-            OnLocalEnterAction?.Invoke();
+            ArchLog.LogDebug("Current is Empty State");
         }
 
         public override void OnEnter_Net()
         {
-            OnNetEnterAction?.Invoke();
+            ArchLog.LogDebug("Current is Empty State");
         }
 
         public override void OnExit_Local()
         {
-            OnLocalExitAction?.Invoke();
         }
 
         public override void OnExit_Net()
         {
-            OnNetExitAction?.Invoke();
         }
     }
 }

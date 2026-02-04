@@ -78,20 +78,19 @@ namespace Core.Core.Manager
         /// <exception cref="Exception"></exception>
         public void ChangeState(Character character,CharacterStateMachine targetState)
         {
-            if (!StateMachineRegistrar.TryReturnInstance(character.StateMachine))
+            if (!StateMachineCollector.TryReturnInstance(character.StateMachineShell.CurrentStateMachine))
             {
-                throw new Exception($"未注册的状态机类型 {character.StateMachine.GetType().Name}");
+                throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentStateMachine.GetType().Name}");
             }
             if (character.IsLocalCharacter)
             {
-                character.StateMachine.OnExit_Local();
-                var stateMachineToken = StateMachineRegistrar.GetToken(targetState.GetType());
+                character.StateMachineShell.CurrentStateMachine.OnExit_Local();
+                var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
                 //发送本地状态切换消息
                 layerContainer.PostDrop(new LocalManager_CharacterStateChangeEvent()
                 {
                     Token=stateMachineToken
                 });
-                
                 //如果是Host就直接广播状态切换消息
                 //如果是Client就只广播给Server
                 NET_EVENTBUS.SendToServerOrBroadCast(new STC_ChangeCharacterStateMessage()
@@ -103,22 +102,22 @@ namespace Core.Core.Manager
                     token = stateMachineToken
                 });
                 
-                character.StateMachine = targetState;
-                character.StateMachine.Character = character;
-                character.StateMachine.OnEnter_Local();
+                character.StateMachineShell.CurrentStateMachine = targetState;
+                character.StateMachineShell.Character = character;
+                character.StateMachineShell.CurrentStateMachine.OnEnter_Local();
             }
             else
             {
-                character.StateMachine.OnEnter_Net();
-                character.StateMachine = targetState;
-                character.StateMachine.Character = character;
-                character.StateMachine.OnEnter_Net();
+                character.StateMachineShell.CurrentStateMachine.OnEnter_Net();
+                character.StateMachineShell.CurrentStateMachine = targetState;
+                character.StateMachineShell.Character = character;
+                character.StateMachineShell.CurrentStateMachine.OnEnter_Net();
             }
         }
 
         public void ChangeState(Character character, StateMachineToken token)
         {
-            if (!StateMachineRegistrar.TryGetInstance(token, out var stateMachine))
+            if (!StateMachineCollector.TryGetInstance(token, out var stateMachine))
             {
                 throw new Exception($"未注册的状态机类型 {token}");
             }

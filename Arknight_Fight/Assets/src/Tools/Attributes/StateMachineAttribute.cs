@@ -21,7 +21,7 @@ namespace Core.Core.Tool
             }
             else
             {
-                StateMachineRegistrar.Register(directType);
+                StateMachineCollector.Register(directType);
                 ArchLog.LogInfo($"状态机{directType.Name}已经完成注册");
             }
         }

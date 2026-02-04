@@ -31,72 +31,72 @@ namespace Core.Core.EventReceiver
         }
         private EventHandledState OnLocalPlayerMove(in LocalPlayerMoveEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnMove(eventData.MoveVector,eventData.MoveAmount);
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnMove(eventData.MoveVector,eventData.MoveAmount);
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerLook(in LocalPlayerLookEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnLook(eventData.LookDelta);
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnLook(eventData.LookDelta);
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerJump(in LocalPlayerJumpEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnJump();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnJump();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerCrouch(in LocalPlayerCrouchEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnCrouch();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnCrouch();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerDodge(in LocalPlayerDodgeEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnDodge(eventData.DodgeLocalDirection);
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnDodge(eventData.DodgeLocalDirection);
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerInteract(in LocalPlayerInteractEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnInteractive();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnInteractive();
             return EventHandledState.Handled;
         }
         public EventHandledState OnLocalPlayerAttack1(in LocalPlayerAttack1Event eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnAttack1();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnAttack1();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerChargeAttack1(in LocalPlayerChargeAttack1Event eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnChargeAttack1();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnChargeAttack1();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerBlockingOrAim(in LocalPlayerBlockingOrAimEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnBlockingOrAim();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnBlockingOrAim();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerCounterattack(in LocalPlayerCounterattackEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnCounterattack();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnCounterattack();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerPrepareAttack1(in LocalPlayerPrepareAttack1Event eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnPrepareAttack1();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnPrepareAttack1();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerCallUIEvent(in LocalPlayerCallUIEvent eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnCallUI();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnCallUI();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerSkill1(in LocalPlayerSkill1Event eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnSkill1();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnSkill1();
             return EventHandledState.Handled;
         }
         private EventHandledState OnLocalPlayerSkill2(in LocalPlayerSkill2Event eventData)
         {
-            characterManager.LocalCharacter.StateMachine.OnSkill2();
+            characterManager.LocalCharacter.StateMachineShell.CurrentStateMachine.OnSkill2();
             return EventHandledState.Handled;
         }
     }
