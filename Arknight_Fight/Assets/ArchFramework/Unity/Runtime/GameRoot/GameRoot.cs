@@ -35,16 +35,12 @@ namespace Arch.Runtime
 			try
 			{
 				await Initialize();
-
-				// ����AOT�¼�
-				ApplicationStartHandler.ApplicationStart();
-
-				// �����ȸ����¼�
-				HU_EVENTBUS.Publish(new GameStartEvent());
+				ApplicationHandler.ApplicationStart();
 			}
 			catch (Exception e)
 			{
 				ArchLog.LogError(e);
+				ApplicationHandler.ApplicationEnd();
 			}
 		}
 
@@ -99,15 +95,18 @@ namespace Arch.Runtime
 				if (state == PlayModeStateChange.ExitingPlayMode)
 				{
 					ArchSystems.Destroy();
+					ApplicationHandler.ApplicationEnd();
 				}
 			};
 #else
             Application.quitting += () =>
             {
                 ArchSystems.Destroy();
+				ApplicationHandler.ApplicationEnd();
             };
 #endif
 			loadProgress.Set(1f, "Startup complete");
+			HU_EVENTBUS.Publish(new GameStartEvent());
 		}
 	}
 }

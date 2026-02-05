@@ -13,11 +13,11 @@ namespace Core.Net
         
         private Dictionary<NetworkIdentifyToken, NetworkConnection> identifyTokenToConnection = new Dictionary<NetworkIdentifyToken, NetworkConnection>();
         
-        public NetworkIdentifyManager()
+        public NetworkIdentifyManager(IService service)
         {
+            this.layContainer = service;
             layContainer.Subscribe<LocalSRC_AcceptConnectEvent>(OnServerAcceptConnectEvent);
             layContainer.Subscribe<LocalSRC_LoseConnectEvent>(OnServerLoseConnectEvent);
-            
         }
 
         //--------------事件监听------------------

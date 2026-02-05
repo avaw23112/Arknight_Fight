@@ -20,7 +20,7 @@ namespace Core.Net
         
         public void ConfigureServices(IServiceCollection services)
         {
-            m_networkIdentifyManager = new NetworkIdentifyManager();
+            m_networkIdentifyManager = new NetworkIdentifyManager(this);
             m_clientStateTracer = new ClientStateTracer(this);
             
             services.AddSingleton(m_networkManager);

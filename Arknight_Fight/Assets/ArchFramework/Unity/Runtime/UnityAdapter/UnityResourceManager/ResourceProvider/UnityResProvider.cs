@@ -58,14 +58,6 @@ namespace Arch.Resource
 				if (locator == null)
 					continue;
 
-#if UNITY_EDITOR
-				if (locator.GetType().Name == "AddressableAssetSettingsLocator")
-					continue; // 跳过编辑器定位器
-#endif
-
-				if (locator.GetType().Name != "ResourceLocationMap")
-					continue; // 🚀 仅扫描主映射表（性能最佳）
-
 				if (locator.Keys == null)
 					continue;
 
@@ -145,7 +137,11 @@ namespace Arch.Resource
 		
 		public T Load<T>(string name) where T : class
 		{
-			if (!_initialized) InitializeAsync().Forget();
+			if (!_initialized)
+			{
+				ArchLog.LogError("[Res] Resource provider not initialized.");
+				return null;
+			}
 
 			if (!_name2Addr.TryGetValue(name, out var addr))
 			{

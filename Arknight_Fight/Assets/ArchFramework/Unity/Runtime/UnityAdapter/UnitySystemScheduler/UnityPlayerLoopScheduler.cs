@@ -23,7 +23,7 @@ namespace Arch
 				updateDelegate = () =>
 				{
 					// AOT 循环
-					ApplicationStartHandler.ApplicationUpdate();
+					ApplicationHandler.ApplicationUpdate();
 
 					// ECS 系统循环
 					update?.Invoke();
