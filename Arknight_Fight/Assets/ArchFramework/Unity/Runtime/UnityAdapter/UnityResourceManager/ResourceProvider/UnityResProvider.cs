@@ -142,6 +142,18 @@ namespace Arch.Resource
 		#endregion 初始化
 
 		#region 公共加载
+		
+		public T Load<T>(string name) where T : class
+		{
+			if (!_initialized) InitializeAsync().Forget();
+
+			if (!_name2Addr.TryGetValue(name, out var addr))
+			{
+				ArchLog.LogError($"[Res] Resource not found: {name}");
+				return null;
+			}
+			return LoadByAddress<T>(addr);
+		}
 
 		// 路径无关（短名）
 		public async UniTask<T> LoadAsync<T>(string name) where T : class
@@ -318,6 +330,26 @@ namespace Arch.Resource
 		#endregion 卸载（安全/强制）
 
 		#region 内部：加载/计数/映射
+
+		private T LoadByAddress<T>(string addr) where T : class
+		{
+			if (_cache.TryGetValue(addr, out var h))
+			{
+				AddRef(addr);
+				return h.Result as T;
+			}
+
+			var handle = Addressables.LoadAssetAsync<UnityEngine.Object>(addr);
+			handle.WaitForCompletion();
+			if (handle.Status != AsyncOperationStatus.Succeeded)
+			{
+				ArchLog.LogError($"[Res] Load failed: {addr}");
+				return null;
+			}
+			_cache[addr] = handle;
+			_refCount[addr] = 1;
+			return handle.Result as T;
+		}
 
 		private async UniTask<T> LoadByAddressAsync<T>(string addr) where T : class
 		{

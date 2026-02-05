@@ -6,6 +6,8 @@ namespace Arch.Resource
 	public interface IResProvider
 	{
 		UniTask<T> LoadAsync<T>(string name) where T : class;
+		
+		T Load<T>(string name) where T : class;
 
 		UniTask InitializeAsync();
 

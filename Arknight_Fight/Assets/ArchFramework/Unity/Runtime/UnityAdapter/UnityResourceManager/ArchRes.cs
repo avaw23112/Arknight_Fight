@@ -19,11 +19,17 @@ namespace Arch.Resource
 			return _provider.InitializeAsync();
 		}
 
-		// Â·¾¶ÎÞ¹Ø
+		// Â·ï¿½ï¿½ï¿½Þ¹ï¿½
 		public static UniTask<T> LoadAsync<T>(string name) where T : class =>
 			_provider.LoadAsync<T>(name);
+		
+		public static T Load<T>(string name) where T : class
+		{
+			if (_provider == null) throw new InvalidOperationException("Provider not set.");
+			return _provider.Load<T>(name);
+		}
 
-		// ·Ö²ã¼ÓÔØ£¨label + name£©£º½ö UnityResProvider Ö§³Ö
+		// ï¿½Ö²ï¿½ï¿½ï¿½Ø£ï¿½label + nameï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ UnityResProvider Ö§ï¿½ï¿½
 		public static async UniTask<T> LoadAsync<T>(string label, string name) where T : class
 		{
 			if (_provider is UnityResProvider u) return await u.LoadAsync<T>(label, name);
@@ -39,13 +45,13 @@ namespace Arch.Resource
 
 		public static void Release(string name) => _provider?.Release(name);
 
-		// ·Ö²ãÐ¶ÔØ£¨label + name£©£º½ö UnityResProvider Ö§³Ö
+		// ï¿½Ö²ï¿½Ð¶ï¿½Ø£ï¿½label + nameï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ UnityResProvider Ö§ï¿½ï¿½
 		public static void Release(string label, string name)
 		{
 			if (_provider is UnityResProvider u) u.Release(label, name);
 		}
 
-		// Ç¿ÖÆÐ¶ÔØ£º½ö UnityResProvider Ö§³Ö
+		// Ç¿ï¿½ï¿½Ð¶ï¿½Ø£ï¿½ï¿½ï¿½ UnityResProvider Ö§ï¿½ï¿½
 		public static void ForceRelease(string name)
 		{
 			if (_provider is UnityResProvider u) u.ForceRelease(name);
@@ -61,7 +67,7 @@ namespace Arch.Resource
 			if (_provider is UnityResProvider u) u.ForceReleaseLabel(label);
 		}
 
-		// ÊµÀý»¯ÓëÏú»Ù£¨²ÎÓë¼ÆÊý£©£º½ö UnityResProvider Ö§³Ö
+		// Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ UnityResProvider Ö§ï¿½ï¿½
 		public static UniTask<UnityEngine.GameObject> InstantiateAsync(string name, UnityEngine.Transform parent = null)
 		{
 			if (_provider is UnityResProvider u) return u.InstantiateAsync(name, parent);
