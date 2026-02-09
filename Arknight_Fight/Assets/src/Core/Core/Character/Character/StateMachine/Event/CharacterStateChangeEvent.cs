@@ -9,4 +9,10 @@ namespace Core.Core.StateMachine.Event
         public StateMachineToken Token;
         public NetworkIdentifyToken Identity;
     }
+    
+    public struct LocalManager_EquipStateChangeEvent
+    {
+        public StateMachineToken Token;
+        public NetworkIdentifyToken Identity;
+    }
 }

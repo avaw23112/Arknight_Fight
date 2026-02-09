@@ -31,6 +31,8 @@ namespace Core.Net
             //角色状态机同步
             NET_EVENTBUS.SubscribeClient<STC_ChangeCharacterStateMessage>(OnServerCharacterChangeStateMessage);
             NET_EVENTBUS.SubscribeServer<CTS_ChangeCharacterStateMessage>(OnClientCharacterChangeStateMessage);
+            NET_EVENTBUS.SubscribeClient<STC_ChangeEquipStateMessage>(OnServerCharacterChangeEquipStateMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_ChangeEquipStateMessage>(OnClientCharacterChangeEquipStateMessage);
             
             //角色基本数据同步
             NET_EVENTBUS.SubscribeClient<STC_CharacterPositionSyncMessage>(OnServerCharacterPositionSyncMessage);
@@ -44,7 +46,8 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeServer<CTS_CreateCharacterMessage>(OnClientCreateCharacter);
             NET_EVENTBUS.SubscribeClient<CTS_DestroyCharacterMessage>(OnClientDestroyCharacter);
         }
-        
+
+  
         #region 自定义网络事件
 
         private void OnClientDestroyCharacter(CTS_DestroyCharacterMessage obj)
@@ -133,8 +136,27 @@ namespace Core.Net
                 position = arg2.position
             });
         }
-
-
+        private void OnServerCharacterChangeEquipStateMessage(STC_ChangeEquipStateMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_ChangeEquipStateMessage()
+            {
+                Token = obj.Token,
+                Identity = obj.Identity
+            });
+        }
+        private void OnClientCharacterChangeEquipStateMessage(NetworkConnectionToClient arg1, CTS_ChangeEquipStateMessage arg2)
+        {
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+            
+            layContainer.PostBubble(new LocalSRC_ChangeEquipStateMessage()
+            {
+                stateMachineToken = arg2.token,
+                identifyToken = new NetworkIdentifyToken(arg1)
+            });
+        }
         private void OnServerCharacterChangeStateMessage(STC_ChangeCharacterStateMessage obj)
         {
             layContainer.PostBubble(new LocalCRS_ChangeCharacterStateMessage()

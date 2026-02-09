@@ -7,4 +7,8 @@ namespace Core.Net.Event.NetEvent.ClientMessage
     {
         public StateMachineToken token;
     }
+    public struct CTS_ChangeEquipStateMessage : NetworkMessage
+    { 
+        public StateMachineToken token;
+    }
 }

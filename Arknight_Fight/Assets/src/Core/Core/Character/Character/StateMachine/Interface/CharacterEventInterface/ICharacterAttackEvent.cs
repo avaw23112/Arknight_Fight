@@ -8,7 +8,7 @@
         void OnChargeAttack1();
 
 
-        void OnPrepareAttack1();
+        void OnPrepareAttack();
 
         void OnBlockingOrAim();
 

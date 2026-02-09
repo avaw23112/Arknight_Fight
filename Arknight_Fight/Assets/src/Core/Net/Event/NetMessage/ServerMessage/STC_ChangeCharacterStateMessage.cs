@@ -8,4 +8,10 @@ namespace Core.Net.NetEvent.ServerMessage
         public NetworkIdentifyToken Identity;
         public StateMachineToken Token;
     }
+    
+    public struct STC_ChangeEquipStateMessage : NetworkMessage
+    { 
+        public NetworkIdentifyToken Identity;
+        public StateMachineToken Token;
+    }
 }

@@ -7,4 +7,10 @@ namespace Core.Net.NetEvent.ClientEvent
         public NetworkIdentifyToken identifyToken;
         public StateMachineToken stateMachineToken;
     }
+
+    public struct LocalSRC_ChangeEquipStateMessage
+    {
+        public NetworkIdentifyToken identifyToken;
+        public StateMachineToken stateMachineToken;
+    }
 }

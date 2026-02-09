@@ -8,4 +8,10 @@ namespace Core.Core.Event
         public Character character;
         public StateMachineToken changeToStateToken;
     }
+
+    public struct LocalCommend_ChangeEquipState
+    {
+        public Character character;
+        public StateMachineToken changeToStateToken;
+    }
 }

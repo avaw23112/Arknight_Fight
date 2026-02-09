@@ -18,6 +18,19 @@ namespace Core.InputSystem.InputEventSwitcher
         /// 当选项中配置为ForwardDoge时，会将玩家向前移+平移的跳跃也判断为闪避
         /// </summary>
         public bool IsForwardDoge = false;
+
+
+        private float InputPersistenceTime
+        {
+            get
+            {
+                if (playerInputSystem == null)
+                {
+                    return 0.35f;
+                }
+                return playerInputSystem.InputPersistenceTime;
+            }
+        }
         
         public CharacterControlEventSwitcher(PlayerInputSystem PlayerInputSystem,IService layerContainer)
         {
@@ -134,14 +147,12 @@ namespace Core.InputSystem.InputEventSwitcher
 
         public void OnCharacterInteract()
         {
-            layerContainer.Drop( new LocalPlayerInteractEvent());            
-            //HU_EVENTBUS.Publish(new LocalPlayerInteractEvent());
+            layerContainer.Drop(new LocalPlayerInteractEvent());            
         }
         
         public void OnCallUI()
         {
-            layerContainer.Drop(new LocalPlayerCallUIEvent());
-            //HU_EVENTBUS.Publish(new LocalPlayerCallUIEvent());
+            layerContainer.Drop(new LocalPlayerCallUIEvent());            
         }
         public void OnCharacterLook(Vector2 LookDelta)
         {
@@ -149,93 +160,73 @@ namespace Core.InputSystem.InputEventSwitcher
             {
                 LookDelta =  LookDelta
             });
-            //HU_EVENTBUS.Publish(new LocalPlayerLookEvent()
-            //{
-            //    LookDelta =  LookDelta
-            //});
         }
         
         public void OnCharacterMove(float MoveAmount,Vector2 MoveVector)
         {
-            layerContainer.Drop(new LocalPlayerMoveEvent()
+            layerContainer.DropDelay(new LocalPlayerMoveEvent()
             {
                 MoveAmount =  MoveAmount,
                 MoveVector =  MoveVector
-            });
-            //HU_EVENTBUS.Publish(new LocalPlayerMoveEvent()
-            //{
-            //    MoveAmount =  MoveAmount,
-            //    MoveVector =  MoveVector
-            //});
+            },InputPersistenceTime,(int)CharacterControlLayer.Move);
         }
 
         public void OnCharacterDodge(Vector2 DodgeLocalDirection)
         {
-            layerContainer.Drop(new LocalPlayerDodgeEvent()
+            layerContainer.DropDelay(new LocalPlayerDodgeEvent()
             {
                 DodgeLocalDirection = DodgeLocalDirection
-            });
+            },InputPersistenceTime,(int)CharacterControlLayer.Action);
         }
         public void OnCharacterJump()
         {
-            layerContainer.Drop(new LocalPlayerJumpEvent());
-            //HU_EVENTBUS.Publish(new LocalPlayerJumpEvent());
+            layerContainer.DropDelay(new LocalPlayerJumpEvent(),InputPersistenceTime,(int)CharacterControlLayer.Action);
         }
         
         public void OnCharacterCrouch()
         {
-            layerContainer.Drop(new LocalPlayerCrouchEvent());
-            //HU_EVENTBUS.Publish(new LocalPlayerCrouchEvent());
+            layerContainer.DropDelay(new LocalPlayerCrouchEvent(),InputPersistenceTime,(int)CharacterControlLayer.Action);
         }
         
         //点按左键攻击
         public void OnCharacterAttack()
         {
-            layerContainer.Drop(new LocalPlayerAttack1Event());
-            //HU_EVENTBUS.Publish(new LocalPlayerAttack1Event());
+            layerContainer.DropDelay(new LocalPlayerAttack1Event(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
         
         //攻击准备姿势
         public void OnCharacterPrepareAttack()
         {
-            layerContainer.Drop(new LocalPlayerPrepareAttack1Event());
-            //HU_EVENTBUS.Publish(new LocalPlayerPrepareAttack1Event());
+            layerContainer.DropDelay(new LocalPlayerPrepareAttack1Event(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
         
         //蓄力左键攻击
         public void OnCharacterChargeAttack()
         {
-            layerContainer.Drop(new LocalPlayerChargeAttack1Event());
-            //HU_EVENTBUS.Publish(new LocalPlayerChargeAttack1Event());
+            layerContainer.DropDelay(new LocalPlayerChargeAttack1Event(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
 
         public void OnCharacterBlockingOrAim()
         {
-            layerContainer.Drop(new LocalPlayerBlockingOrAimEvent());
-            //HU_EVENTBUS.Publish(new LocalPlayerBlockingOrAimEvent());
+            layerContainer.DropDelay(new LocalPlayerBlockingOrAimEvent(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
         
         //防守的同时攻击
         public void OnCharacterCounterattack()
         {
-            layerContainer.Drop(new LocalPlayerCounterattackEvent());
-            //HU_EVENTBUS.Publish(new LocalPlayerCounterattackEvent());
+            layerContainer.DropDelay(new LocalPlayerCounterattackEvent(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
         
         //点按角色技能1
         public void OnCharacterSkill1()
         {
-            layerContainer.Drop(new LocalPlayerSkill1Event());
-            //HU_EVENTBUS.Publish(new LocalPlayerSkill1Event());
+            layerContainer.DropDelay(new LocalPlayerSkill1Event(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
         
         //点按角色技能2
         public void OnCharacterSkill2()
         {
-            layerContainer.Drop(new LocalPlayerSkill2Event());
-            //HU_EVENTBUS.Publish(new LocalPlayerSkill2Event());
+            layerContainer.DropDelay(new LocalPlayerSkill2Event(),InputPersistenceTime,(int)CharacterControlLayer.Attack);
         }
-
-   
     }
 }

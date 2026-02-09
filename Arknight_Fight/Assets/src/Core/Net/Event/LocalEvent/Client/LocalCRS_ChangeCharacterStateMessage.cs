@@ -7,4 +7,10 @@ namespace Core.Net.Event.LocalEvent.Server
         public NetworkIdentifyToken Identity;
         public StateMachineToken Token;
     }
+
+    public struct LocalCRS_ChangeEquipStateMessage
+    {
+        public NetworkIdentifyToken Identity;
+        public StateMachineToken Token;
+    }
 }

@@ -24,7 +24,7 @@ namespace Core.Core
         {
             characterManager = new CharacterManager(this);
             characterStateManager = new CharacterStateManager(characterManager,this);
-            localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this);
+            localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this,services);
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);
