@@ -20,6 +20,7 @@ namespace Core.Core
         CharacterManager characterManager;
         LocalPlayerEventReceiver localPlayerEventReceiver; 
         CharacterStateManager characterStateManager;
+        
         public void ConfigureServices(IServiceCollection services)
         {
             characterManager = new CharacterManager(this);
