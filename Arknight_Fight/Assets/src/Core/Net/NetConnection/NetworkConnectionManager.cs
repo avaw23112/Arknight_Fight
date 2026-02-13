@@ -1,4 +1,7 @@
-﻿using Arch.Tools;
+﻿using System;
+using System.Linq;
+using Arch.Tools;
+using Core.Core.Attack;
 using Core.Net.Event.LocalEvent;
 using Core.Net.Event.LocalEvent.Server;
 using Core.Net.Event.NetEvent.ClientMessage;
@@ -45,6 +48,12 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeClient<STC_DestroyCharacterMessage>(OnServerDestroyCharacter);
             NET_EVENTBUS.SubscribeServer<CTS_CreateCharacterMessage>(OnClientCreateCharacter);
             NET_EVENTBUS.SubscribeClient<CTS_DestroyCharacterMessage>(OnClientDestroyCharacter);
+
+            // 实体管理（Boss/Enemy）
+            NET_EVENTBUS.SubscribeClient<STC_CreateEntityMessage>(OnServerCreateEntity);
+            NET_EVENTBUS.SubscribeClient<STC_DestroyEntityMessage>(OnServerDestroyEntity);
+            NET_EVENTBUS.SubscribeClient<STC_CreateEntitiesMessage>(OnServerCreateEntities);
+            NET_EVENTBUS.SubscribeClient<STC_DestroyEntitiesMessage>(OnServerDestroyEntities);
         }
 
   
@@ -91,6 +100,51 @@ namespace Core.Net
                 position = obj.position,
                 rotation = obj.rotation,
                 identifyToken = obj.identifyToken
+            });
+        }
+
+        private void OnServerCreateEntity(STC_CreateEntityMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_CreateEntityEvent
+            {
+                isBoss = obj.isBoss,
+                tokenId = obj.tokenId,
+                position = obj.position,
+                rotation = obj.rotation,
+                enablePhysics = obj.enablePhysics
+            });
+        }
+
+        private void OnServerDestroyEntity(STC_DestroyEntityMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_DestroyEntityEvent
+            {
+                netToken = obj.netToken
+            });
+        }
+
+        private void OnServerCreateEntities(STC_CreateEntitiesMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_CreateEntitiesEvent
+            {
+                items = obj.items is { Length: >0 }
+                    ? obj.items.Select(m => new LocalCRS_CreateEntityEvent
+                    {
+                        isBoss = m.isBoss,
+                        tokenId = m.tokenId,
+                        position = m.position,
+                        rotation = m.rotation,
+                        enablePhysics = m.enablePhysics
+                    }).ToArray()
+                    : Array.Empty<LocalCRS_CreateEntityEvent>()
+            });
+        }
+
+        private void OnServerDestroyEntities(STC_DestroyEntitiesMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_DestroyEntitiesEvent
+            {
+                tokens = obj.tokens ?? Array.Empty<NetEntityToken>()
             });
         }
 

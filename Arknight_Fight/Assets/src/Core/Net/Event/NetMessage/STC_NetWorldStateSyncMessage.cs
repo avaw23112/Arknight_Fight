@@ -10,5 +10,6 @@ namespace Core.Net.NetEvent.NetEvent
     public struct STC_NetWorldStateSyncMessage : NetworkMessage
     {
         public CharactersCurrentState charactersCurrentState;
+        public SceneState sceneState;
     }
 }
