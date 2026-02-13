@@ -20,6 +20,8 @@ using Core.Net.NetEventBus;
 using LayerBase.Async;
 using LayerBase.DI;
 using System.Collections.Generic;
+using Tools.WorldState;
+using Core.Net.NetEvent.NetEvent.State;
 
 
 namespace Core.Core.Entity
@@ -28,7 +30,7 @@ namespace Core.Core.Entity
     /// 统一的实体创建/销毁入口，封装 Boss 与 Enemy 的共用流程。
     /// 封装网络上的实体同步流程
     /// </summary>
-    public sealed class EntityManager
+    public sealed class EntityManager : IWorldState<EntitiesWorldState>
     {
         private readonly World world;
         private readonly ILogicViewPool viewPool;
@@ -55,6 +57,7 @@ namespace Core.Core.Entity
             service?.SubscribeAsync<LocalCRS_DestroyEntityEvent>(OnServerDestroyEntityEvent);
             service?.SubscribeAsync<LocalCRS_CreateEntitiesEvent>(OnServerCreateEntitiesEvent);
             service?.SubscribeAsync<LocalCRS_DestroyEntitiesEvent>(OnServerDestroyEntitiesEvent);
+            service?.SubscribeAsync<LocalCRS_EntityWorldStateSyncEvent>(OnServerEntityWorldStateSync);
         }
         
         internal Arch.Core.Entity CreateBoss(BossArchetypeToken token, in LogicSpawnParams spawnParams) =>
@@ -79,6 +82,13 @@ namespace Core.Core.Entity
             entityHandleTable.Release(entity);
             
             world.Destroy(entity);
+        }
+
+        internal void DestroyBuffer(NetEntityToken token)
+        {
+            if (!entityHandleTable.TryGetEntity(token, out var entity))
+                return;
+            destroyBuffer.Add(token);
         }
 
         private Arch.Core.Entity CreateInternal<TToken, TArchetype, TTag>(
@@ -140,7 +150,7 @@ namespace Core.Core.Entity
             }
 
             var spawn = new LogicSpawnParams(value.position, value.rotation, value.enablePhysics);
-            CreateByTokenId(value.isBoss, tokenId, spawn, broadcast: true);
+            CreateByTokenId(value.isBoss, tokenId, spawn, broadcast: true, NetEntityToken.None, out _);
         }
 
         private async LBTask OnLocalCreateBatchCommand(LocalCommend_CreateEntities value)
@@ -163,7 +173,7 @@ namespace Core.Core.Entity
                 }
 
                 var spawn = new LogicSpawnParams(item.position, item.rotation, item.enablePhysics);
-                var entity = CreateByTokenId(item.isBoss, tokenId, spawn, broadcast: false);
+                var entity = CreateByTokenId(item.isBoss, tokenId, spawn, broadcast: false, NetEntityToken.None, out var token);
                 if (entity != Arch.Core.Entity.Null)
                 {
                     created.Add(new STC_CreateEntityMessage
@@ -172,7 +182,8 @@ namespace Core.Core.Entity
                         tokenId = tokenId,
                         position = spawn.Position,
                         rotation = spawn.Rotation,
-                        enablePhysics = spawn.EnablePhysics
+                        enablePhysics = spawn.EnablePhysics,
+                        netToken = token
                     });
                 }
             }
@@ -234,7 +245,7 @@ namespace Core.Core.Entity
         {
             // 客户端接收服务器广播，直接本地创建，不再转发
             var spawn = new LogicSpawnParams(value.position, value.rotation, value.enablePhysics);
-            CreateByTokenId(value.isBoss, value.tokenId, spawn, broadcast: false);
+            CreateByTokenId(value.isBoss, value.tokenId, spawn, broadcast: false, value.netToken, out _);
         }
 
         private async LBTask OnServerCreateEntitiesEvent(LocalCRS_CreateEntitiesEvent value)
@@ -243,7 +254,7 @@ namespace Core.Core.Entity
             foreach (var item in value.items)
             {
                 var spawn = new LogicSpawnParams(item.position, item.rotation, item.enablePhysics);
-                CreateByTokenId(item.isBoss, item.tokenId, spawn, broadcast: false);
+                CreateByTokenId(item.isBoss, item.tokenId, spawn, broadcast: false, item.netToken, out _);
             }
         }
 
@@ -267,6 +278,11 @@ namespace Core.Core.Entity
             }
         }
 
+        private async LBTask OnServerEntityWorldStateSync(LocalCRS_EntityWorldStateSyncEvent value)
+        {
+            ImportState(in value.state);
+        }
+
         /// <summary>
         /// 由外部调用以发送当前已缓存的销毁命令（仅服务器有效）。
         /// </summary>
@@ -283,10 +299,42 @@ namespace Core.Core.Entity
             destroyBuffer.Clear();
         }
 
+        public bool TryGetEntity(NetEntityToken token, out Arch.Core.Entity entity)
+        {
+           return  entityHandleTable.TryGetEntity(token, out entity);
+        }
+
         public bool HasPendingDestroy => destroyBuffer.Count > 0;
 
-        private Arch.Core.Entity CreateByTokenId(bool isBoss, ulong tokenId, in LogicSpawnParams spawn, bool broadcast)
+        /// <summary>导出当前世界快照。</summary>
+        public EntitiesWorldState BuildWorldStateSnapshot()
         {
+            var state = new EntitiesWorldState();
+            ExportState(ref state);
+            return state;
+        }
+
+        /// <summary>服务器广播一次全量实体快照。</summary>
+        public void BroadcastWorldStateSnapshot()
+        {
+            if (!NET_EVENTBUS.IsServer) return;
+            var state = BuildWorldStateSnapshot();
+            NET_EVENTBUS.Broadcast(new STC_EntityWorldStateSyncMessage
+            {
+                schemaVersion = state.SchemaVersion,
+                payload = state.Payload
+            });
+        }
+
+        private Arch.Core.Entity CreateByTokenId(
+            bool isBoss,
+            ulong tokenId,
+            in LogicSpawnParams spawn,
+            bool broadcast,
+            NetEntityToken providedNetToken,
+            out NetEntityToken resolvedToken)
+        {
+            resolvedToken = NetEntityToken.None;
             if (tokenId == 0)
             {
                 ArchLog.LogError("NetEntityToken 无效，无法创建实体。");
@@ -297,16 +345,39 @@ namespace Core.Core.Entity
                 ? CreateBoss(new BossArchetypeToken(tokenId), spawn)
                 : CreateEnemy(new EnemyArchetypeToken(tokenId), spawn);
 
+            if (entity != Arch.Core.Entity.Null)
+            {
+                var archetypeInfo = new ArchetypeInfoComponent
+                {
+                    IsBoss = isBoss,
+                    ArchetypeTokenId = tokenId,
+                    EnablePhysicsAtSpawn = spawn.EnablePhysics
+                };
+                entity.Set(archetypeInfo);
+            }
+
             if (broadcast && NET_EVENTBUS.IsServer && entity != Arch.Core.Entity.Null)
             {
+                resolvedToken = entityHandleTable.Allocate(entity);
                 NET_EVENTBUS.Broadcast(new STC_CreateEntityMessage
                 {
                     isBoss = isBoss,
                     tokenId = tokenId,
                     position = spawn.Position,
                     rotation = spawn.Rotation,
-                    enablePhysics = spawn.EnablePhysics
+                    enablePhysics = spawn.EnablePhysics,
+                    netToken = resolvedToken
                 });
+            }
+
+            if (!broadcast && providedNetToken.IsValid && entity != Arch.Core.Entity.Null)
+            {
+                entityHandleTable.Register(providedNetToken, entity);
+                resolvedToken = providedNetToken;
+            }
+            else if (resolvedToken == NetEntityToken.None && entity != Arch.Core.Entity.Null)
+            {
+                resolvedToken = entityHandleTable.Allocate(entity);
             }
 
             return entity;
@@ -328,6 +399,58 @@ namespace Core.Core.Entity
 
             tokenId = 0;
             return false;
+        }
+
+        #endregion
+
+        #region IWorldState
+
+        public void ExportState(ref EntitiesWorldState stateSyncEvent)
+        {
+            var snapshots = new List<EntitySnapshot>();
+            foreach (var pair in entityHandleTable.Enumerate())
+            {
+                var token = pair.token;
+                var entity = pair.entity;
+                if (entity == Arch.Core.Entity.Null || !world.IsAlive(entity))
+                    continue;
+                if (!entity.Has<ArchetypeInfoComponent>())
+                    continue;
+
+                var info = entity.Get<ArchetypeInfoComponent>();
+                var snap = new EntitySnapshot
+                {
+                    IsBoss = info.IsBoss,
+                    ArchetypeTokenId = info.ArchetypeTokenId,
+                    EnablePhysics = info.EnablePhysicsAtSpawn,
+                    Position = entity.Has<PositionComponent>() ? entity.Get<PositionComponent>().Value : UnityEngine.Vector3.zero,
+                    Rotation = entity.Has<RotationComponent>() ? entity.Get<RotationComponent>().Value : UnityEngine.Quaternion.identity,
+                    NetToken = token,
+                    Components = new List<ComponentSnapshotRegistry.ComponentSnapshot>()
+                };
+
+                ComponentSnapshotRegistry.Collect(entity, snap.Components);
+                snapshots.Add(snap);
+            }
+
+            stateSyncEvent.SchemaVersion = EntitySnapshotSerializer.SchemaVersion;
+            stateSyncEvent.Payload = EntitySnapshotSerializer.Serialize(snapshots);
+        }
+
+        public void ImportState(in EntitiesWorldState stateSyncEvent)
+        {
+            if (stateSyncEvent.Payload == null || stateSyncEvent.Payload.Length == 0)
+                return;
+
+            var snapshots = EntitySnapshotSerializer.Deserialize(stateSyncEvent.Payload);
+            foreach (var snap in snapshots)
+            {
+                var spawn = new LogicSpawnParams(snap.Position, snap.Rotation, snap.EnablePhysics);
+                var entity = CreateByTokenId(snap.IsBoss, snap.ArchetypeTokenId, spawn, broadcast: false, snap.NetToken, out _);
+                if (entity == Arch.Core.Entity.Null) continue;
+
+                ComponentSnapshotRegistry.Apply(entity, snap.Components);
+            }
         }
 
         #endregion

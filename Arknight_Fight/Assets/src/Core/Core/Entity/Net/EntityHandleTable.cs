@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Arch.Core;
 
 namespace Core.Core.Attack
@@ -68,6 +69,49 @@ namespace Core.Core.Attack
         public bool TryGetToken(Arch.Core.Entity entity, out NetEntityToken token)
         {
             return reverse.TryGetValue(entity, out token);
+        }
+
+        public IEnumerable<(NetEntityToken token, Arch.Core.Entity entity)> Enumerate()
+        {
+            foreach (var kv in reverse)
+            {
+                yield return (kv.Value, kv.Key);
+            }
+        }
+
+        /// <summary>
+        /// 注册已存在的网络 token 与实体映射（用于快照重放）。
+        /// </summary>
+        public bool Register(NetEntityToken token, Arch.Core.Entity entity)
+        {
+            if (!token.TryDecode(out var index, out var version)) return false;
+            if (entity == Arch.Core.Entity.Null) return false;
+
+            while (slots.Count <= index)
+            {
+                slots.Add(default);
+            }
+
+            var slot = slots[index];
+            slot.Entity = entity;
+            slot.Version = version == 0 ? 1u : version;
+            slot.Occupied = true;
+            slots[index] = slot;
+
+            reverse[entity] = token;
+
+            if (free.Contains(index))
+            {
+                var temp = new Stack<int>(free.Count);
+                while (free.Count > 0)
+                {
+                    var v = free.Pop();
+                    if (v != index) temp.Push(v);
+                }
+                while (temp.Count > 0) free.Push(temp.Pop());
+            }
+
+            return true;
         }
 
         public void Release(Arch.Core.Entity entity)

@@ -37,9 +37,11 @@ namespace Core.Core.Entity
 
         public void Update()
         {
-            //后续会添加检测手段，在合适的时候调用销毁。
             //当客户端判定一个敌人已经死亡，会暂停其所有系统等待服务器确认死亡
-            //Manager.FlushDestroyBuffer();
+            //若服务器判定死亡,才会调用销毁Buff进行销毁.
+            
+            //TODO:后续大概是每30帧调用一次实体销毁,会根据性能有所波动
+            Manager.FlushDestroyBuffer();
         }
     }
 }

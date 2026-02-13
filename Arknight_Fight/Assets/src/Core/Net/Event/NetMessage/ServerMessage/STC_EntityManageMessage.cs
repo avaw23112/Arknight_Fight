@@ -14,6 +14,7 @@ namespace Core.Net.NetEvent.ServerMessage
         public Vector3 position;
         public Quaternion rotation;
         public bool enablePhysics;
+        public NetEntityToken netToken;
     }
 
     public struct STC_DestroyEntityMessage : NetworkMessage

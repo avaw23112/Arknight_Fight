@@ -18,7 +18,7 @@ namespace Core.Core.Attack.Attack
         public string HitPart;       // 命中名/部位
         public double TimeStamp;     // 命中时间戳（秒）
 
-        public float Damage;         // 修正后的最终伤害
+        public int Damage;         // 修正后的最终伤害
 
         public ImpactLevel ImpactLevel;   // 冲击档位
         public Vector3 ImpactDirection;   // 冲击方向（世界坐标，建议归一化）

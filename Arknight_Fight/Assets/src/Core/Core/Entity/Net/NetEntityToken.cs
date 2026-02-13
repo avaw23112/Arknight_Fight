@@ -48,5 +48,8 @@ namespace Core.Core.Attack
                 ? $"NetEntityToken(index:{index}, ver:{version})"
                 : "None";
         }
+
+        public ulong Value => id;
+        public static NetEntityToken FromRaw(ulong raw) => new NetEntityToken(raw);
     }
 }

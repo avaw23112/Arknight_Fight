@@ -22,4 +22,9 @@ namespace Core.Core.Attack.Event
             Batch = batch;
         }
     }
+
+    public struct LocalCommend_AttackHitBufferFlush
+    {
+        
+    }
 }

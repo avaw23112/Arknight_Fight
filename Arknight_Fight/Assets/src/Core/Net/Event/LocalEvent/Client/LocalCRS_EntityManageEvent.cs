@@ -1,4 +1,5 @@
 using Core.Core.Attack;
+using Core.Net.NetEvent.NetEvent.State;
 using UnityEngine;
 
 namespace Core.Net.NetEvent.ClientEvent
@@ -13,6 +14,7 @@ namespace Core.Net.NetEvent.ClientEvent
         public Vector3 position;
         public Quaternion rotation;
         public bool enablePhysics;
+        public NetEntityToken netToken;
     }
 
     public struct LocalCRS_DestroyEntityEvent
@@ -28,5 +30,10 @@ namespace Core.Net.NetEvent.ClientEvent
     public struct LocalCRS_DestroyEntitiesEvent
     {
         public NetEntityToken[] tokens;
+    }
+
+    public struct LocalCRS_EntityWorldStateSyncEvent
+    {
+        public EntitiesWorldState state;
     }
 }

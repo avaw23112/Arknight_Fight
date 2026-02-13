@@ -10,6 +10,7 @@ using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.ServerEvent;
 using Core.Net.NetEvent.ServerMessage;
 using Core.Net.NetEventBus;
+using Core.Net.NetEvent.NetEvent.State;
 using LayerBase.DI;
 using Mirror;
 
@@ -54,6 +55,13 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeClient<STC_DestroyEntityMessage>(OnServerDestroyEntity);
             NET_EVENTBUS.SubscribeClient<STC_CreateEntitiesMessage>(OnServerCreateEntities);
             NET_EVENTBUS.SubscribeClient<STC_DestroyEntitiesMessage>(OnServerDestroyEntities);
+            NET_EVENTBUS.SubscribeClient<STC_EntityWorldStateSyncMessage>(OnServerEntityWorldStateSync);
+
+            // 攻击命中确认
+            NET_EVENTBUS.SubscribeServer<CTS_AttackHitMessage>(OnClientAttackHit);
+            NET_EVENTBUS.SubscribeServer<CTS_AttackHitBatchMessage>(OnClientAttackHitBatch);
+            NET_EVENTBUS.SubscribeClient<STC_AttackHitMessage>(OnServerAttackHit);
+            NET_EVENTBUS.SubscribeClient<STC_AttackHitBatchMessage>(OnServerAttackHitBatch);
         }
 
   
@@ -111,7 +119,8 @@ namespace Core.Net
                 tokenId = obj.tokenId,
                 position = obj.position,
                 rotation = obj.rotation,
-                enablePhysics = obj.enablePhysics
+                enablePhysics = obj.enablePhysics,
+                netToken = obj.netToken
             });
         }
 
@@ -134,7 +143,8 @@ namespace Core.Net
                         tokenId = m.tokenId,
                         position = m.position,
                         rotation = m.rotation,
-                        enablePhysics = m.enablePhysics
+                        enablePhysics = m.enablePhysics,
+                        netToken = m.netToken
                     }).ToArray()
                     : Array.Empty<LocalCRS_CreateEntityEvent>()
             });
@@ -145,6 +155,54 @@ namespace Core.Net
             layContainer.PostBubble(new LocalCRS_DestroyEntitiesEvent
             {
                 tokens = obj.tokens ?? Array.Empty<NetEntityToken>()
+            });
+        }
+
+        private void OnServerEntityWorldStateSync(STC_EntityWorldStateSyncMessage obj)
+        {
+            layContainer.PostBubble(new LocalCRS_EntityWorldStateSyncEvent
+            {
+                state = new EntitiesWorldState
+                {
+                    SchemaVersion = obj.schemaVersion,
+                    Payload = obj.payload
+                }
+            });
+        }
+
+        private void OnClientAttackHit(NetworkConnectionToClient conn, CTS_AttackHitMessage msg)
+        {
+            if (!NetworkServer.active) return;
+            layContainer.PostBubble(new LocalSRC_AttackHitEvent
+            {
+                identifyToken = new NetworkIdentifyToken(conn),
+                command = msg.command
+            });
+        }
+
+        private void OnClientAttackHitBatch(NetworkConnectionToClient conn, CTS_AttackHitBatchMessage msg)
+        {
+            if (!NetworkServer.active) return;
+            layContainer.PostBubble(new LocalSRC_AttackHitBatchEvent
+            {
+                identifyToken = new NetworkIdentifyToken(conn),
+                batch = msg.batch
+            });
+        }
+
+        private void OnServerAttackHit(STC_AttackHitMessage msg)
+        {
+            layContainer.PostBubble(new LocalCRS_AttackHitEvent
+            {
+                command = msg.command
+            });
+        }
+
+        private void OnServerAttackHitBatch(STC_AttackHitBatchMessage msg)
+        {
+            layContainer.PostBubble(new LocalCRS_AttackHitBatchEvent
+            {
+                batch = msg.batch
             });
         }
 
