@@ -71,5 +71,10 @@ namespace InteractiveTest
         {
             ArchLog.LogInfo("SamplePopup OnRecycle");
         }
+
+        protected override void OnDestroyView()
+        {
+            
+        }
     }
 }

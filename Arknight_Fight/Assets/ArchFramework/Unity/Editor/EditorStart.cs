@@ -56,16 +56,22 @@ public class EditorStart
 			.Begin()
 			.Target("Code.Model")
 			.AddSourceFolder(@"Codes\Model")
+			.AddProjectReference(@"Assembly-CSharp.csproj")
+			.AddProjectReference(@"UniTask")
 			.Apply();
 		CsprojPatcher
 			.Begin()
 			.Target("Code.Logic")
 			.AddSourceFolder(@"Codes\Logic")
+			.AddProjectReference(@"Assembly-CSharp.csproj")
+			.AddProjectReference(@"UniTask")
 			.Apply();
 		CsprojPatcher
 			.Begin()
 			.Target("Code.Config")
 			.AddSourceFolder(@"Codes\Config")
+			.AddProjectReference(@"Assembly-CSharp.csproj")
+			.AddProjectReference(@"UniTask")
 			.Apply();
 	}
 

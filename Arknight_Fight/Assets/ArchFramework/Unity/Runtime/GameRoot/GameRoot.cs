@@ -36,6 +36,7 @@ namespace Arch.Runtime
 			{
 				await Initialize();
 				ApplicationHandler.ApplicationStart();
+				HU_EVENTBUS.Publish(new GameStartEvent());
 			}
 			catch (Exception e)
 			{
@@ -106,7 +107,6 @@ namespace Arch.Runtime
             };
 #endif
 			loadProgress.Set(1f, "Startup complete");
-			HU_EVENTBUS.Publish(new GameStartEvent());
 		}
 	}
 }

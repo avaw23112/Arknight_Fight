@@ -2,8 +2,6 @@
 using Arch;
 using Arch.Core.Extensions;
 using Arch.Tools;
-using Core.Core.Affect.Impact;
-using Core.Core.Attack.Attack;
 using Core.Core.Skill;
 using Core.Core.StateMachine.StateMachineShell;
 using Core.Core.StatModifier.Buff;
@@ -30,6 +28,7 @@ namespace Core.Entity
         public GameObject gameObject;
         
         public bool IsLocalCharacter = false;
+        
         
         protected Character()
         {

@@ -30,9 +30,7 @@ namespace Core.Core.Scene
             services.AddSingleton(sceneManager);
             
             this.Subscribe<LocalCommendChangeSceneEvent>(OnServerChangeSceneEvent);
-            
             this.Subscribe<LocalManagerSceneChangedEvent>(OnManagerChangedSceneEvent);
-            
             this.Subscribe<LocalSRC_ChangedSceneEvent>(OnClientChangedSceneEvent);
             this.Subscribe<LocalCRS_ChangeSceneEvent>(OnCRSChangeSceneEvent);
         }

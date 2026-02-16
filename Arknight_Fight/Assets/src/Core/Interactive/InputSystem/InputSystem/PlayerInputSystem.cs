@@ -14,8 +14,6 @@ namespace Core.InputSystem
         public float HoldThreshold = 0.35f; // Long press threshold in seconds
         public float InputPersistenceTime = 0.35f;//输入暂留
         
-        
-
         Vector2 moveVector;
         float moveAmount;
         Vector2 lookDelta;
