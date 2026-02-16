@@ -11,7 +11,7 @@ namespace Core.Graph.Animation
     /// <summary>
     /// 动画服务，注册到 CoreLayer，集中管理 AnimationRuntimeManager。
     /// </summary>
-    [OwnerLayer(typeof(CoreLayer))]
+    [OwnerLayer(typeof(GraphLayer))]
     public class AnimationService : IService, IUpdate, IDisposable
     {
         private AnimationRuntimeManager runtimeManager;

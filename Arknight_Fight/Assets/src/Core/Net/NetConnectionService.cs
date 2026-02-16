@@ -14,16 +14,25 @@ namespace Core.Net
     [OwnerLayer(typeof(NetLayer))]
     public class NetConnectionService : IService
     {
+        private const int DefaultPort = 7777;
+
         private NetworkConnectionManager m_networkManager ;
         private NetworkIdentifyManager m_networkIdentifyManager ;
         private ClientStateTracer m_clientStateTracer;
+        private int? m_configuredPort;
         
         public void ConfigureServices(IServiceCollection services)
         {
             m_networkIdentifyManager = new NetworkIdentifyManager(this);
             m_clientStateTracer = new ClientStateTracer(this);
             
-            services.AddSingleton(m_networkManager);
+            // 懒加载 NetworkConnectionManager，防止尚未配置时注册一个 null 单例。
+            services.AddSingleton<NetworkConnectionManager>(_ =>
+            {
+                EnsureNetworkManager(m_configuredPort ?? DefaultPort);
+                return m_networkManager;
+            });
+            services.AddSingleton(m_networkIdentifyManager);
             services.AddSingleton(m_clientStateTracer);
             
             this.Subscribe<NetworkCommendServerStartEvent>(OnNetworkServerStartEvent);
@@ -51,30 +60,66 @@ namespace Core.Net
         /// <returns></returns>
         private EventHandledState OnCreateNetworkManager(in NetworkCommendConfigEvent  networkCommendConfigEvent)
         {
+            m_configuredPort = networkCommendConfigEvent.port;
+            EnsureNetworkManager(networkCommendConfigEvent.port);
+
+            var transport = m_networkManager.GetComponent<KcpTransport>();
+            transport.Port = networkCommendConfigEvent.port;
+
+            m_networkIdentifyManager.layContainer = this;
+            
+            //禁止自动托管游戏事件,转而用事件命令完成
+            m_networkManager.autoCreatePlayer = false;
+            return EventHandledState.Handled;
+        }
+
+        /// <summary>
+        /// 确保 NetworkConnectionManager 存在；如果已有 NetworkManager.singleton 则复用，否则创建。
+        /// </summary>
+        private void EnsureNetworkManager(int port)
+        {
+            if (m_networkManager)
+            {
+                return;
+            }
+
             if (NetworkManager.singleton)
             {
-                var transport = NetworkManager.singleton.GetComponent<KcpTransport>();
-                transport.Port = networkCommendConfigEvent.port;
+                // 复用已有 NetworkManager，确保 Transport 存在
+                m_networkManager = NetworkManager.singleton as NetworkConnectionManager
+                                   ?? NetworkManager.singleton.GetComponent<NetworkConnectionManager>()
+                                   ?? NetworkManager.singleton.gameObject.AddComponent<NetworkConnectionManager>();
+
+                var transportExisting = NetworkManager.singleton.transport;
+                if (!transportExisting)
+                {
+                    transportExisting = NetworkManager.singleton.gameObject.AddComponent<KcpTransport>();
+                }
+
+                if (transportExisting is KcpTransport kcpExisting)
+                {
+                    kcpExisting.Port = (ushort)port;
+                }
+
+                NetworkManager.singleton.transport = transportExisting;
+                m_networkManager.transport = transportExisting;
             }
             else
             {
-                var root = new GameObject("[NetworkRuntime]"); 
+                var root = new GameObject("[NetworkRuntime]");
                 Object.DontDestroyOnLoad(root);
-                var transport = root.AddComponent<KcpTransport>(); 
-                
-                transport.Port = networkCommendConfigEvent.port;             
-            
+
+                // 先添加 Transport，再添加 NetworkManager，避免 Awake 时报缺失 Transport。
+                var transport = root.AddComponent<KcpTransport>();
+                transport.Port = (ushort)port;
+
                 m_networkManager = root.AddComponent<NetworkConnectionManager>();
                 m_networkManager.transport = transport;
-                m_networkManager.layContainer = this;
-                
-                m_networkIdentifyManager.layContainer = this;
-
-            
-                //禁止自动托管游戏事件,转而用事件命令完成
-                m_networkManager.autoCreatePlayer = false;
             }
-            return EventHandledState.Handled;
+
+            m_networkManager.layContainer = this;
+            m_networkIdentifyManager.layContainer = this;
+            m_networkManager.autoCreatePlayer = false;
         }
         
         private EventHandledState OnNetworkStopEvent(in NetworkCommendStopEvent networkCommendEvent)

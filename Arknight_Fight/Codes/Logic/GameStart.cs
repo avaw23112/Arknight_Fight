@@ -29,7 +29,6 @@ namespace Assets.HotFix
 			Manager.UI = LayerHub.ResolveInstance<InteractiveLayer>().GetService<UIManager>();
 			Manager.Scene = LayerHub.ResolveInstance<CoreLayer>().GetService<SceneManager>();
 			Manager.Character = LayerHub.ResolveInstance<CoreLayer>().GetService<CharacterManager>();
-			Manager.Network = LayerHub.ResolveInstance<NetLayer>().GetService<NetworkConnectionManager>();
 			Manager.Room = LayerHub.ResolveInstance<NetLayer>().GetService<RoomManager>();
 			Manager.Animation = LayerHub.ResolveInstance<GraphLayer>().GetService<AnimationRuntimeManager>();
 			Manager.Sound = LayerHub.ResolveInstance<CoreLayer>().GetService<SoundManager>();
@@ -37,7 +36,6 @@ namespace Assets.HotFix
 
 		public async UniTask OnGameStart()
 		{
-			
 			await Manager.Scene.ChangeScene("StartScene");
 			
 			//加载起始UI

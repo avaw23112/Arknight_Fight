@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Assets.src.Application
 {
-	internal static class ApplicationHandler
+	public static class ApplicationHandler
 	{
 		public static void ApplicationStart()
 		{

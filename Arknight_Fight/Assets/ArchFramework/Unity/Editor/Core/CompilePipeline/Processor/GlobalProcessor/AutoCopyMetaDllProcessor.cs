@@ -27,9 +27,17 @@ namespace Arch.Compilation.Editor
 
 			foreach (string szMetaDllName in SettingsUtil.AOTAssemblyNames)
 			{
+				Debug.Log($"pre Copy Meta Dll: {szMetaDllName}");
 				string path = Path.Combine(basePath, $"{szMetaDllName}.dll");
 				if (File.Exists(path))
+				{
+					Debug.Log($"Copy Meta Dll: {szMetaDllName}");
 					Builder.CopyCompiledDll(path, metaDir, ".bytes");
+				}
+				else
+				{
+					Debug.LogWarning($"Copy Meta Dll: {szMetaDllName} Failed");
+				}
 			}
 			AssetDatabase.Refresh();
 		}

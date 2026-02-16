@@ -684,7 +684,7 @@ namespace Core.Graph.Animation
     /// <summary>
     /// 层上下文，持有该层的 Mixer、Mask、LOD、Crossfade 队列等。
     /// </summary>
-    internal class LayerContext
+    public class LayerContext
     {
         public readonly int Index;
         public readonly string Name;

@@ -69,16 +69,15 @@ MonoBehaviour:
     pureAwakeSystems:
     - Arch.CommendBufferComponentAwakeSystem
     - Arch.EntityBindingSystem
-    reactiveAwakeSystems:
-    - Assets.Scripts.Test.FrameworkTest.TestParentAwakeSystem
+    reactiveAwakeSystems: []
     updateSystems:
-    - Core.Graph.PhysicsWrapper.System.GravitySystem
-    - Core.Graph.PhysicsWrapper.System.PhysicsContactUpdateSystem
-    - Core.Graph.PhysicsWrapper.System.SurfaceConstraintSystem
-    - Core.Graph.PhysicsWrapper.System.VelocityIntegrationSystem
     - Core.Graph.PhysicsWrapper.System.AgentCollisionConstraintSystem
     - Core.Graph.PhysicsWrapper.System.ForceIntegrationSystem
+    - Core.Graph.PhysicsWrapper.System.GravitySystem
+    - Core.Graph.PhysicsWrapper.System.PhysicsContactUpdateSystem
     - Core.Graph.PhysicsWrapper.System.PositionIntegrationSystem
+    - Core.Graph.PhysicsWrapper.System.SurfaceConstraintSystem
+    - Core.Graph.PhysicsWrapper.System.VelocityIntegrationSystem
     - Core.Graph.PhysicsWrapper.System.WallConstraintSystem
     lateUpdateSystems:
     - Arch.CommendBufferComponentLateUpdateSystem
@@ -86,4 +85,3 @@ MonoBehaviour:
     reactiveDestroySystems:
     - Arch.CommendBufferComponentAwakeSystem
     - Arch.EntityBindingSystem
-    - Assets.Scripts.Test.FrameworkTest.TestParentDestroySystem

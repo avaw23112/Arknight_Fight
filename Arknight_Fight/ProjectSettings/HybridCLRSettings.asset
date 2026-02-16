@@ -26,8 +26,12 @@ MonoBehaviour:
   externalHotUpdateAssembliyDirs: []
   strippedAOTDllOutputRootDir: HybridCLRData/AssembliesPostIl2CppStrip
   patchAOTAssemblies:
-  - ArchFramework.Runtime
   - mscorlib
+  - ArchFramework.Runtime
+  - Code.Shared
+  - LayerBase
+  - UniTask
+  - System.Core
   outputLinkFile: HybridCLRGenerate/link.xml
   outputAOTGenericReferenceFile: HybridCLRGenerate/AOTGenericReferences.cs
   maxGenericReferenceIteration: 10

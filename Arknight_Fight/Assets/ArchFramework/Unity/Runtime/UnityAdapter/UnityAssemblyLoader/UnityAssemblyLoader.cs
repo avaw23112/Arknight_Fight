@@ -65,6 +65,11 @@ namespace Arch.Tools
 				{
 					result.Add(runtimeAssembly);
 				}
+				Assembly SharedAssembly = Assembly.Load(GameRoot.Setting.Shared);
+				if (SharedAssembly != null)
+				{
+					result.Add(SharedAssembly);
+				}
 				Assembly MainAOTAssembly = Assembly.Load(GameRoot.Setting.MainRuntime);
 				if (MainAOTAssembly != null)
 				{

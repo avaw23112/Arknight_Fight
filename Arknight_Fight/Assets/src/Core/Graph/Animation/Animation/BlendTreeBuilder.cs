@@ -11,7 +11,7 @@ namespace Core.Graph.Animation
     /// </summary>
     public struct BlendTreeHandle
     {
-        internal int id;
+        public int id;
         internal AnimationRuntime runtime;
 
         public bool IsValid => runtime != null && runtime.IsBlendTreeValid(id);
@@ -35,7 +35,7 @@ namespace Core.Graph.Animation
     /// <summary>
     /// BlendTree 内部节点数据。
     /// </summary>
-    internal class BlendTreeInstance
+    public class BlendTreeInstance
     {
         public int id;
         public int layerIndex;

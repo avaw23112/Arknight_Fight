@@ -25,24 +25,26 @@ namespace Arch.Runtime
 			public static string Logic = "Code.Logic";
 			public static string Config = "Code.Config";
 			public static string Model = "Code.Model";
+			public static string Shared = "Code.Shared";
 			public static string FullLink = "Code.FullLink";
 		}
 
 		// Entry point: initialize after the first scene is loaded
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-		private static async void OnGameStart()
+		private static void OnGameStart()
 		{
-			try
-			{
-				await Initialize();
-				ApplicationHandler.ApplicationStart();
-				HU_EVENTBUS.Publish(new GameStartEvent());
-			}
-			catch (Exception e)
+			RunGameStart().Forget(e =>
 			{
 				ArchLog.LogError(e);
 				ApplicationHandler.ApplicationEnd();
-			}
+			});
+		}
+
+		private static async UniTask RunGameStart()
+		{
+			await Initialize();
+			ApplicationHandler.ApplicationStart();
+			HU_EVENTBUS.Publish(new GameStartEvent());
 		}
 
 		private static async UniTask Initialize()
