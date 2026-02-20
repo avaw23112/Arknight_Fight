@@ -7,7 +7,6 @@ namespace Core.Graph.PhysicsWrapper
     /// 探测配置：描述胶囊体参数、采样距离与物理层。
     /// 仅做“环境采样”，不依赖刚体。
     /// </summary>
-    [Serializable]
     public struct PhysicsProbeConfig
     {
         /// <summary>胶囊半径，单位：米。</summary>

@@ -17,9 +17,9 @@ MonoBehaviour:
   hybridclrRepoURL: https://gitee.com/focus-creative-games/hybridclr
   il2cppPlusRepoURL: https://gitee.com/focus-creative-games/il2cpp_plus
   hotUpdateAssemblyDefinitions:
-  - {fileID: 5897886265953266890, guid: 885364e796eb18344adfffebe6cecb99, type: 3}
-  - {fileID: 5897886265953266890, guid: e52742b80f7cf8d4ca686eb79734824b, type: 3}
   - {fileID: 5897886265953266890, guid: 3863099eba70d3a4980b451d95f231f9, type: 3}
+  - {fileID: 5897886265953266890, guid: e52742b80f7cf8d4ca686eb79734824b, type: 3}
+  - {fileID: 5897886265953266890, guid: 885364e796eb18344adfffebe6cecb99, type: 3}
   hotUpdateAssemblies: []
   preserveHotUpdateAssemblies: []
   hotUpdateDllCompileOutputRootDir: HybridCLRData/HotUpdateDlls
@@ -30,8 +30,11 @@ MonoBehaviour:
   - ArchFramework.Runtime
   - Code.Shared
   - LayerBase
+  - LayerBase.Task
   - UniTask
   - System.Core
+  - System
+  - UnityEngine.CoreModule
   outputLinkFile: HybridCLRGenerate/link.xml
   outputAOTGenericReferenceFile: HybridCLRGenerate/AOTGenericReferences.cs
   maxGenericReferenceIteration: 10

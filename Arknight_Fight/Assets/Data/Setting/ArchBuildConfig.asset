@@ -34,7 +34,7 @@ MonoBehaviour:
     - Code.Logic
     isolated:
     - assemblyName: Code.Config
-      outputDir: D:/unity project/WitcherFight/WitcherFight/Library/ScriptAssemblies
+      outputDir: D:/unity project/Arknight_Fight/Arknight_Fight/Library/ScriptAssemblies
       sourceDirs:
       - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Config
       additionalDefines: []
@@ -42,7 +42,7 @@ MonoBehaviour:
       useEngineModules: 1
       editorAssembly: 0
     - assemblyName: Code.Model
-      outputDir: D:/unity project/WitcherFight/WitcherFight/Library/ScriptAssemblies
+      outputDir: D:/unity project/Arknight_Fight/Arknight_Fight/Library/ScriptAssemblies
       sourceDirs:
       - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Model
       additionalDefines: []
@@ -50,7 +50,7 @@ MonoBehaviour:
       useEngineModules: 1
       editorAssembly: 0
     - assemblyName: Code.Logic
-      outputDir: D:\unity project\WitcherFight\WitcherFight\Library\ScriptAssemblies
+      outputDir: D:/unity project/Arknight_Fight/Arknight_Fight/Library/ScriptAssemblies
       sourceDirs:
       - D:/unity project/Arknight_Fight/Arknight_Fight/Codes/Logic
       additionalDefines: []

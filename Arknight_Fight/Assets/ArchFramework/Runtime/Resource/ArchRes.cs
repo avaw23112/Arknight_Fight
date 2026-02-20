@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using Object = UnityEngine.Object;
 
 namespace Arch.Resource
 {
@@ -79,18 +80,26 @@ namespace Arch.Resource
 			if (_provider == null) throw new InvalidOperationException("Provider not set.");
 			_provider.ForceReleaseLabel(label);
 		}
-
-		public static UniTask<UnityEngine.GameObject> InstantiateAsync(string name, UnityEngine.Transform parent = null)
+		
+		public static T Instantiate<T>(string name, UnityEngine.Transform parent = null) where T : Object
 		{
 			if (_provider == null) throw new InvalidOperationException("Provider not set.");
-			return _provider.InstantiateAsync(name, parent);
+			return _provider.Instantiate<T>(name, parent);
 		}
-
-		public static UniTask<UnityEngine.GameObject> InstantiateAsync(string label, string name, UnityEngine.Transform parent = null)
+		
+		public static UniTask<T> InstantiateAsync<T>(string name, UnityEngine.Transform parent = null) where T : Object
 		{
 			if (_provider == null) throw new InvalidOperationException("Provider not set.");
-			return _provider.InstantiateAsync(label, name, parent);
+			return _provider.InstantiateAsync<T>(name, parent);
 		}
+
+		public static UniTask<T> InstantiateAsync<T>(string label, string name, UnityEngine.Transform parent = null)where T : Object
+		{
+			if (_provider == null) throw new InvalidOperationException("Provider not set.");
+			return _provider.InstantiateAsync<T>(label, name, parent);
+		}
+		
+		
 		public static void DestroyInstance(UnityEngine.Object instance)
 		{
 			if (_provider == null) throw new InvalidOperationException("Provider not set.");

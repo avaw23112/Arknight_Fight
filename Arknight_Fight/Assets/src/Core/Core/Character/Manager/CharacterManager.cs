@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Arch.Tools;
 using Core.Core.Collector;
 using Core.Core.Event;
+using Core.Core.StatModifier.Equip.Collector;
+using Core.Core.StatModifier.Skill.Collector;
 using Core.Entity;
 using Core.Net;
 using Core.Net.Event.LocalEvent.Server;
@@ -61,7 +63,6 @@ namespace Core.Core.Manager
             {
                 characterToken = value.characterToken,
                 equipTokens = value.equipTokens,
-                equipSlots = value.equipTokensSlotIndex,
                 skillTokens = value.skillTokens,
                 position = value.position,
                 rotation = value.rotation,
@@ -86,7 +87,6 @@ namespace Core.Core.Manager
             {
                 characterToken = value.characterToken,
                 equipTokens = value.equipTokens,
-                equipSlots = value.equipTokensSlotIndex,
                 skillTokens = value.skillTokens,
                 position = value.position,
                 rotation = value.rotation,
@@ -106,6 +106,7 @@ namespace Core.Core.Manager
 
         private async LBTask OnCommendDestroyCharacter(LocalCommend_DestroyCharacter value)
         {
+            ArchLog.LogDebug($"[CharacterManager][Info][OnCommendDestroyCharacter]：{value.reason}");
             if (DestroyCharacter(value)) return;
 
             NET_EVENTBUS.SendToServerOrBroadCast(new STC_DestroyCharacterMessage()
@@ -117,7 +118,8 @@ namespace Core.Core.Manager
 
         private async LBTask OnCommendCreateCharacter(LocalCommend_CreateCharacter value)
         {
-            if (await CreateCharacter(value)) 
+            ArchLog.LogDebug($"[CharacterManager][Info][OnCommendCreateCharacter]：{value.reason}");
+            if (!await CreateCharacter(value)) 
                 return;
             
             NET_EVENTBUS.SendToServerOrBroadCast(new STC_CreateCharacterMessage()
@@ -125,14 +127,12 @@ namespace Core.Core.Manager
                 characterToken = value.characterToken,
                 identifyToken = value.identifyToken,
                 equipTokens = value.equipTokens,
-                equipSlotIndex = value.equipSlots,
                 position = value.position,
                 rotation = value.rotation,
             }, new CTS_CreateCharacterMessage()
             {
                 characterToken = value.characterToken,
                 equipTokens =  value.equipTokens,
-                equipTokensSlotIndex = value.equipSlots,
                 skillTokens = value.skillTokens,
                 position = value.position,
                 rotation = value.rotation,
@@ -166,8 +166,30 @@ namespace Core.Core.Manager
                 ArchLog.LogError($"角色Token无效，创建事件失败，创建原因：{value.reason}");
                 return true;
             }
-            //根据装备和天赋配置
             
+            //天赋配置
+            if (value.skillTokens != null)
+            {
+                foreach (var skillToken in value.skillTokens)
+                {
+                    if (SkillCollector.TryGetInstance(skillToken, out var baseSkill))
+                    {
+                        character.SkillController.ApplySkill(baseSkill);
+                    }
+                } 
+            }
+            
+            //装备配置
+            if (value.equipTokens != null)
+            {
+                foreach (var equipToken in value.equipTokens)
+                {
+                    if (EquipCollector.TryGetInstance(equipToken, out var baseEquip))
+                    {
+                        character.EquipController.ApplyEquip(baseEquip);
+                    }
+                }
+            }
                 
             //调整角色创建位置
             character.SyncPosition(value.position);
@@ -237,10 +259,21 @@ namespace Core.Core.Manager
         
         public async LBTask<Character> GetCharacterInstance(NetworkIdentifyToken identify,CharacterToken characterToken,bool isLocalCharacter) 
         {
+            
             if (!CharacterCollector.TryGetInstance(characterToken, out var instance))
             {
                 ArchLog.LogError($"无效角色Token {characterToken}");
                 return null;
+            }
+            
+            try
+            {
+                await instance.Init();
+            }
+            catch (Exception e)
+            {
+                ArchLog.LogError(e);
+                throw;
             }
             
             if (isLocalCharacter)
@@ -252,7 +285,6 @@ namespace Core.Core.Manager
                 AddOtherCharacter(instance);
             }
             instance.Identify = identify;
-            await instance.Init();
             return instance;
         }
         

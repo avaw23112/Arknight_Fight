@@ -8,9 +8,5 @@ namespace Core.Net.Event.LocalEvent.Server
         public NetworkIdentifyToken identity;
         public Vector3 position;
     }
-    public struct LocalSRC_CharacterQuaternionSyncMessage
-    {
-        public NetworkIdentifyToken identity;
-        public Quaternion rotation;
-    }
+
 }

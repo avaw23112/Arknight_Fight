@@ -41,8 +41,6 @@ namespace Core.Net
             //角色基本数据同步
             NET_EVENTBUS.SubscribeClient<STC_CharacterPositionSyncMessage>(OnServerCharacterPositionSyncMessage);
             NET_EVENTBUS.SubscribeServer<CTS_CharacterPositionSyncMessage>(OnClientCharacterPositionSyncMessage);
-            NET_EVENTBUS.SubscribeClient<STC_CharacterQuaternionSyncMessage>(OnServerCharacterQuaternionSyncMessage);
-            NET_EVENTBUS.SubscribeServer<CTS_CharacterQuaternionSyncMessage>(OnClientCharacterQuaternionSyncMessage);
             
             //角色管理
             NET_EVENTBUS.SubscribeClient<STC_CreateCharacterMessage>(OnServerCreateCharacter);
@@ -205,16 +203,7 @@ namespace Core.Net
                 batch = msg.batch
             });
         }
-
-        private void OnServerCharacterQuaternionSyncMessage(STC_CharacterQuaternionSyncMessage obj)
-        {
-            layContainer.PostBubble(new LocalCRS_CharacterQuaternionSyncMessage()
-            {
-                identifyToken = obj.Identity,
-                quaternion = obj.Rotation
-            });
-        }
-        
+   
         private void OnServerCharacterPositionSyncMessage(STC_CharacterPositionSyncMessage obj)
         {
             layContainer.PostBubble(new LocalCRS_CharacterPositionSyncMessage()
@@ -224,18 +213,7 @@ namespace Core.Net
             }); 
         }
         
-        private void OnClientCharacterQuaternionSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterQuaternionSyncMessage arg2)
-        {
-            if (!NetworkServer.active)
-            {
-                return;
-            }
-            layContainer.PostBubble(new LocalSRC_CharacterQuaternionSyncMessage()
-            {
-                identity = new NetworkIdentifyToken(arg1),
-                rotation = arg2.rotation
-            });
-        }
+
         private void OnClientCharacterPositionSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterPositionSyncMessage arg2)
         {
             if (!NetworkServer.active)

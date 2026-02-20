@@ -8,10 +8,4 @@ namespace Core.Net.NetEvent.ServerMessage
         public NetworkIdentifyToken Identity;
         public Vector3 Position;
     }
-    
-    public struct STC_CharacterQuaternionSyncMessage : NetworkMessage
-    {
-        public NetworkIdentifyToken Identity;
-        public Quaternion Rotation;
-    }
 }

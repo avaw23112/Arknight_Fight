@@ -15,7 +15,6 @@ namespace Core.Core.Event
         //装备位置+装备
         public List<EquipToken> equipTokens;
 
-        public List<int> equipSlots;
         //技能
         public List<SkillToken> skillTokens;
         

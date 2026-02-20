@@ -47,8 +47,7 @@ namespace Core.Interactive.UI.Tools.UITools
                     stack.Push(current.GetChild(i));
                 }
             }
-
-            return null;
+            throw new NullReferenceException("[UITOOLS] keyword can't found");
         }
 
         /// <summary>
@@ -83,8 +82,7 @@ namespace Core.Interactive.UI.Tools.UITools
                     stack.Push(current.GetChild(i));
                 }
             }
-
-            return null;
+            throw new NullReferenceException($"[UITOOLS] root can't found {typeof(T).Name} Component");
         }
         
         /// <summary>
@@ -120,7 +118,7 @@ namespace Core.Interactive.UI.Tools.UITools
                 }
             }
 
-            return null;
+            throw new NullReferenceException("[UITOOLS] keyword can't found");
         }
 
         /// <summary>

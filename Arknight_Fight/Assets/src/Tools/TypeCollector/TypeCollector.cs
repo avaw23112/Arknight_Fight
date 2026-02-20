@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Arch.Tools;
 
 namespace Core.Core.Collector
 {
@@ -64,32 +65,49 @@ namespace Core.Core.Collector
 
         public bool TryGetInstance(TToken token, out TBase instance)
         {
-            EnsureBuilt();
-            if (_byToken.TryGetValue(token, out var pool))
+            try
             {
-                instance = pool.Rent();
-                return true;
-            }
+                EnsureBuilt();
+                if (_byToken.TryGetValue(token, out var pool))
+                {
+                    instance = pool.Rent();
+                    return true;
+                }
 
-            instance = null;
-            return false;
+                instance = null;
+                return false;
+            }
+            catch (Exception e)
+            {
+                ArchLog.LogError(e);
+                throw;
+            }
         }
 
         public bool TryReturnInstance(TBase instance)
         {
-            if (instance == null) return false;
-            EnsureBuilt();
-            var token = GetToken(instance.GetType());
-            if (_byToken.TryGetValue(token, out var pool))
+            try
             {
-                pool.Return(instance);
-                if (instance is IDisposable disposable)
+                if (instance == null) return false;
+                EnsureBuilt();
+                var token = GetToken(instance.GetType());
+                if (_byToken.TryGetValue(token, out var pool))
                 {
-                    disposable.Dispose();
+                    pool.Return(instance);
+                    if (instance is IDisposable disposable)
+                    {
+                        disposable.Dispose();
+                    }
+
+                    return true;
                 }
-                return true;
+                return false;
             }
-            return false;
+            catch (Exception e)
+            {
+                ArchLog.LogError(e);
+                throw;
+            }
         }
 
         private void EnsureBuilt()

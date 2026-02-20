@@ -3,14 +3,12 @@ using Core.Core.Scene;
 using Core.Core.Sound;
 using Core.Graph.Animation;
 using Core.Interactive.UI;
-using Core.Net;
 using Core.Net.Room;
-using Cysharp.Threading.Tasks;
 using Events;
 using LayerBase.LayerHub;
 using Layers;
+using Test;
 using Tools;
-using UI;
 using UnityEngine.Scripting;
 
 namespace Assets.HotFix
@@ -21,7 +19,7 @@ namespace Assets.HotFix
 		public override void Run(GameStartEvent value)
 		{
 			RegisterManager();
-			OnGameStart().Forget();
+			HU_EVENTBUS.Publish<AfterGameStart>(new AfterGameStart());
 		}
 
 		public void RegisterManager()
@@ -32,14 +30,6 @@ namespace Assets.HotFix
 			Manager.Room = LayerHub.ResolveInstance<NetLayer>().GetService<RoomManager>();
 			Manager.Animation = LayerHub.ResolveInstance<GraphLayer>().GetService<AnimationRuntimeManager>();
 			Manager.Sound = LayerHub.ResolveInstance<CoreLayer>().GetService<SoundManager>();
-		}
-
-		public async UniTask OnGameStart()
-		{
-			await Manager.Scene.ChangeScene("StartScene");
-			
-			//加载起始UI
-			await Manager.UI.Open<StartPanel>();
 		}
 	}
 }

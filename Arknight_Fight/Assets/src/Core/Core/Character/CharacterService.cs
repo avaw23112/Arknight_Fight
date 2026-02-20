@@ -1,4 +1,5 @@
-﻿using Core.Core.EventReceiver;
+﻿using Core.Core.Entity.Control;
+using Core.Core.EventReceiver;
 using Core.Core.Manager;
 using Core.Entity;
 using Core.Net.Event.LocalEvent.Server;
@@ -20,12 +21,14 @@ namespace Core.Core
         CharacterManager characterManager;
         LocalPlayerEventReceiver localPlayerEventReceiver; 
         CharacterStateManager characterStateManager;
+        ViewStateManager viewStateManager;
         
         public void ConfigureServices(IServiceCollection services)
         {
             characterManager = new CharacterManager(this);
             characterStateManager = new CharacterStateManager(characterManager,this);
             localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this,services);
+            viewStateManager = new ViewStateManager(this);
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);
@@ -35,7 +38,6 @@ namespace Core.Core
             this.Subscribe<LocalCRS_CharacterQuaternionSyncMessage>(
                 OnServerQuaternionSyncMessageEvent);
             this.Subscribe<LocalSRC_CharacterPositionSyncMessage>(OnClientPositionSyncMessageEvent);
-            this.Subscribe<LocalSRC_CharacterQuaternionSyncMessage>(OnClientQuaternionSyncMessageEvent);
             
             //角色连接和断连
             this.Subscribe<LocalCRS_DisconnectedEvent>(OnServerDisconnectEvent);
@@ -49,6 +51,7 @@ namespace Core.Core
         public void Update()
         {
             characterManager.Update();
+            viewStateManager.Update();
         }
         
         private EventHandledState OnClientDisConnect(in LocalSRC_LoseConnectEvent value)
@@ -79,27 +82,6 @@ namespace Core.Core
         private EventHandledState OnServerDisconnectEvent(in LocalCRS_DisconnectedEvent value)
         {
             return EventHandledState.HandledAndContinue;
-        }
-
-
-        private EventHandledState OnClientQuaternionSyncMessageEvent(in LocalSRC_CharacterQuaternionSyncMessage value)
-        {
-            if (value.identity.IsValid)
-            {
-                Character character = characterManager.GetOtherCharacter(value.identity);
-                if (character != null)
-                {
-                    character.SyncQuaternion(value.rotation);
-                }
-            }
-
-            NET_EVENTBUS.BroadcastExpect(new STC_CharacterQuaternionSyncMessage()
-            {
-                Identity = value.identity,
-                Rotation = value.rotation
-            }, value.identity);
-            
-            return EventHandledState.Handled;
         }
 
         private EventHandledState OnClientPositionSyncMessageEvent(in LocalSRC_CharacterPositionSyncMessage value)

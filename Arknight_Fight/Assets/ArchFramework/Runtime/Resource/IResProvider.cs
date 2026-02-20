@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Arch.Resource
 {
@@ -18,13 +19,13 @@ namespace Arch.Resource
 		void Release(string name);
 		public void Release(string label, string name);
 		void ReleaseAll();
-		public void ForceRelease(string                                name);
-		public void ForceRelease(string                                label, string name);
-		public void ForceReleaseLabel(string                           label);
-		public UniTask<UnityEngine.GameObject> InstantiateAsync(string name, UnityEngine.Transform parent = null);
-		IEnumerable<T> LoadAllByLabel<T>(string                        aotLabel) where T : class;
-
-		public UniTask<UnityEngine.GameObject> InstantiateAsync(string label, string name, UnityEngine.Transform parent = null);
+		public void ForceRelease(string              name);
+		public void ForceRelease(string              label, string name);
+		public void ForceReleaseLabel(string         label);
+		IEnumerable<T> LoadAllByLabel<T>(string      aotLabel) where T : class;
+		public UniTask<T> InstantiateAsync<T>(string name,  UnityEngine.Transform parent = null)where T : Object;
+		public UniTask<T> InstantiateAsync<T>(string label, string name, UnityEngine.Transform parent = null)where T : Object;
+		public T Instantiate<T>(string name,  UnityEngine.Transform parent = null)where T : Object;
 
 		public void DestroyInstance(UnityEngine.Object instance);
 	}

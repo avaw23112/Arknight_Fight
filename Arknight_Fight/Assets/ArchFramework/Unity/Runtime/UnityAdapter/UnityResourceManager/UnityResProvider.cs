@@ -9,6 +9,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
+using Object = UnityEngine.Object;
 
 namespace Arch.Resource
 {
@@ -150,7 +151,7 @@ namespace Arch.Resource
 			}
 			return LoadByAddress<T>(addr);
 		}
-
+		
 		// 路径无关（短名）
 		public async UniTask<T> LoadAsync<T>(string name) where T : class
 		{
@@ -240,17 +241,19 @@ namespace Arch.Resource
 
 		#region 实例化 / 销毁（参与计数）
 
-		public async UniTask<GameObject> InstantiateAsync(string name, Transform parent = null)
+		public async UniTask<T> InstantiateAsync<T>(string name, Transform parent = null)where T : Object
 		{
 			var prefab = await LoadAsync<GameObject>(name);
 			if (prefab == null) return null;
 			var inst = UnityEngine.Object.Instantiate(prefab, parent);
 			_instanceAddr[inst] = _name2Addr[name];
 			AddRef(_name2Addr[name]);
-			return inst;
+			if(inst is T res) return res;
+			ArchLog.LogError($"[Res] Instantiate: prefab '{name}' is not a {typeof(T)}");
+			return null;
 		}
 
-		public async UniTask<GameObject> InstantiateAsync(string label, string name, Transform parent = null)
+		public async UniTask<T> InstantiateAsync<T>(string label, string name, Transform parent = null)where T : Object
 		{
 			var prefab = await LoadAsync<GameObject>(label, name);
 			if (prefab == null) return null;
@@ -259,8 +262,24 @@ namespace Arch.Resource
 			var inst = UnityEngine.Object.Instantiate(prefab, parent);
 			_instanceAddr[inst] = addr;
 			AddRef(addr);
-			return inst;
+			if(inst is T res) return res;
+			ArchLog.LogError($"[Res] Instantiate: prefab '{name}' is not a {typeof(T)}");
+			return null;
 		}
+
+		public T Instantiate<T>(string name, Transform parent = null) where T : Object
+		{
+			var prefab = Load<GameObject>(name);
+			if (prefab == null) return null;
+			
+			var inst = UnityEngine.Object.Instantiate(prefab, parent);
+			_instanceAddr[inst] = _name2Addr[name];
+			AddRef(_name2Addr[name]);
+			if(inst is T res) return res;
+			ArchLog.LogError($"[Res] Instantiate: prefab '{name}' is not a {typeof(T)}");
+			return null;
+		}
+
 
 		// 建议：通过此接口销毁实例，保证计数正确回收
 		public void DestroyInstance(UnityEngine.Object instance)

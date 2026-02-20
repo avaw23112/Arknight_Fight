@@ -24,6 +24,7 @@ namespace Assets.src.Application
 			catch (Exception e)
 			{
 				ArchLog.LogError(e);
+				ApplicationEnd();
 			}
 		}
 

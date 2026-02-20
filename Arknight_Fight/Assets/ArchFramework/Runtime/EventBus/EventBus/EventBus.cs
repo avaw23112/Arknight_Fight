@@ -7,9 +7,6 @@ using System.Runtime.CompilerServices;
 
 namespace Events
 {
-	/// <summary>
-	/// ��Ϣ�ܵ��ķ�����
-	/// </summary>
 	public partial class HU_EVENTBUS : Singleton<HU_EVENTBUS>
 	{
 		private const int MAX_DEPTH = 0;
@@ -20,7 +17,6 @@ namespace Events
 			public static int publishDepth;
 		}
 
-		//�������÷�GC
 		private List<IEvent> Events = new List<IEvent>();
 
 		public static void Subscribe<T>(Action<T> handler) where T : struct
@@ -38,11 +34,12 @@ namespace Events
 		{
 			if (Handlers<T>.publishDepth++ > MAX_DEPTH)
 			{
-				throw new InvalidOperationException($"�ݹ鴥���¼� {typeof(T).Name} ����ֹ");
+				throw new InvalidOperationException($"事件 {typeof(T).Name} 超出可循环次数");
 			}
 			if (Handlers<T>.actions.Count == 0)
 			{
-				throw new NullReferenceException($"û�й��� {typeof(T).Name} ���¼�������");
+				ArchLog.LogWarning($"事件 {typeof(T).Name}无监听对象");
+				return;
 			}
 			try
 			{
@@ -58,9 +55,6 @@ namespace Events
 			}
 		}
 
-		/// <summary>
-		/// ע��ȫ���¼�
-		/// </summary>
 		public static void RegisterEvents()
 		{
 			if (Instance.Events.Count > 0)
@@ -89,11 +83,11 @@ namespace Events
 					var aEventInstance = Activator.CreateInstance(aEvent) as IEvent;
 					if (aEventInstance == null)
 					{
-						throw new Exception("�����¼�ʵ��ʧ��");
+						throw new Exception($"错误事件类型{aEvent.GetType().Name}无法初始化");
 					}
 					if (genericArgs.Length <= 0)
 					{
-						throw new Exception("�¼����Ͳ�������");
+						throw new Exception("不存在的泛型事件");
 					}
 					aEventInstance.Handle();
 					Instance.Events.Add(aEventInstance);

@@ -7,10 +7,5 @@ namespace Core.Net.Event.NetEvent.ClientMessage
     {
         public Vector3 position;
     }
-
-    public struct CTS_CharacterQuaternionSyncMessage : NetworkMessage
-    {
-        public Quaternion rotation;
-    }
     
 }

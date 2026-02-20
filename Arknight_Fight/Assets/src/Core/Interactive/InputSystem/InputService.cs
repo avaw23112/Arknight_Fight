@@ -1,4 +1,5 @@
 ﻿using System;
+using Arch.Tools;
 using Core.InputSystem.Event.Commend;
 using Core.InputSystem.Event.InteractLayerEvent;
 using Core.InputSystem.InputEventSwitcher;
@@ -42,7 +43,7 @@ namespace Core.InputSystem
             services.AddSingleton(uiInputSystem);
             
             //注册切换输入系统的事件
-            HU_EVENTBUS.Subscribe<SwitchInputSystemEvent>(SwitchInputSystem);
+            this.Subscribe<LocalCommend_SwitchInputSystemEvent>(SwitchInputSystem);
             this.Subscribe<LocalCommend_SetPlayerInputConfig>(OnSetPlayerInputConfig);
         }
 
@@ -54,9 +55,10 @@ namespace Core.InputSystem
             return EventHandledState.Handled;
         }
 
-        public void SwitchInputSystem(SwitchInputSystemEvent switchInputSystemEvent)
+        public EventHandledState SwitchInputSystem(in LocalCommend_SwitchInputSystemEvent localCommendSwitchInputSystemEvent)
         {
-            if (switchInputSystemEvent.inputSystemType == InputSystemType.Player)
+            ArchLog.LogDebug($"Switch input system type to {localCommendSwitchInputSystemEvent.inputSystemType.ToString()}");
+            if (localCommendSwitchInputSystemEvent.inputSystemType == InputSystemType.Player)
             {
                 isUIInput = false;
                 playerInputSystem.Enable();
@@ -68,6 +70,7 @@ namespace Core.InputSystem
                 uiInputSystem.Enable();
                 playerInputSystem.Dispose();
             }
+            return EventHandledState.Handled;
         }
         
         public void Dispose()
