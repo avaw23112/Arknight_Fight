@@ -127,6 +127,7 @@ namespace Core.Core.Manager
             }
             if (character.IsLocalCharacter)
             {
+                character.StateMachineShell.CurrentCharacterStateMachine.Shell = character.StateMachineShell;
                 character.StateMachineShell.CurrentCharacterStateMachine.OnExit_Local();
                 character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
                 var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
@@ -169,6 +170,7 @@ namespace Core.Core.Manager
              }
              if (character.IsLocalCharacter)
              {
+                 character.StateMachineShell.CurrentEquipStateMachine.Shell = character.StateMachineShell;
                  character.StateMachineShell.CurrentEquipStateMachine.OnExit_Local();
                  character.StateMachineShell.CurrentEquipStateMachine.Dispose();
                  var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
@@ -203,6 +205,7 @@ namespace Core.Core.Manager
                  character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Net();
              }
         }
+        
         public void ChangeState(Character character, StateMachineToken token)
         {
             if (!StateMachineCollector.TryGetInstance(token, out var stateMachine))

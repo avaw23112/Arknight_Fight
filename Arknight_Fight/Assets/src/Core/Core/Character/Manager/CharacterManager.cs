@@ -206,6 +206,7 @@ namespace Core.Core.Manager
             character.gameObject.transform.rotation = value.rotation;
             
             RegisterCharacterCamera(character);
+            
             return false;
         }
 
@@ -271,6 +272,17 @@ namespace Core.Core.Manager
                 return null;
             }
             
+            instance.Identify = identify;
+            if (isLocalCharacter)
+            {
+                MarkLocalCharacter(instance);
+            }
+            else
+            {
+                AddOtherCharacter(instance);
+            }
+            
+            
             try
             {
                 await instance.Init();
@@ -280,16 +292,18 @@ namespace Core.Core.Manager
                 ArchLog.LogError(e);
                 throw;
             }
-            
-            if (isLocalCharacter)
+
+            if (!IsMarkedLocalCharacter && isLocalCharacter)
             {
-                MarkLocalCharacter(instance);
+                IsMarkedLocalCharacter = true;
+                ArchLog.LogDebug("已成功绑定本地角色");
             }
             else
             {
-                AddOtherCharacter(instance);
+                IsMarkedLocalCharacter = false;
+                ArchLog.LogError("重复创建的本地角色");
             }
-            instance.Identify = identify;
+      
             return instance;
         }
         
@@ -359,7 +373,6 @@ namespace Core.Core.Manager
                 throw new Exception("本地角色已存在！");
             }
 
-            IsMarkedLocalCharacter = true;
             m_playerCharacter = LocalCharacter;
             m_playerCharacter.IsLocalCharacter = true;
         }
@@ -382,7 +395,7 @@ namespace Core.Core.Manager
                 graphLayer.Drop(new CameraGroupSwitchRequest()
                 {
                     Token = character.CameraGroupToken ,
-                    Mode = CameraViewMode.ThirdPerson,
+                    Mode = CameraViewMode.FirstPerson,
                     BlendTime = 0.5f
                 });
             }

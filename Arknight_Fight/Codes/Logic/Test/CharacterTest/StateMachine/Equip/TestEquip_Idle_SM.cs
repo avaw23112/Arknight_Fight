@@ -1,5 +1,8 @@
-﻿using Core.Core.StateMachine.Equip;
+﻿using Arch.Tools;
+using Assets.HotFix.Test.CharacterTest.Character;
+using Core.Core.StateMachine.Equip;
 using Core.Core.Tool;
+using Core.Graph.Animation;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
@@ -16,6 +19,10 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 
         public override void OnEnter_Local()
         {
+            Shell.Character.AnimationController.LoopClip(0, new ClipHandle()
+            {
+                key = "FPP_Longs_Idle_Anim"
+            });
         }
 
         public override void OnEnter_Net()

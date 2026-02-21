@@ -1,4 +1,5 @@
-﻿using Core.InputSystem.CharacterControlEvent;
+﻿using Arch.Tools;
+using Core.InputSystem.CharacterControlEvent;
 using Events;
 using LayerBase.DI;
 using LayerBase.Layers;
@@ -39,11 +40,8 @@ namespace Core.InputSystem.InputEventSwitcher
         }
         public void Update()
         {
-            //移动和视角大于一切
-            if (playerInputSystem.MoveAmount > 0.1f)
-            {
-                OnCharacterMove(playerInputSystem.MoveAmount,playerInputSystem.MoveVector);
-            }
+            OnCharacterMove(playerInputSystem.MoveAmount,playerInputSystem.MoveVector);
+            
             if (playerInputSystem.LookDelta.sqrMagnitude > 0.1f)
             {
                 OnCharacterLook(playerInputSystem.LookDelta);

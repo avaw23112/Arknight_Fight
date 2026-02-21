@@ -1,4 +1,5 @@
 using Arch;
+using Arch.Tools;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -14,8 +15,8 @@ namespace Core.Graph.PhysicsWrapper.System
     {
         protected override void Run(Arch.Core.Entity entity, ref KinematicVelocityComponent velocity, ref KinematicDeltaComponent delta)
         {
-            float dt = Time.deltaTime;
-            delta.Delta = velocity.Velocity * dt;
+            delta.Delta = velocity.Velocity * Time.deltaTime;
+            ArchLog.LogDebug($"VelocityIntegrationSystem : {delta.Delta}");
         }
     }
 }

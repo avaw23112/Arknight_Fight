@@ -56,9 +56,9 @@ namespace Core.Core.StateMachine.StateMachineShell
             GetBucket(op).Remove(hook);
         }
 
-        public void Invoke(in T1 args, ref TReturn initialValue)
+        public void Invoke(in T1 initial, ref TReturn accumulation)
         {
-            RunBuckets(in args, ref initialValue);
+            RunBuckets(in initial, ref accumulation);
         }
 
         private void RunBuckets(in T1 args, ref TReturn ret)
@@ -108,9 +108,9 @@ namespace Core.Core.StateMachine.StateMachineShell
             base.Remove(op, (in Args args, ref TReturn r) => hook(in args.Arg1, in args.Arg2, ref r));
         }
 
-        public void Invoke(T1 arg1, T2 arg2, ref TReturn initialValue)
+        public void Invoke(T1 initial1, T2 initial2, ref TReturn accumulation)
         {
-            base.Invoke(new Args(arg1, arg2), ref initialValue);
+            base.Invoke(new Args(initial1, initial2), ref accumulation);
         }
 
         public readonly struct Args
@@ -144,9 +144,9 @@ namespace Core.Core.StateMachine.StateMachineShell
             base.Remove(op, (in Args args, ref TReturn r) => hook(in args.Arg1, in args.Arg2, in args.Arg3, ref r));
         }
 
-        public void Invoke(T1 arg1, T2 arg2, T3 arg3, ref TReturn initialValue)
+        public void Invoke(T1 arg1, T2 arg2, T3 arg3, ref TReturn accumulation)
         {
-            base.Invoke(new Args(arg1, arg2, arg3), ref initialValue);
+            base.Invoke(new Args(arg1, arg2, arg3), ref accumulation);
         }
 
         public readonly struct Args
@@ -182,9 +182,9 @@ namespace Core.Core.StateMachine.StateMachineShell
             base.Remove(op, (in Args args, ref TReturn r) => hook(in args.Arg1, in args.Arg2, in args.Arg3, in args.Arg4, ref r));
         }
 
-        public void Invoke(T1 arg1, T2 arg2, T3 arg3, T4 arg4, ref TReturn initialValue)
+        public void Invoke(T1 arg1, T2 arg2, T3 arg3, T4 arg4, ref TReturn accumulation)
         {
-            base.Invoke(new Args(arg1, arg2, arg3, arg4), ref initialValue);
+            base.Invoke(new Args(arg1, arg2, arg3, arg4), ref accumulation);
         }
 
         public readonly struct Args
@@ -222,9 +222,9 @@ namespace Core.Core.StateMachine.StateMachineShell
             base.Remove(op, (in Args args, ref TReturn r) => hook(in args.Arg1, in args.Arg2, in args.Arg3, in args.Arg4, in args.Arg5, ref r));
         }
 
-        public void Invoke(T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, ref TReturn initialValue)
+        public void Invoke(T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, ref TReturn accumulation)
         {
-            base.Invoke(new Args(arg1, arg2, arg3, arg4, arg5), ref initialValue);
+            base.Invoke(new Args(arg1, arg2, arg3, arg4, arg5), ref accumulation);
         }
 
         public readonly struct Args

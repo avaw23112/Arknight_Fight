@@ -111,8 +111,6 @@ namespace Core.InputSystem
         /// </summary>
         public void Reset()
         {
-            moveVector = Vector2.zero;
-            moveAmount = 0f;
             lookDelta = Vector2.zero;
 
             attack1Released = false;

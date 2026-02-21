@@ -1,5 +1,6 @@
 using Arch;
 using Arch.Core;
+using Arch.Tools;
 using Attributes;
 using UnityEngine;
 using Core.Entity;
@@ -22,16 +23,10 @@ namespace Core.Graph.PhysicsWrapper.System
         {
             Vector3 d = delta.Delta;
 
-            // 抖动/浮点残差剔除
-            if (d.sqrMagnitude < MinDeltaSqr)
-            {
-                delta.Delta = Vector3.zero;
-                return;
-            }
-
             position.Value += d;
 
             // 清空，避免后续系统重复消费同一位移
+            ArchLog.LogDebug($"PositionIntegrationSystem :{position.Value}");
             delta.Delta = Vector3.zero;
         }
     }

@@ -158,6 +158,9 @@ namespace Core.Graph.Animation
             // 处理 Hook 事件触发
             ProcessHookEvents(deltaTime);
 
+            // 对循环动画执行时间回绕，避免播放完后停帧
+            ApplyLoopingPlayback();
+
             // 手动评估 Graph
             if (config.manualEvaluate)
             {
@@ -464,6 +467,31 @@ namespace Core.Graph.Animation
             }
 
             ListPool<int>.Release(removeList);
+        }
+
+        /// <summary>
+        /// 为标记循环的动画回绕时间，防止播放到末尾后停滞。
+        /// </summary>
+        private void ApplyLoopingPlayback()
+        {
+            foreach (var kv in hookStates)
+            {
+                var state = kv.Value;
+                if (!state.active || !state.looping) continue;
+                var playable = state.playable;
+                if (!playable.IsValid() || !playable.IsPlayableOfType<AnimationClipPlayable>()) continue;
+
+                double duration = playable.GetDuration();
+                if (duration <= 0.0001) continue;
+
+                double time = playable.GetTime();
+                if (time < 0 || time >= duration)
+                {
+                    double wrapped = time % duration;
+                    if (wrapped < 0) wrapped += duration;
+                    playable.SetTime(wrapped);
+                }
+            }
         }
 
         #endregion

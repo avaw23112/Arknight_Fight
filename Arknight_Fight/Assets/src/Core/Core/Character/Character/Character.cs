@@ -2,14 +2,17 @@
 using Arch;
 using Arch.Core.Extensions;
 using Arch.Tools;
+using Core.Core.Context;
 using Core.Core.Equip;
 using Core.Core.Skill;
 using Core.Core.StateMachine.StateMachineShell;
 using Core.Core.StatModifier.Buff;
+using Core.Core.StatModifier.Context;
 using Core.Graph.Camera;
 using Core.Graph.Camera.Mono;
 using Core.Graph.PhysicsWrapper;
 using Core.Entity.State;
+using Core.Graph.Animation;
 using Core.Net;
 using Core.Net.Event.NetEvent.ClientMessage;
 using Core.Net.NetEvent.ServerMessage;
@@ -27,22 +30,26 @@ namespace Core.Entity
     /// </summary>
     public abstract class Character :IDisposable
     {
-        public NetworkIdentifyToken Identify;
+        //基本组件
         public StateMachineShell StateMachineShell;
         public BuffController BuffController;
         public SkillController SkillController;
         public EquipController EquipController;
         public Arch.Core.Entity Entity;
         public GameObject gameObject;
-
+        public AnimationRuntime AnimationController;
+        
+        //识别组件
+        public NetworkIdentifyToken Identify;
+        public CameraGroupToken CameraGroupToken = CameraGroupToken.Invalid;
+        public bool IsLocalCharacter = false;
+        
         // 控制层维护的瞬时状态（由 Control*System 写入，其他系统读取）
         public ViewState ViewState;
         public ActionState ActionState;
         
-        public CameraGroupToken CameraGroupToken = CameraGroupToken.Invalid;
-        
-        public bool IsLocalCharacter = false;
-        
+        //基础状态
+        public Context<BaseMovementState> BaseMovementState;
         
         protected Character()
         {
@@ -57,6 +64,7 @@ namespace Core.Entity
                 new PositionComponent { Value = Vector3.zero },
                 new RotationComponent { Value = Quaternion.identity },
                 new CharacterTag() { isValid = true },
+                new ViewComponent() ,
                 
                 //物理组件
                 new PhysicsProbeComponent(),
@@ -122,17 +130,11 @@ namespace Core.Entity
             }
             
             ref var position = ref Entity.Get<PositionComponent>();
-            ref var rotation = ref Entity.Get<RotationComponent>();
-
             Vector3 entityPos = position.Value;
-            Quaternion entityRot = rotation.Value;
-
             Transform t = gameObject.transform;
 
             if ((t.position - entityPos).sqrMagnitude >= 0.01f) // ~0.1m 阈值
             {
-                t.position = entityPos;
-
                 NET_EVENTBUS.SendToServerOrBroadCast(new STC_CharacterPositionSyncMessage()
                 {
                     Identity = Identify,
@@ -142,7 +144,6 @@ namespace Core.Entity
                     position = entityPos
                 });
             }
-
         }
         public abstract LBTask Init();
  

@@ -4,6 +4,7 @@ using Core.Core.EventReceiver;
 using Core.Core.Manager;
 using Core.Core.StateMachine.Collector;
 using Core.Core.StateMachine.Equip;
+using Core.Core.StateMachine.Hook;
 using Core.Entity;
 using Core.InputSystem.CharacterControlEvent;
 using LayerBase.LayerHub;
@@ -25,10 +26,12 @@ namespace Core.Core.StateMachine.StateMachineShell
         public Character Character;
         
         public CharacterEventDelayHandler CharacterAction ;
-        
         public WeaponEventDelayHandler WeaponAction;
+        
+        public CharacterSMHookHandler CharacterSMHook;
+        public EquipSMHookHandler EquipSMHook;
+        
         public StateMachineShell(Character character)
-
         {
             this.Character = character;
             var interactiveLayer = LayerHub.ResolveInstance<InteractiveLayer>();
@@ -49,6 +52,14 @@ namespace Core.Core.StateMachine.StateMachineShell
                 OnPlayerSkill1 = interactiveLayer.SubscribeDelay<LocalPlayerSkill1Event>(),
                 OnPlayerSkill2 = interactiveLayer.SubscribeDelay<LocalPlayerSkill2Event>(),
                 OnPlayerPrepareAttack1 = interactiveLayer.SubscribeDelay<LocalPlayerPrepareAttack1Event>(),
+            };
+            CharacterSMHook = new CharacterSMHookHandler()
+            {
+                OnMove = new StateMachineHook<float, float>(),
+            };
+            EquipSMHook = new EquipSMHookHandler()
+            {
+
             };
         }
         
@@ -163,6 +174,5 @@ namespace Core.Core.StateMachine.StateMachineShell
         //OnWall
         
         //OnCrouch
-        
     }
 }

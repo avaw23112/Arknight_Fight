@@ -2,7 +2,6 @@
 using Arch.Resource;
 using Arch.Tools;
 using Assets.HotFix.Test.CharacterTest.Character;
-using Assets.HotFix.Test.CharacterTest.StateMachine.Character;
 using Core.Core.Domain;
 using Core.Core.Equip;
 using Core.Core.Tool;
