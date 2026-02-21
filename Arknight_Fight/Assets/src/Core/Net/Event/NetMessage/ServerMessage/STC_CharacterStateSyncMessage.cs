@@ -1,4 +1,5 @@
-﻿using Mirror;
+﻿using Core.Entity.State;
+using Mirror;
 using UnityEngine;
 
 namespace Core.Net.NetEvent.ServerMessage
@@ -7,5 +8,11 @@ namespace Core.Net.NetEvent.ServerMessage
     {
         public NetworkIdentifyToken Identity;
         public Vector3 Position;
+    }
+    
+    public struct STC_CharacterViewStateSyncMessage : NetworkMessage
+    {
+        public NetworkIdentifyToken Identity;
+        public ViewState viewState;
     }
 }

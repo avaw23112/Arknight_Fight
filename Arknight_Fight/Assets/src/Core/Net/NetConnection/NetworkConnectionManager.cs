@@ -41,6 +41,8 @@ namespace Core.Net
             //角色基本数据同步
             NET_EVENTBUS.SubscribeClient<STC_CharacterPositionSyncMessage>(OnServerCharacterPositionSyncMessage);
             NET_EVENTBUS.SubscribeServer<CTS_CharacterPositionSyncMessage>(OnClientCharacterPositionSyncMessage);
+            NET_EVENTBUS.SubscribeClient<STC_CharacterViewStateSyncMessage>(OnServerCharacterViewStateSyncMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_CharacterViewStateSyncMessage>(OnClientCharacterViewStateSyncMessage);
             
             //角色管理
             NET_EVENTBUS.SubscribeClient<STC_CreateCharacterMessage>(OnServerCreateCharacter);
@@ -62,8 +64,17 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeClient<STC_AttackHitBatchMessage>(OnServerAttackHitBatch);
         }
 
-  
         #region 自定义网络事件
+        
+        private void OnClientCharacterViewStateSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterViewStateSyncMessage arg2)
+        {
+            
+        }
+
+        private void OnServerCharacterViewStateSyncMessage(STC_CharacterViewStateSyncMessage obj)
+        {
+            
+        }
 
         private void OnClientDestroyCharacter(CTS_DestroyCharacterMessage obj)
         {

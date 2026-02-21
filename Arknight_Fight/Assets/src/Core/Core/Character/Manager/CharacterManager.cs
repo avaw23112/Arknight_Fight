@@ -17,6 +17,9 @@ using LayerBase.Async;
 using LayerBase.DI;
 using LayerBase.DI.Options;
 using Tools.WorldState;
+using Core.Graph.Camera;
+using LayerBase.LayerHub;
+using Layers;
 using UnityEngine;
 
 namespace Core.Core.Manager
@@ -201,6 +204,8 @@ namespace Core.Core.Manager
             }
             character.gameObject.transform.position = value.position;
             character.gameObject.transform.rotation = value.rotation;
+            
+            RegisterCharacterCamera(character);
             return false;
         }
 
@@ -257,7 +262,7 @@ namespace Core.Core.Manager
             }
         }
         
-        public async LBTask<Character> GetCharacterInstance(NetworkIdentifyToken identify,CharacterToken characterToken,bool isLocalCharacter) 
+        private async LBTask<Character> GetCharacterInstance(NetworkIdentifyToken identify,CharacterToken characterToken,bool isLocalCharacter) 
         {
             
             if (!CharacterCollector.TryGetInstance(characterToken, out var instance))
@@ -358,6 +363,31 @@ namespace Core.Core.Manager
             m_playerCharacter = LocalCharacter;
             m_playerCharacter.IsLocalCharacter = true;
         }
+
+        private void RegisterCharacterCamera(Character character)
+        {
+            var graphLayer = LayerHub.ResolveInstance<GraphLayer>();
+            var cameraGroupManager = graphLayer.GetService<CameraGroupManager>();
+            if (cameraGroupManager == null)
+            {
+                ArchLog.LogWarning("[CharacterManager] CameraGroupManager not found; skip camera registration.");
+                return;
+            }
+            
+            character.CameraGroupToken = cameraGroupManager.RegisterCharacter(character);
+            
+            //本地玩家默认第一人称,非本地玩家全部设置为无优先级,只是注册
+            if (character.IsLocalCharacter)
+            {
+                graphLayer.Drop(new CameraGroupSwitchRequest()
+                {
+                    Token = character.CameraGroupToken ,
+                    Mode = CameraViewMode.ThirdPerson,
+                    BlendTime = 0.5f
+                });
+            }
+        }
+        
         
         public void RemoveLocalCharacter()
         {

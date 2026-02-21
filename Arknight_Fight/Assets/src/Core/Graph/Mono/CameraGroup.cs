@@ -7,5 +7,6 @@ namespace Core.Graph.Camera.Mono
     {
         public CinemachineVirtualCamera FirstPersonCam;
         public CinemachineVirtualCamera ThirdPersonCam;
+        public CameraViewMode CameraViewMode;
     }
 }

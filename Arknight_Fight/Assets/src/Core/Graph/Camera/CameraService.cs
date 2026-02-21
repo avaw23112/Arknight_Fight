@@ -9,10 +9,15 @@ namespace Core.Graph.Camera
     public class CameraService:IService,IUpdate
     {
         CameraGroupManager groupManager;
+        TurnInPlaceManager turnManager;
+        ViewManager viewManager;
         
         public void ConfigureServices(IServiceCollection services)
         {
             groupManager = new CameraGroupManager();
+            viewManager = new ViewManager(this, groupManager);
+            groupManager.Initialize(this);
+            turnManager = new TurnInPlaceManager(this);
             
             services.AddSingleton(groupManager);
         }
@@ -20,6 +25,7 @@ namespace Core.Graph.Camera
         public void Update()
         {
             groupManager.Update();
+            turnManager.Update();
         }
     }
 }

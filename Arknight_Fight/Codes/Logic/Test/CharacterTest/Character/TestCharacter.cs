@@ -31,9 +31,6 @@ namespace Assets.HotFix.Test.CharacterTest.Character
             }
             ArchLog.LogInfo("加载模型资源");
             
-            //注册相机组
-            CameraGroupToken = Layer.GraphLayer.GetService<CameraGroupManager>().RegisterCharacter(this);
-
             //注册状态机
             StateMachineShell.InitialCharacterState(new TestCharacter_Idle_SM());
             StateMachineShell.InitialEquipState(new TestEquip_Idle_SM());

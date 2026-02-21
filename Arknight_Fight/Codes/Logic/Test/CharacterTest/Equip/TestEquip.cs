@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Arch.Resource;
+using Arch.Tools;
 using Assets.HotFix.Test.CharacterTest.Character;
 using Assets.HotFix.Test.CharacterTest.StateMachine.Character;
 using Core.Core.Domain;
@@ -16,6 +17,10 @@ namespace Assets.HotFix.Test.CharacterTest.Equip
         protected override void OnInit()
         {
             gameObject =  ArchRes.Instantiate<GameObject>("LongSword");
+            if (gameObject == null)
+            {
+                ArchLog.LogError("加载LongSword失败");
+            }
             Wear();
         }
 

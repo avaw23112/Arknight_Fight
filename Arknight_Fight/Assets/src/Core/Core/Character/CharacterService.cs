@@ -32,6 +32,7 @@ namespace Core.Core
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);
+            services.AddSingleton(viewStateManager);
             
             //角色状态同步
             this.Subscribe<LocalCRS_CharacterPositionSyncMessage>(OnServerPositionSyncMessageEvent);

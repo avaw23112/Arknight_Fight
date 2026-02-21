@@ -68,14 +68,6 @@ namespace Core.Entity
                 new GravityComponent());
         }
 
-        public void RegisterEquip(GameObject equip)
-        {
-            var handlerCollector = gameObject.GetComponent<HandlerSocketCollector>();
-            equip.transform.SetParent(handlerCollector.HandlerSocket);
-            equip.transform.localPosition = Vector3.zero;
-            equip.transform.localRotation = Quaternion.identity;
-        }
-
         /// <summary>
         /// 一键为角色实体注册物理相关组件，重复调用安全且会更新配置。
         /// </summary>
