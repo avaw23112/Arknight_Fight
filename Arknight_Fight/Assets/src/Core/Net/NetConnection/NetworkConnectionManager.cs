@@ -68,12 +68,20 @@ namespace Core.Net
         
         private void OnClientCharacterViewStateSyncMessage(NetworkConnectionToClient arg1, CTS_CharacterViewStateSyncMessage arg2)
         {
-            
+            layContainer.PostBubble(new LocalSRC_ViewStateSyncMessage()
+            {
+                identity = new NetworkIdentifyToken(arg1),
+                viewState = arg2.viewState
+            });
         }
 
         private void OnServerCharacterViewStateSyncMessage(STC_CharacterViewStateSyncMessage obj)
         {
-            
+            layContainer.PostBubble(new LocalCRS_ViewStateSyncMessage()
+            {
+                identifyToken = obj.Identity,
+                viewState = obj.viewState
+            });
         }
 
         private void OnClientDestroyCharacter(CTS_DestroyCharacterMessage obj)

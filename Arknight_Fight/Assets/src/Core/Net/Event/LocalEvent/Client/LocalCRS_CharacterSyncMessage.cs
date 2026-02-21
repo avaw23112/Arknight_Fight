@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Core.Entity.State;
+using UnityEngine;
 
 namespace Core.Net.NetEvent.ClientEvent
 {
@@ -12,5 +13,11 @@ namespace Core.Net.NetEvent.ClientEvent
     {
         public NetworkIdentifyToken identifyToken;
         public Vector3 position;
+    }
+
+    public struct LocalCRS_ViewStateSyncMessage
+    {
+        public NetworkIdentifyToken identifyToken;
+        public ViewState viewState;
     }
 }

@@ -2,6 +2,7 @@
 using Core.Core.EventReceiver;
 using Core.Core.Manager;
 using Core.Entity;
+using Core.Graph.Camera;
 using Core.Net.Event.LocalEvent.Server;
 using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEvent.ServerEvent;
@@ -39,6 +40,8 @@ namespace Core.Core
             this.Subscribe<LocalCRS_CharacterQuaternionSyncMessage>(
                 OnServerQuaternionSyncMessageEvent);
             this.Subscribe<LocalSRC_CharacterPositionSyncMessage>(OnClientPositionSyncMessageEvent);
+            this.Subscribe<LocalSRC_ViewStateSyncMessage>(OnClientViewStateSyncMessageEvent);
+            this.Subscribe<LocalCRS_ViewStateSyncMessage>(OnServerViewStateSyncMessageEvent);
             
             //角色连接和断连
             this.Subscribe<LocalCRS_DisconnectedEvent>(OnServerDisconnectEvent);
@@ -101,6 +104,57 @@ namespace Core.Core
                 Identity = value.identity,
                 Position = value.position
             }, value.identity);
+
+            return EventHandledState.Handled;
+        }
+
+        private EventHandledState OnClientViewStateSyncMessageEvent(in LocalSRC_ViewStateSyncMessage value)
+        {
+            if (!value.identity.IsValid)
+            {
+                return EventHandledState.HandledAndContinue;
+            }
+
+            var character = characterManager.GetOtherCharacter(value.identity);
+            if (character != null)
+            {
+                this.PostBubble(new LocalCommend_ViewStateUpdatedEvent()
+                {
+                    ViewState = value.viewState,
+                    CharacterToken = value.identity,
+                    IsLocalPlayer = false
+                });
+            }
+
+            NET_EVENTBUS.BroadcastExpect(new STC_CharacterViewStateSyncMessage
+            {
+                Identity = value.identity,
+                viewState = value.viewState
+            }, value.identity);
+
+            return EventHandledState.Handled;
+        }
+
+        private EventHandledState OnServerViewStateSyncMessageEvent(in LocalCRS_ViewStateSyncMessage value)
+        {
+            if (!value.identifyToken.IsValid)
+            {
+                return EventHandledState.HandledAndContinue;
+            }
+
+            var character = characterManager.GetOtherCharacter(value.identifyToken);
+            if (character != null)
+            {
+                character.ViewState = value.viewState;
+            }
+
+            // 下发到视图层驱动显示
+            this.Bubble(new LocalCommend_ViewStateUpdatedEvent
+            {
+                CharacterToken = value.identifyToken,
+                ViewState = value.viewState,
+                IsLocalPlayer = false
+            });
 
             return EventHandledState.Handled;
         }
