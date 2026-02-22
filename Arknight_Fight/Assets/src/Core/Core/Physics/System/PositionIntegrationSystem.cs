@@ -26,7 +26,6 @@ namespace Core.Graph.PhysicsWrapper.System
             position.Value += d;
 
             // 清空，避免后续系统重复消费同一位移
-            ArchLog.LogDebug($"PositionIntegrationSystem :{position.Value}");
             delta.Delta = Vector3.zero;
         }
     }

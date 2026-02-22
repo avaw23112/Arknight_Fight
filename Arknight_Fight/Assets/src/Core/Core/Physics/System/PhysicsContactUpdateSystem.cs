@@ -20,7 +20,7 @@ namespace Core.Graph.PhysicsWrapper.System
         {
             return new QueryDescription()
                 .WithAll<PhysicsProbeComponent, PhysicsContactComponent, PositionComponent, RotationComponent>()
-                .WithAny<KinematicVelocityComponent, DesiredMoveComponent>();
+                .WithAny<KinematicVelocityComponent>();
         }
 
         protected override void Run(Arch.Core.Entity entity)
@@ -34,10 +34,6 @@ namespace Core.Graph.PhysicsWrapper.System
             if (entity.Has<KinematicVelocityComponent>())
             {
                 moveDir = entity.Get<KinematicVelocityComponent>().Velocity;
-            }
-            if (moveDir.sqrMagnitude < 1e-6f && entity.Has<DesiredMoveComponent>())
-            {
-                moveDir = entity.Get<DesiredMoveComponent>().DesiredVelocity;
             }
 
             float moveLen = moveDir.magnitude * Time.deltaTime;

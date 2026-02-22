@@ -145,6 +145,18 @@ namespace Core.Entity
                 });
             }
         }
+
+        public Vector3 WorldToLocal(Vector3 worldDir)
+        {
+            return gameObject.GetComponent<ViewRigDriver>().yawRoot.InverseTransformDirection(worldDir);
+        }
+
+        public Vector3 LocalToWorld(Vector3 localDir)
+        { 
+            return   gameObject.GetComponent<ViewRigDriver>().yawRoot.TransformDirection(localDir);
+        }
+        public Vector3 Forward() => gameObject.GetComponent<ViewRigDriver>().yawRoot.forward;
+        
         public abstract LBTask Init();
  
         public void Dispose()

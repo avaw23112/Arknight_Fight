@@ -16,7 +16,6 @@ namespace Core.Graph.PhysicsWrapper.System
         protected override void Run(Arch.Core.Entity entity, ref KinematicVelocityComponent velocity, ref KinematicDeltaComponent delta)
         {
             delta.Delta = velocity.Velocity * Time.deltaTime;
-            ArchLog.LogDebug($"VelocityIntegrationSystem : {delta.Delta}");
         }
     }
 }

@@ -14,9 +14,7 @@ namespace Core.Graph.PhysicsWrapper.System
             var go = component2.gameObject;
             if (go == null) return;
             
-            ArchLog.LogDebug($"PositionIntegrationSystem ：Entity:{component1.Value}");
             go.transform.position = component1.Value;
-            ArchLog.LogDebug($"PositionIntegrationSystem :transform:{go.transform.position}");
         }
     }
 }
