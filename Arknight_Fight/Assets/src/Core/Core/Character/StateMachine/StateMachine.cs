@@ -1,4 +1,6 @@
-﻿namespace Core.Core.StateMachine
+﻿using UnityEngine;
+
+namespace Core.Core.StateMachine
 {
     public abstract class StateMachine : IStateMachine
     {

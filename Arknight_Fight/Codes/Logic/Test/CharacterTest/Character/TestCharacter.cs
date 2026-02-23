@@ -43,29 +43,7 @@ namespace Assets.HotFix.Test.CharacterTest.Character
             {
                 ArchLog.LogError("动画管理器为空");
             }
-            AnimationController = Layer.GraphLayer.GetService<AnimationRuntimeManager>().Register(Entity.Id,animator,new AnimationRuntimeConfig()
-            {
-                layers = new List<AnimationLayerConfig>()
-                {
-                    new AnimationLayerConfig()
-                    {
-                        layerName = "BaseMove",
-                        avatarMask = ArchRes.Load<AvatarMask>("LegsMask"),
-                        maskEnabled = true,
-                        lod = 0,
-                        weight = 0.8f,
-                        animatorController = ArchRes.Load<RuntimeAnimatorController>("TestCharacter")
-                    },
-                    new AnimationLayerConfig()
-                    {
-                        layerName = "Equip",
-                        lod = 0,
-                        maskEnabled = true,
-                        avatarMask = ArchRes.Load<AvatarMask>("UpperBodyMask"),
-                        weight = 1f
-                    }
-                }
-            });
+            AnimationController = Layer.GraphLayer.GetService<AnimationRuntimeManager>().Register(Entity.Id,animator);
             
             //注册状态机
             StateMachineShell.InitialCharacterState(new TestCharacter_Idle_SM());

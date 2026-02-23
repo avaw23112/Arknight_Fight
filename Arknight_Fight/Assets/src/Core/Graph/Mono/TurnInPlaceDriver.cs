@@ -15,10 +15,8 @@ namespace Core.Graph.Camera
         [Header("Refs")]
         public Transform bodyYawRoot;
         public BodyCollector bodyCollectorFallback;
-        [Tooltip("角色Animator（用于根运动读取），播放仍走 AnimationRuntime。")]
+        [Tooltip("角色Animator（用于根运动读取）。")]
         public Animator animator;
-        [Tooltip("使用 AnimationRuntime 的层索引，默认 0。")]
-        public int animationLayerIndex = 0;
 
         [Header("Clips")]
         public string turnLeftKey = "Sword1h_TurnL_90";
@@ -84,7 +82,7 @@ namespace Core.Graph.Camera
         /// <summary>根据视角朝向驱动转身展示（外部每帧调用）。</summary>
         public void ApplyViewState(in ViewState view, Character character, float deltaTime)
         {
-            if (character == null || character.AnimationController == null)
+            if (character == null || animator == null)
             {
                 return;
             }
@@ -139,14 +137,14 @@ namespace Core.Graph.Camera
                 else if (stepDir < 0 && turnLeftClip != null) clipLen = turnLeftClip.length;
                 float clipAngularSpeed = turnStepDeg / Mathf.Max(clipLen, 0.0001f); // 度/秒
                 float desiredSpeed = Mathf.Abs(viewYawVel) / Mathf.Max(clipAngularSpeed, 0.0001f);
-                animator.speed = Mathf.Clamp(desiredSpeed, 0.5f, 1.5f);
+                character.AnimationController.animator.speed = Mathf.Clamp(desiredSpeed, 0.5f, 1.5f);
                 
                 //避免动画在转体时多次重复播放
                 if (Time.time - lastTurnTime > turnLimitTime)
                 {
                     lastTurnTime = Time.time;
                     string key = stepDir > 0 ? turnRightKey : turnLeftKey;
-                    animator.CrossFadeInFixedTime(key, turnBlend, 0);
+                    character.AnimationController.CrossfadeState(0,key, turnBlend);
                 }
 
                 // 非 RootMotion：更新平滑时间常数，让对齐速度跟随当前动画节奏

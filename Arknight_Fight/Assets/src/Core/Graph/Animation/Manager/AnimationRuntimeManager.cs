@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Arch.Resource;
 using Arch.Tools;
 using UnityEngine;
 
@@ -22,7 +23,7 @@ namespace Core.Graph.Animation
         /// <summary>
         /// 注册一个新的 AnimationRuntime。若已存在同 ID，则先销毁旧实例后替换。
         /// </summary>
-        public AnimationRuntime Register(int entityId, Animator animator, AnimationRuntimeConfig config)
+        public AnimationRuntime Register(int entityId, Animator animator)
         {
             if (animator == null)
             {
@@ -37,9 +38,33 @@ namespace Core.Graph.Animation
             }
 
             var runtime = GetRuntimeFromPool();
-            runtime.ResetForReuse(animator, config, provider);
-            runtime.Initialize();
+            runtime.ResetForReuse(animator);
             runtimes[entityId] = runtime;
+            return runtime;
+        }
+
+        /// <summary>
+        /// 注册并可选加载控制器覆盖与事件表（同步）。
+        /// </summary>
+        public AnimationRuntime RegisterWithOverride(int entityId,
+            Animator animator,
+            string baseControllerKey = null,
+            IDictionary<string, string> overrideClipMap = null,
+            string eventTableKey = null)
+        {
+            var runtime = Register(entityId, animator);
+            if (runtime == null) return null;
+
+            if (!string.IsNullOrEmpty(baseControllerKey))
+            {
+                AnimationOverrideLoader.LoadAndApply(baseControllerKey, overrideClipMap ?? new Dictionary<string, string>(), eventTableKey, animator, runtime);
+            }
+            else if (!string.IsNullOrEmpty(eventTableKey))
+            {
+                var table = ArchRes.Load<AnimationEventTable>(eventTableKey);
+                runtime.SetEventTable(table);
+            }
+
             return runtime;
         }
 
@@ -104,7 +129,7 @@ namespace Core.Graph.Animation
             {
                 return pool.Pop();
             }
-            return new AnimationRuntime(null, null, provider);
+            return new AnimationRuntime(null);
         }
 
         private void RecycleRuntime(AnimationRuntime runtime)
