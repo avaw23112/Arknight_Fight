@@ -19,10 +19,10 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 
         public override void OnEnter_Local()
         {
-            Shell.Character.AnimationController.LoopClip(0, new ClipHandle()
-            {
-                key = "FPP_Longs_Idle_Anim"
-            });
+            //Shell.Character.AnimationController.LoopClip(1, new ClipHandle()
+            //{
+            //    key = "FPP_Longs_Idle_Anim"
+            //});
         }
 
         public override void OnEnter_Net()

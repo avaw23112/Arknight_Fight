@@ -28,7 +28,7 @@ namespace Assets.HotFix.Test.CharacterTest.Character
         {
             //注册模型
             ArchLog.LogDebug("[TestCharacter]:Init");
-            gameObject= await ArchRes.InstantiateAsync<GameObject>("TestCharacter_NoBody");
+            gameObject= await ArchRes.InstantiateAsync<GameObject>("TestCharacter");
             if (gameObject == null)
             {
                 ArchLog.LogDebug("无法加载模型资源");
@@ -37,7 +37,7 @@ namespace Assets.HotFix.Test.CharacterTest.Character
             Entity.Setter<ViewComponent>((ref ViewComponent component) =>component.gameObject = gameObject );
             ArchLog.LogInfo("加载模型资源");
             
-            //动画管理器注册，后续放在角色管理器中
+            //动画管理器注册
             var animator = gameObject.GetComponentInChildren<Animator>();
             if(animator == null)
             {
@@ -48,6 +48,22 @@ namespace Assets.HotFix.Test.CharacterTest.Character
                 layers = new List<AnimationLayerConfig>()
                 {
                     new AnimationLayerConfig()
+                    {
+                        layerName = "BaseMove",
+                        avatarMask = ArchRes.Load<AvatarMask>("LegsMask"),
+                        maskEnabled = true,
+                        lod = 0,
+                        weight = 0.8f,
+                        animatorController = ArchRes.Load<RuntimeAnimatorController>("TestCharacter")
+                    },
+                    new AnimationLayerConfig()
+                    {
+                        layerName = "Equip",
+                        lod = 0,
+                        maskEnabled = true,
+                        avatarMask = ArchRes.Load<AvatarMask>("UpperBodyMask"),
+                        weight = 1f
+                    }
                 }
             });
             

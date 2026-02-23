@@ -7,9 +7,6 @@ namespace Core.Graph.Camera.Mono
     {
         public Transform Trunk;
         public Transform Head;
-        public Transform LeftHand;
-        public Transform RightHand;
-        public Transform LeftFoot;
-        public Transform RightFoot;
+        public Transform Pelvis;
     }
 }

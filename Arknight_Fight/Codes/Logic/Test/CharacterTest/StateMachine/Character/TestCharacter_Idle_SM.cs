@@ -1,6 +1,7 @@
 ﻿using Arch.Tools;
 using Core.Core.StateMachine;
 using Core.Core.Tool;
+using Core.Graph.Animation;
 using Core.InputSystem.CharacterControlEvent;
 using UnityEngine;
 
@@ -19,6 +20,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                     return;
                 }
             }
+
         }
 
         public override void OnUpdate_Net()
@@ -28,7 +30,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         public override void OnEnter_Local()
         {
             ArchLog.LogDebug("TestCharacter_Idle_SM:OnEnter_Local");
-        }
+        }   
 
         public override void OnEnter_Net()
         {
