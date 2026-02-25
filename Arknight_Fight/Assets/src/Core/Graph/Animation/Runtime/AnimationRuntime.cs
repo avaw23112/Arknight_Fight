@@ -18,6 +18,12 @@ namespace Core.Graph.Animation
         // 每层跟踪当前状态与上次时间
         private readonly Dictionary<int, LayerTrack> layerTracks = new Dictionary<int, LayerTrack>(8);
 
+        // 每个状态 -> 速度参数哈希（{stateName}_{layer}_Speed）
+        private readonly Dictionary<StateKey, int> speedParamHashes = new Dictionary<StateKey, int>(64);
+        // 参数存在性缓存，避免每次遍历 Animator.parameters
+        private readonly Dictionary<int, bool> parameterExistsCache = new Dictionary<int, bool>(64);
+        private readonly HashSet<int> missingSpeedParamsLogged = new HashSet<int>();
+
         // LOD / 跳帧占位
         public AnimationLODLevel Lod { get; set; } = AnimationLODLevel.LOD0;
         public int UpdateIntervalFrames { get; set; } = 1;
@@ -42,6 +48,9 @@ namespace Core.Graph.Animation
         {
             eventTable.Clear();
             layerTracks.Clear();
+            speedParamHashes.Clear();
+            parameterExistsCache.Clear();
+            missingSpeedParamsLogged.Clear();
         }
 
         /// <summary>设置事件表（可热更）。</summary>
@@ -126,18 +135,87 @@ namespace Core.Graph.Animation
         
         private static float Frac(float v) => v - Mathf.Floor(v);
 
-        internal void PlayState(int layerIndex, string stateName, bool loop = false, float speed = 1f, float normalizedStart = 0f)
+        internal void PlayState(int layerIndex, string stateName, bool loop = false, float speed = 1f, float normalizedStart = 0f, bool evaluateImmediately = true)
         {
             if (animator == null) return;
-            animator.speed = speed;
+            ApplyStateSpeed(layerIndex, stateName, speed, evaluateImmediately);
             animator.Play(stateName, layerIndex, normalizedStart);
         }
 
-        internal void CrossfadeState(int layerIndex, string stateName,float duration, bool loop = false,  float speed= 1f, float normalizedStart= 0f)
+        internal void CrossfadeState(int layerIndex, string stateName,float duration, bool loop = false,  float speed= 1f, float normalizedStart= 0f, bool evaluateImmediately = true)
         {
             if (animator == null) return;
-            animator.speed = speed;
+            ApplyStateSpeed(layerIndex, stateName, speed, evaluateImmediately);
             animator.CrossFadeInFixedTime(stateName, duration, layerIndex, normalizedStart);
+        }
+
+        /// <summary>
+        /// 为指定状态设置独立速度参数；若缺少参数则记录一次日志并跳过。
+        /// </summary>
+        private void ApplyStateSpeed(int layerIndex, string stateName, float speed, bool evaluateImmediately)
+        {
+            if (animator == null || string.IsNullOrEmpty(stateName)) return;
+
+            var key = new StateKey(layerIndex, Animator.StringToHash(stateName));
+            int paramHash = GetSpeedParamHash(key, stateName);
+
+            if (!EnsureParameterExists(paramHash))
+            {
+                if (!missingSpeedParamsLogged.Contains(paramHash))
+                {
+                    missingSpeedParamsLogged.Add(paramHash);
+                    ArchLog.LogWarning($"[AnimationRuntime] Animator 缺少速度参数 \"{stateName}_{layerIndex}_Speed\"，已跳过设置。");
+                }
+                return;
+            }
+
+            animator.SetFloat(paramHash, speed);
+
+            // 仅在需要立即生效且当前由调用方手动驱动 Animator 时调用
+            if (evaluateImmediately)
+            {
+                animator.Update(0f);
+            }
+        }
+
+        /// <summary>
+        /// 根据规则生成并缓存速度参数哈希。
+        /// </summary>
+        private int GetSpeedParamHash(StateKey key, string stateName)
+        {
+            if (speedParamHashes.TryGetValue(key, out int cached))
+            {
+                return cached;
+            }
+
+            string paramName = $"{stateName}_{key.layer}_Speed";
+            int hash = Animator.StringToHash(paramName);
+            speedParamHashes[key] = hash;
+            return hash;
+        }
+
+        /// <summary>
+        /// 缓存 Animator 是否包含指定参数，避免重复遍历。
+        /// </summary>
+        private bool EnsureParameterExists(int hash)
+        {
+            if (parameterExistsCache.TryGetValue(hash, out bool exists))
+            {
+                return exists;
+            }
+
+            exists = false;
+            foreach (var p in animator.parameters)
+            {
+                if (p.nameHash == hash)
+                {
+                    exists = true;
+                    break;
+                }
+            }
+
+            parameterExistsCache[hash] = exists;
+            return exists;
         }
     }
 
