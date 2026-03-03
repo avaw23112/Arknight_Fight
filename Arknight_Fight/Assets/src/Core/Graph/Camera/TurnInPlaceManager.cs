@@ -13,7 +13,7 @@ namespace Core.Graph.Camera
     /// <summary>
     /// 非本地角色的转身展示桥接：把 ViewState 传给 TurnInPlaceDriver。
     /// </summary>
-    public class TurnInPlaceManager : IUpdate
+    public class TurnInPlaceManager
     {
         private CharacterManager characterManager;
 
@@ -31,30 +31,12 @@ namespace Core.Graph.Camera
             {
                 return LayerBase.Core.Event.EventHandledState.Handled;
             }
-
-            var character = characterManager.GetOtherCharacter(evt.CharacterToken);
-            DriveCharacter(character, in evt.ViewState);
+            var character = characterManager.LocalCharacter.Identify == evt.CharacterToken 
+                ? characterManager.LocalCharacter : characterManager.GetOtherCharacter(evt.CharacterToken);
+            DriveCharacter(character, in evt.ViewState,evt.isIdle);
             return LayerBase.Core.Event.EventHandledState.Handled;
         }
-        
-        public void Update()
-        {
-            if (!EnsureCharacterManager())
-            {
-                return;
-            }
-            //TODO:测试
-            var localCharacter = characterManager.LocalCharacter;
-            if (localCharacter != null)
-            {
-                DriveCharacter(localCharacter, in localCharacter.ViewState);
-            }
-            foreach (var evt in characterManager.OtherCharacters)
-            {
-                DriveCharacter(evt, in evt.ViewState);
-            }
-        }
-        
+ 
         private bool EnsureCharacterManager()
         {
             if (characterManager != null)
@@ -67,7 +49,7 @@ namespace Core.Graph.Camera
             return characterManager != null;
         }
 
-        private void DriveCharacter(Character character, in ViewState view)
+        private void DriveCharacter(Character character, in ViewState view,bool IsIdle = false)
         {
             if (character == null || character.gameObject == null)
             {
@@ -80,9 +62,7 @@ namespace Core.Graph.Camera
                 return; // 远端未挂载，跳过
             }
 
-            driver.ApplyViewState(in view, character, Time.deltaTime);
+            driver.ApplyViewState(in view, character, Time.deltaTime,IsIdle);
         }
-
-      
     }
 }

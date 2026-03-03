@@ -20,16 +20,15 @@ namespace Core.Core
     public class CharacterService : IService,IUpdate
     {
         CharacterManager characterManager;
-        LocalPlayerEventReceiver localPlayerEventReceiver; 
         CharacterStateManager characterStateManager;
         ViewStateManager viewStateManager;
-        
+        LocalPlayerEventReceiver  localPlayerEventReceiver;
         public void ConfigureServices(IServiceCollection services)
         {
             characterManager = new CharacterManager(this);
             characterStateManager = new CharacterStateManager(characterManager,this);
-            localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager, this,services);
             viewStateManager = new ViewStateManager(this);
+            localPlayerEventReceiver = new LocalPlayerEventReceiver(characterManager,this,services);
             
             services.AddSingleton(characterManager);
             services.AddSingleton(characterStateManager);

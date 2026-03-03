@@ -50,22 +50,23 @@ namespace Core.Entity
         
         //基础状态
         public Context<BaseMovementState> BaseMovementState;
-        
+        public Context<BaseDodgeState> BaseDodgeState;
+
         protected Character()
         {
             StateMachineShell = new StateMachineShell(this);
             SkillController = new SkillController(StateMachineShell);
             BuffController = new BuffController(StateMachineShell);
             EquipController = new EquipController(StateMachineShell);
-            
+
             //TODO:Entity的组件必须先存在再修改,不能动态添加组件.
             Entity = NamedWorld.DefaultWord.Create(
                 //基本组件
                 new PositionComponent { Value = Vector3.zero },
                 new RotationComponent { Value = Quaternion.identity },
                 new CharacterTag() { isValid = true },
-                new ViewComponent() ,
-                
+                new ViewComponent(),
+
                 //物理组件
                 new PhysicsProbeComponent(),
                 new PhysicsContactComponent(),
@@ -153,7 +154,7 @@ namespace Core.Entity
 
         public Vector3 LocalToWorld(Vector3 localDir)
         { 
-            return   gameObject.GetComponent<ViewRigDriver>().yawRoot.TransformDirection(localDir);
+            return  gameObject.GetComponent<ViewRigDriver>().yawRoot.TransformDirection(localDir);
         }
         public Vector3 Forward() => gameObject.GetComponent<ViewRigDriver>().yawRoot.forward;
         

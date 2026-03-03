@@ -17,6 +17,8 @@ namespace Core.Graph.Animation
 
         // 每层跟踪当前状态与上次时间
         private readonly Dictionary<int, LayerTrack> layerTracks = new Dictionary<int, LayerTrack>(8);
+        private readonly Dictionary<int, PlaybackTrack> playbackTracks = new Dictionary<int, PlaybackTrack>(8);
+        private const int DefaultStateApplyDelayFrames = 3;
 
         // 每个状态 -> 速度参数哈希（{stateName}_{layer}_Speed）
         private readonly Dictionary<StateKey, int> speedParamHashes = new Dictionary<StateKey, int>(64);
@@ -48,6 +50,7 @@ namespace Core.Graph.Animation
         {
             eventTable.Clear();
             layerTracks.Clear();
+            playbackTracks.Clear();
             speedParamHashes.Clear();
             parameterExistsCache.Clear();
             missingSpeedParamsLogged.Clear();
@@ -70,14 +73,14 @@ namespace Core.Graph.Animation
             }
         }
 
-        public void Update(float deltaTime)
+        internal void Update(float deltaTime)
         {
             if (animator == null) return;
             frameCounter++;
             if (frameCounter < UpdateIntervalFrames) return;
             frameCounter = 0;
             if (HooksDisabledForLOD) return;
-
+            
             int layerCount = animator.layerCount;
             for (int layer = 0; layer < layerCount; layer++)
             {
@@ -131,28 +134,139 @@ namespace Core.Graph.Animation
                 track.lastNorm01 = norm01;
                 layerTracks[layer] = track;
             }
+            
+            UpdateState();
         }
         
         private static float Frac(float v) => v - Mathf.Floor(v);
 
-        internal void PlayState(int layerIndex, string stateName, bool loop = false, float speed = 1f, float normalizedStart = 0f, bool evaluateImmediately = true)
+        public void SetFloat(string parameterName, float value)
+        {
+            animator.SetFloat(parameterName,value);
+        }
+
+        public void SetInteger(string parameterName, int value)
+        {
+            animator.SetInteger(parameterName, value);
+        }
+
+        public void SetBool(string parameterName, bool value)
+        {
+            animator.SetBool(parameterName, value);
+        }
+
+        public void UpdateState()
+        {
+            if (animator == null) return;
+
+            if (playbackTracks.Count == 0) return;
+
+            int layerCount = animator.layerCount;
+            for (int layer = 0; layer < layerCount; layer++)
+            {
+                if (!playbackTracks.TryGetValue(layer, out var track))
+                {
+                    continue;
+                }
+
+                var currentInfo = animator.GetCurrentAnimatorStateInfo(layer);
+                var observedInfo = currentInfo;
+                bool matchedRequestedState = MatchesState(currentInfo, track.requestedStateHash);
+
+                if (!matchedRequestedState && animator.IsInTransition(layer))
+                {
+                    var nextInfo = animator.GetNextAnimatorStateInfo(layer);
+                    if (MatchesState(nextInfo, track.requestedStateHash))
+                    {
+                        observedInfo = nextInfo;
+                        matchedRequestedState = true;
+                    }
+                }
+
+                if (!matchedRequestedState)
+                {
+                    if (track.pendingApplyFrames > 0)
+                    {
+                        track.pendingApplyFrames--;
+                        playbackTracks[layer] = track;
+                        continue;
+                    }
+
+                    playbackTracks.Remove(layer);
+                    continue;
+                }
+
+                track.pendingApplyFrames = 0;
+                float normalizedTime = observedInfo.normalizedTime;
+
+                bool shouldReplay = track.autoReplayOnEnd
+                                    && track.hasObservedState
+                                    && track.lastObservedNormalizedTime < 1f
+                                    && normalizedTime >= 1f;
+                if (shouldReplay)
+                {
+                    animator.PlayInFixedTime(track.requestedStateName, layer,0f);
+                    track.pendingApplyFrames = DefaultStateApplyDelayFrames;
+                    track.hasObservedState = false;
+                    track.lastObservedNormalizedTime = 0f;
+                    playbackTracks[layer] = track;
+                    continue;
+                }
+
+                track.hasObservedState = true;
+                track.lastObservedNormalizedTime = normalizedTime;
+                playbackTracks[layer] = track;
+            }
+        }
+        
+        private bool MatchesState(AnimatorStateInfo info, int requestedStateHash)
+        {
+            return info.shortNameHash == requestedStateHash || info.fullPathHash == requestedStateHash;
+        }
+
+        private void TrackRequestedState(int layerIndex, string stateName, bool autoReplayOnEnd)
+        {
+            if (string.IsNullOrEmpty(stateName)) return;
+
+            playbackTracks[layerIndex] = new PlaybackTrack
+            {
+                requestedStateName = stateName,
+                requestedStateHash = Animator.StringToHash(stateName),
+                pendingApplyFrames = DefaultStateApplyDelayFrames,
+                autoReplayOnEnd = autoReplayOnEnd,
+                hasObservedState = false,
+                lastObservedNormalizedTime = 0f
+            };
+        }
+
+        public void PlayState(int layerIndex, string stateName,float speed = 1f, float normalizedStart = 0f, bool evaluateImmediately = false, bool loop = false)
         {
             if (animator == null) return;
             ApplyStateSpeed(layerIndex, stateName, speed, evaluateImmediately);
             animator.Play(stateName, layerIndex, normalizedStart);
+            TrackRequestedState(layerIndex, stateName, loop);
         }
 
-        internal void CrossfadeState(int layerIndex, string stateName,float duration, bool loop = false,  float speed= 1f, float normalizedStart= 0f, bool evaluateImmediately = true)
+        public void CrossfadeState(int layerIndex, string stateName,float duration, float speed= 1f, float normalizedStart= 0f, bool evaluateImmediately = false, bool loop = false)
         {
             if (animator == null) return;
             ApplyStateSpeed(layerIndex, stateName, speed, evaluateImmediately);
-            animator.CrossFadeInFixedTime(stateName, duration, layerIndex, normalizedStart);
+            animator.CrossFade(stateName, duration, layerIndex, normalizedStart);
+            TrackRequestedState(layerIndex, stateName, loop);
         }
-
+        public void CrossfadeStateImmediately(int   layerIndex, string stateName, float duration,
+                                              float speed  = 1f, float normalizedStart = 0f, bool loop = false)
+        {
+            if (animator == null) return;
+            ApplyStateSpeed(layerIndex, stateName, speed, true);
+            animator.CrossFadeInFixedTime(stateName, duration, layerIndex, normalizedStart);
+            TrackRequestedState(layerIndex, stateName, loop);
+        }
+      
         /// <summary>
         /// 为指定状态设置独立速度参数；若缺少参数则记录一次日志并跳过。
         /// </summary>
-        private void ApplyStateSpeed(int layerIndex, string stateName, float speed, bool evaluateImmediately)
+        public void ApplyStateSpeed(int layerIndex, string stateName, float speed, bool evaluateImmediately)
         {
             if (animator == null || string.IsNullOrEmpty(stateName)) return;
 
@@ -266,5 +380,15 @@ namespace Core.Graph.Animation
     {
         public int stateHash;
         public float lastNorm01;
+    }
+
+    internal struct PlaybackTrack
+    {
+        public string requestedStateName;
+        public int requestedStateHash;
+        public int pendingApplyFrames;
+        public bool autoReplayOnEnd;
+        public bool hasObservedState;
+        public float lastObservedNormalizedTime;
     }
 }

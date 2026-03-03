@@ -35,6 +35,9 @@ MonoBehaviour:
   - System.Core
   - System
   - UnityEngine.CoreModule
+  - System.Runtime.CompilerServices.Unsafe
+  - CommunityToolkit.HighPerformance
+  - Arch.LowLevel
   outputLinkFile: HybridCLRGenerate/link.xml
   outputAOTGenericReferenceFile: HybridCLRGenerate/AOTGenericReferences.cs
   maxGenericReferenceIteration: 10

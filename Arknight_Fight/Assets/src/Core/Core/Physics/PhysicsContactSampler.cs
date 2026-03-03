@@ -3,17 +3,16 @@ using UnityEngine;
 namespace Core.Graph.PhysicsWrapper
 {
     /// <summary>
-    /// 纯静态采样器：利用 Unity Physics 采样接触特征，但不驱动物理。
-    /// 可在 ECS 系统中调用，将结果写回组件。
+    /// Stateless physics contact sampler. It only queries contact features and writes results for ECS systems.
     /// </summary>
     public static class PhysicsContactSampler
     {
-        // 复用缓冲，避免 GC
-        private static readonly RaycastHit[] hitBuffer = new RaycastHit[8];
+        private static readonly RaycastHit[] stepHitBuffer = new RaycastHit[8];
+        private static readonly RaycastHit[] wallHitBuffer = new RaycastHit[8];
 
         /// <summary>
-        /// 对胶囊体执行一次环境采样。
-        /// moveDirection/length 用于墙体检测，可传入期望位移方向。
+        /// Sample a capsule contact state.
+        /// moveDirection/moveLength are used for wall/step probing.
         /// </summary>
         public static PhysicsContactState SampleCapsule(
             Vector3 position,
@@ -37,7 +36,7 @@ namespace Core.Graph.PhysicsWrapper
 
             SampleGround(ref state, top, bottom, sampleRadius, up, in config);
             SampleCeiling(ref state, top, bottom, sampleRadius, up, in config);
-            SampleWall(ref state, top, bottom, sampleRadius, moveDirection, moveLength, in config);
+            SampleWall(ref state, top, bottom, sampleRadius, up, moveDirection, moveLength, in config);
             SampleStep(ref state, top, bottom, sampleRadius, up, moveDirection, moveLength, in config);
 
             return state;
@@ -96,6 +95,7 @@ namespace Core.Graph.PhysicsWrapper
             Vector3 top,
             Vector3 bottom,
             float radius,
+            Vector3 up,
             Vector3 moveDir,
             float moveLength,
             in PhysicsProbeConfig config)
@@ -103,25 +103,73 @@ namespace Core.Graph.PhysicsWrapper
             if (moveDir.sqrMagnitude < 1e-6f)
             {
                 state.HasWall = false;
+                state.WallNormal = Vector3.zero;
+                state.WallDistance = 0f;
+                state.WallAngle = 0f;
                 return;
             }
 
             Vector3 dir = moveDir.normalized;
             float distance = moveLength + config.ForwardCheckDistance + config.SkinWidth;
+            int hitCount = Physics.CapsuleCastNonAlloc(
+                top,
+                bottom,
+                radius,
+                dir,
+                wallHitBuffer,
+                distance,
+                config.CollisionMask,
+                config.TriggerInteraction);
 
-            if (Physics.CapsuleCast(top, bottom, radius, dir, out var hit, distance, config.CollisionMask, config.TriggerInteraction))
-            {
-                state.HasWall = true;
-                state.WallNormal = hit.normal;
-                state.WallDistance = hit.distance - config.SkinWidth;
-
-                // 计算墙面与运动方向夹角，便于“滑墙/反弹”逻辑
-                state.WallAngle = Vector3.Angle(-hit.normal, dir);
-            }
-            else
+            if (hitCount <= 0)
             {
                 state.HasWall = false;
+                state.WallNormal = Vector3.zero;
+                state.WallDistance = 0f;
+                state.WallAngle = 0f;
+                return;
             }
+
+            float walkableSlopeLimit = Mathf.Clamp(config.SlopeLimit, 0f, 89.9f) + 0.5f;
+            bool foundBlockingSurface = false;
+            float bestDistance = float.MaxValue;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                var hit = wallHitBuffer[i];
+                if (hit.collider == null)
+                {
+                    continue;
+                }
+
+                // Ignore walkable slopes in wall probing.
+                float slope = Vector3.Angle(hit.normal, up);
+                if (slope <= walkableSlopeLimit)
+                {
+                    continue;
+                }
+
+                float hitDistance = hit.distance - config.SkinWidth;
+                if (hitDistance < bestDistance)
+                {
+                    bestDistance = hitDistance;
+                    foundBlockingSurface = true;
+                    state.WallNormal = hit.normal;
+                    state.WallDistance = hitDistance;
+                    state.WallAngle = Vector3.Angle(-hit.normal, dir);
+                }
+            }
+
+            if (!foundBlockingSurface)
+            {
+                state.HasWall = false;
+                state.WallNormal = Vector3.zero;
+                state.WallDistance = 0f;
+                state.WallAngle = 0f;
+                return;
+            }
+
+            state.HasWall = true;
         }
 
         private static void SampleStep(
@@ -134,7 +182,7 @@ namespace Core.Graph.PhysicsWrapper
             float moveLength,
             in PhysicsProbeConfig config)
         {
-            if (moveDir.sqrMagnitude < 1e-6f || state.HasWall == false)
+            if (moveDir.sqrMagnitude < 1e-6f || !state.HasWall)
             {
                 state.HasStep = false;
                 state.StepHeight = 0f;
@@ -142,32 +190,38 @@ namespace Core.Graph.PhysicsWrapper
             }
 
             Vector3 dir = moveDir.normalized;
-            float stepCheck = config.StepOffset;
-
-            // 在前方做一次略高于地面的投射，判断是否是可爬阶梯
-            Vector3 offset = up * (stepCheck + config.SkinWidth);
+            Vector3 offset = up * (config.StepOffset + config.SkinWidth);
             int hitCount = Physics.CapsuleCastNonAlloc(
                 top + offset,
                 bottom + offset,
                 radius,
                 dir,
-                hitBuffer,
+                stepHitBuffer,
                 moveLength + config.ForwardCheckDistance,
                 config.CollisionMask,
                 config.TriggerInteraction);
 
-            if (hitCount > 0)
+            if (hitCount <= 0)
             {
-                // 命中较低的障碍视为台阶
-                for (int i = 0; i < hitCount; i++)
+                state.HasStep = false;
+                state.StepHeight = 0f;
+                return;
+            }
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                var hit = stepHitBuffer[i];
+                if (hit.collider == null)
                 {
-                    float height = Vector3.Project(hitBuffer[i].point - bottom, up).magnitude;
-                    if (height <= config.StepOffset + 0.01f)
-                    {
-                        state.HasStep = true;
-                        state.StepHeight = height;
-                        return;
-                    }
+                    continue;
+                }
+
+                float height = Vector3.Project(hit.point - bottom, up).magnitude;
+                if (height <= config.StepOffset + 0.01f)
+                {
+                    state.HasStep = true;
+                    state.StepHeight = height;
+                    return;
                 }
             }
 

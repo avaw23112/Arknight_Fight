@@ -1,6 +1,6 @@
 ﻿namespace Test
 {
-    public struct AfterGameStart
+    public struct AfterGameStart 
     {
         
     }

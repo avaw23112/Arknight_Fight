@@ -10,4 +10,47 @@ namespace Core.Core.Context
         public float JumpHeightAmount;
     }
 
+    public struct BaseDodgeState
+    {
+        public float CooldownSec;
+        public float StartupSec;
+        public float ActiveSec;
+        public float RecoverySec;
+
+        public float Distance;
+        public float MaxSpeed;
+        public float RecoveryBraking;
+        public float MinInputMagnitude;
+
+        public bool EnableInvulnerability;
+        public float InvulnerabilityStartSec;
+        public float InvulnerabilityEndSec;
+        public bool DisableHurtboxQueryInActive;
+        public bool DisableAgentCollisionInActive;
+
+        public bool AllowAirDodge;
+        public bool KeepVerticalVelocity;
+        public string AnimationStateName;
+
+        public static BaseDodgeState Default => new BaseDodgeState
+        {
+            CooldownSec = 0.45f,
+            StartupSec = 0.05f,
+            ActiveSec = 0.18f,
+            RecoverySec = 0.20f,
+            Distance = 3.2f,
+            MaxSpeed = 14f,
+            RecoveryBraking = 18f,
+            MinInputMagnitude = 0.1f,
+            EnableInvulnerability = true,
+            InvulnerabilityStartSec = 0.03f,
+            InvulnerabilityEndSec = 0.21f,
+            DisableHurtboxQueryInActive = true,
+            DisableAgentCollisionInActive = true,
+            AllowAirDodge = false,
+            KeepVerticalVelocity = true,
+            AnimationStateName = "Dodge",
+        };
+    }
+
 }

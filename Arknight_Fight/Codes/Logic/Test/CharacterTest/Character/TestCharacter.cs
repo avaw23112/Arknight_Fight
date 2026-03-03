@@ -65,6 +65,7 @@ namespace Assets.HotFix.Test.CharacterTest.Character
                 TriggerInteraction = QueryTriggerInteraction.Ignore
             });
             ArchLog.LogInfo("注册物理组件");
+
             
             //注册角色上下文
             BaseMovementState = new Context<BaseMovementState>(new BaseMovementState()
@@ -73,6 +74,26 @@ namespace Assets.HotFix.Test.CharacterTest.Character
                 MoveSpeed = 3f,
                 CrouchSpeed = 1f,
                 JumpHeightAmount = 1f
+            });
+
+            BaseDodgeState = new Context<BaseDodgeState>(new BaseDodgeState()
+            {
+                CooldownSec = 0.45f,
+                StartupSec = 0.05f,
+                ActiveSec = 0.18f,
+                RecoverySec = 0.2f,
+                Distance = 3.2f,
+                MaxSpeed = 14f,
+                RecoveryBraking = 18f,
+                MinInputMagnitude = 0.1f,
+                EnableInvulnerability = true,
+                InvulnerabilityStartSec = 0.03f,
+                InvulnerabilityEndSec = 0.21f,
+                DisableHurtboxQueryInActive = true,
+                DisableAgentCollisionInActive = true,
+                AllowAirDodge = false,
+                KeepVerticalVelocity = true,
+                AnimationStateName = "Dodge",
             });
         }
     }

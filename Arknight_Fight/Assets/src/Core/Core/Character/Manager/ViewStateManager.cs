@@ -13,6 +13,7 @@ using LayerBase.LayerHub;
 using UnityEngine;
 using Core.Net.NetEventBus;
 using Core.Net.Event.NetEvent.ClientMessage;
+using LayerBase.Event.Delay;
 
 namespace Core.Core.Entity.Control
 {
@@ -37,12 +38,15 @@ namespace Core.Core.Entity.Control
         private float pitchUpLimit = 55f;
         private float pitchDownLimit = 65f;
         private const float ViewPivotHeight = 0.2f;
+        
+        private  IDelayPublisher<LocalPlayerLookEvent> onPlayerLookAction;
 
         public ViewStateManager(IService layerContainer)
         {       
             this.layerContainer = layerContainer;
 
-            layerContainer.Subscribe<LocalPlayerLookEvent>(OnLook);
+            onPlayerLookAction = layerContainer.SubscribeDelay<LocalPlayerLookEvent>();
+            
             layerContainer.Subscribe<LocalPlayerSetSensitivityEvent>(OnSetSensitivity);
             layerContainer.Subscribe<LocalCommend_ViewStateUpdatedEvent>(OnViewStateUpdated);
             layerContainer.Subscribe<LocalCommend_SetViewPitchLimitEvent>(OnSetPitchLimit);
@@ -92,7 +96,7 @@ namespace Core.Core.Entity.Control
             return true;
         }
 
-        private EventHandledState OnLook(in LocalPlayerLookEvent evt)
+        private void OnLook(in LocalPlayerLookEvent evt)
         {
             pendingLookDelta += evt.LookDelta;
             if (!Mathf.Approximately(evt.LookDelta.x, 0f))
@@ -104,8 +108,6 @@ namespace Core.Core.Entity.Control
             {
                 pendingPitchDir = evt.LookDelta.y > 0f ? 1 : -1;
             }
-
-            return EventHandledState.Handled;
         }
         
         /// <summary>
@@ -146,6 +148,13 @@ namespace Core.Core.Entity.Control
         
         private void ApplyLocalCharacterLook()
         {
+            if (!onPlayerLookAction.TryGet(out var value))
+            {
+                return;
+            }
+       
+            OnLook(value);
+            
             if (pendingLookDelta == Vector2.zero)
             {
                 return;

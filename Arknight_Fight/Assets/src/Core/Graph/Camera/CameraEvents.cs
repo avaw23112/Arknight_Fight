@@ -24,6 +24,7 @@ namespace Core.Graph.Camera
     {
         public NetworkIdentifyToken CharacterToken;
         public ViewState ViewState;
+        public bool isIdle;
     }
 
     /// <summary>视角目标切换请求：指定摄像机组、模式，以及是否为本地玩家。</summary>

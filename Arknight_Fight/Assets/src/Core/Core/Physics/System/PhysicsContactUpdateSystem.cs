@@ -36,13 +36,15 @@ namespace Core.Graph.PhysicsWrapper.System
                 moveDir = entity.Get<KinematicVelocityComponent>().Velocity;
             }
 
-            float moveLen = moveDir.magnitude * Time.deltaTime;
+            // Wall/step probing should follow planar movement intent, not gravity vertical speed.
+            Vector3 planarMoveDir = Vector3.ProjectOnPlane(moveDir, rot.Value * Vector3.up);
+            float moveLen = planarMoveDir.magnitude * Time.deltaTime;
 
             contact.State = PhysicsContactSampler.SampleCapsule(
                 pos.Value,
                 rot.Value,
                 in probe.Config,
-                moveDir,
+                planarMoveDir,
                 moveLen);
         }
     }

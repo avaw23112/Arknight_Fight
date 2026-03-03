@@ -1,4 +1,4 @@
-﻿using Core.Core.Manager;
+using Core.Core.Manager;
 using Core.InputSystem.CharacterControlEvent;
 using LayerBase.Core.Event;
 using LayerBase.DI;

@@ -1,9 +1,11 @@
 ﻿using Arch.Core.Extensions;
 using Arch.Tools;
+using Assets.HotFix.Test.CharacterTest.Character;
 using Core.Core.StateMachine;
 using Core.Core.Tool;
 using Core.Graph.Camera;
 using Core.Graph.PhysicsWrapper;
+using Tools;
 using UnityEngine;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
@@ -11,6 +13,9 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
     [StateMachine]
     public class TestCharacter_Move_SM : CharacterStateMachine
     {
+        private Vector3 localSmoothVelocity;
+        private Vector3 localCurrentVelocity;
+        
         public override void OnUpdate_Net()
         {
         }
@@ -24,18 +29,34 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                     return;
                 }
             }
+            
+            //移动时让角色下半身面朝的方向同步视野方向
+            //这么设计是考虑以后有些技能会锁下半身朝向
+            if (Shell.CharacterAction.OnPlayerLook.TryGet(out _))
+            {
+                Layer.GraphLayer.PostDrop(new LocalCommend_TurnInPlaceEvent()
+                {
+                    CharacterToken = Shell.Character.Identify,
+                    ViewState =  Shell.Character.ViewState,
+                });
+            }
 
-            // 计算最终速度（可被 buff/状态机修改）
-            var ctx = Shell.Character.BaseMovementState.GetFinal();
-            float finalSpeed = ctx.MoveSpeed;
-            Shell.CharacterSMHook.OnMove.Invoke(ctx.MoveSpeed, ref finalSpeed);
+            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) && Shell.Character.IsGrounded())
+            {
+                Shell.ChangeState<TestCharacter_Jump_SM>();
+                return;
+            }
 
-            // 世界输入方向 → 角色本地
-            Vector3 worldInput = new Vector3(value.MoveVector.x, 0f, value.MoveVector.y);
-            Vector3 worldMoveDir = Shell.Character.LocalToWorld(worldInput);
-            Vector3 result = worldMoveDir * finalSpeed;
-            ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
-            velocityComponent.Velocity = new Vector3(result.x, 0f, result.z);
+
+            if (Shell.CharacterAction.OnPlayerCrouch.TryGet(out _))
+            {
+                Shell.ChangeState<TestCharacterCroch_SM>();
+                return;
+            }
+            
+            var localInput = new Vector3(value.MoveVector.x,0, value.MoveVector.y);
+            var localInputAmount = value.MoveAmount;
+            Shell.Character.Move(localInput,localInputAmount,ref localSmoothVelocity,ref localCurrentVelocity);
         }
 
         public override void OnExit_Net()
@@ -45,6 +66,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         public override void OnEnter_Local()
         {
             ArchLog.LogDebug("TestCharacter_Move_SM:OnEnter_Local");
+            Shell.Character.AnimationController.CrossfadeState(0,"Move",0.05f, loop: true);
         }
 
         public override void OnEnter_Net()
@@ -67,7 +89,13 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             }
             ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
             velocityComponent.Velocity = Vector3.zero;
+            
+            Shell.Character.AnimationController.SetFloat("HorizontalSpeed",0);
+            Shell.Character.AnimationController.SetFloat("VerticalSpeed",0);
             ArchLog.LogDebug("TestCharacter_Move_SM:OnExit_Local");
+            
+            localSmoothVelocity = Vector3.zero;
+            localCurrentVelocity = Vector3.zero;
         }
     }
 }

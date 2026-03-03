@@ -48,6 +48,7 @@ namespace Core.Graph.Animation
         [Range(0f, 1f)] public float unlockAnchorThreshold = 0.4f;
         [Tooltip("TwoBoneIK 的最小权重，防止权重接近 0 时看不到约束效果")]
         [Range(0f, 1f)] public float minIKWeight = 0.2f;
+         public float smoothTime = 0.8f;
         [Tooltip("锁脚时是否将 Target/Hints 脱离角色层级（保持世界系不随身体旋转）")]
         public bool detachTargetsToWorld = true;
         [Tooltip("非锁定脚是否降低骨盆补偿权重")]
@@ -80,6 +81,8 @@ namespace Core.Graph.Animation
         private Vector3 pelvisBaseLocalPos;
         private Vector3 pelvisVel;
 
+        // 内部状态：必须持久化
+        private Vector3 _footAnchorPosFollowSpeed;
 
         private void Reset()
         {
@@ -250,7 +253,7 @@ namespace Core.Graph.Animation
         {
             if (foot.foot == null || foot.probe == null) return;
 
-            float plant = foot.hasPlantParam ? Mathf.Clamp01(animator.GetFloat(foot.plantParamHash)) : 0f;
+            float plant = foot.hasPlantParam ? Mathf.Clamp01(animator.GetFloat(foot.plantParamHash)) : 1f;
             Debug.Log($"{foot.foot.gameObject.name} : plant {plant}");
             float ground = foot.probe.GroundValidity;
             Debug.Log($"{foot.foot.gameObject.name} : ground {ground}");
@@ -307,7 +310,6 @@ namespace Core.Graph.Animation
                 foot.anchorLocked = true;
                 foot.anchorPos = desiredPos;
                 foot.anchorRot = desiredRot;
-                Debug.Log($"{foot.foot.gameObject.name} : anchorLocked {foot.anchorPos}");
             }
             else if (leavingLock)
             {
@@ -325,8 +327,8 @@ namespace Core.Graph.Animation
                 foot.currentLockRot = followRot;
             }
             
-            foot.footTarget.position = foot.currentLockPos;
-            foot.footTarget.rotation = foot.currentLockRot;
+            foot.footTarget.position = Vector3.Lerp(foot.footTarget.position,foot.currentLockPos,smoothTime);
+            foot.footTarget.rotation = Quaternion.Lerp(foot.footTarget.rotation, foot.currentLockRot, smoothTime) ;
         }
 
         private void UpdatePelvisTarget()
@@ -370,14 +372,15 @@ namespace Core.Graph.Animation
             Vector3 clamped = horiz + Vector3.up * vert;
             Vector3 clampedTarget = current + clamped;
             
-            // 限制旋轉
-            
             MovePelvisTo(clampedTarget);
         }
 
         private void MovePelvisTo(Vector3 worldPos)
         {
-            if (pelvisTarget != null) pelvisTarget.position = worldPos;
+            if (pelvisTarget != null)
+            {
+                pelvisTarget.position =  Vector3.Lerp(pelvisTarget.position ,worldPos,smoothTime) ;;
+            }
         }
 
         private void RotaPelvisTo(Quaternion worldRot)

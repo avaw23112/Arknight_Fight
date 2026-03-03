@@ -1,4 +1,4 @@
-using Core.Entity;
+﻿using Core.Entity;
 using Core.Entity.State;
 using Core.Graph.Camera.Mono;
 using UnityEngine;
@@ -19,8 +19,8 @@ namespace Core.Graph.Camera
         public Animator animator;
 
         [Header("Clips")]
-        public string turnLeftKey = "Sword1h_TurnL_90";
-        public string turnRightKey = "Sword1h_TurnR_90";
+        public string turnLeftKey = "TurnL_90";
+        public string turnRightKey = "TurnR_90";
         [Tooltip("使用带根运动的转身动画（只应用旋转，默认不叠加位移）。")]
         public bool useRootMotionTurn = true;
         [Tooltip("如需叠加动画位移到角色，开启此选项。默认关闭以免影响移动逻辑。")]
@@ -58,6 +58,7 @@ namespace Core.Graph.Camera
         // 内部状态：必须持久化
         private float _yawUnwrappedDeg; // 展开角（连续）
         private float _yawVelDegPerSec; // SmoothDamp 速度状态（度/秒）
+        private int _followYawDir;      // 跟随方向锁定：-1 / +1
 
         private void Awake()
         {
@@ -83,13 +84,13 @@ namespace Core.Graph.Camera
         }
 
         /// <summary>根据视角朝向驱动转身展示（外部每帧调用）。</summary>
-        public void ApplyViewState(in ViewState view, Character character, float deltaTime)
+        public void ApplyViewState(in ViewState view, Character character, float deltaTime, bool isIdle = false)
         {
             if (character == null || animator == null)
             {
                 return;
             }
-
+            
             float pelvisYaw = ShortestAngle(GetPelvisYaw());
 
             float viewYawVel = 0f;
@@ -103,6 +104,9 @@ namespace Core.Graph.Camera
             if (float.IsNaN(lastTurnYaw))
             {
                 lastTurnYaw = pelvisYaw;
+                _yawUnwrappedDeg = pelvisYaw;
+                _yawVelDegPerSec = 0f;
+                _followYawDir = 0;
             }
 
             float delta = ShortestAngle(view.yaw - pelvisYaw);
@@ -110,7 +114,14 @@ namespace Core.Graph.Camera
             float deltaSinceLast = ShortestAngle(view.yaw - lastTurnYaw);
             float absDeltaSinceLast = Mathf.Abs(deltaSinceLast);
             float turnStepDegLimited = (turnStepDeg - turnStepTolerance);
-
+            
+            if (!isIdle)
+            {
+                lastTurnYaw = view.yaw;
+                SetBodyYaw(view.yaw);
+                return;
+            }
+            
             if (absDelta >= -0.1 && absDelta <= 0.1)
             {
                 return;
@@ -131,7 +142,12 @@ namespace Core.Graph.Camera
                 //Debug.Log($"ViewState {view.yaw} : pelvisYaw {pelvisYaw}:lastTurnYaw {lastTurnYaw}");
                 //Debug.Log($"deltaSinceLast {deltaSinceLast} :turnStepDeg {turnStepDeg - turnStepTolerance}");
                 
-                int stepDir = view.yawDir;
+                int stepDir = view.yawDir != 0 ? view.yawDir : (deltaSinceLast >= 0f ? 1 : -1);
+                _followYawDir = stepDir;
+                if (!Mathf.Approximately(Mathf.Sign(_yawVelDegPerSec), stepDir))
+                {
+                    _yawVelDegPerSec = 0f;
+                }
                 lastTurnYaw = ShortestAngle(lastTurnYaw + stepDir * turnStepDeg);
                 
                 // 让动画速度跟随输入角速度，减少“拖影/抽搐”
@@ -140,14 +156,15 @@ namespace Core.Graph.Camera
                 else if (stepDir < 0 && turnLeftClip != null) clipLen = turnLeftClip.length;
                 float clipAngularSpeed = turnStepDeg / Mathf.Max(clipLen, 0.0001f); // 度/秒
                 float desiredSpeed = Mathf.Abs(viewYawVel) / Mathf.Max(clipAngularSpeed, 0.0001f);
-                desiredSpeed = Mathf.Clamp(desiredSpeed, 0.5f, 1.5f);
+                desiredSpeed = Mathf.Clamp(desiredSpeed, 0.75f, 3f);
                 
                 //避免动画在转体时多次重复播放
-                if (Time.time - lastTurnTime > turnLimitTime)
+                //只在Idle时才播放转身动画
+                if (isIdle && Time.time - lastTurnTime > turnLimitTime)
                 {
                     lastTurnTime = Time.time;
                     string key = stepDir > 0 ? turnRightKey : turnLeftKey;
-                    character.AnimationController.CrossfadeState(0, key, turnBlend, speed: desiredSpeed, evaluateImmediately: false);
+                    character.AnimationController.CrossfadeStateImmediately(0, key, turnBlend, speed: desiredSpeed);
                 }
 
                 // 非 RootMotion：更新平滑时间常数，让对齐速度跟随当前动画节奏
@@ -163,7 +180,8 @@ namespace Core.Graph.Camera
                // 突发大角度：直接进行暴力插值转体转体，减少正常转体需要的转移量，效果更真实
                if (Mathf.Abs(deltaSinceLast) >= (turnMaxStepDeg - turnStepTolerance))
                {
-                   float yaw = LerpAngleDirected(lastTurnYaw,view.yaw,0.9f,view.yawDir);
+                   float burstDir = _followYawDir != 0 ? _followYawDir : (view.yawDir != 0 ? view.yawDir : Mathf.Sign(deltaSinceLast));
+                   float yaw = LerpAngleDirected(lastTurnYaw,view.yaw,0.9f,burstDir);
                    lastTurnYaw = yaw;
                    SetBodyYaw(yaw);
                }
@@ -179,7 +197,19 @@ namespace Core.Graph.Camera
                    
                    // 持续跟随当前视角，用 SmoothDampAngle 平滑对齐，避免分段滞后
                    float smoothTime = Mathf.Max(nonRootTurnDuration, 0.05f);
-                   float yaw = SmoothDampAngleDirected(ref _yawUnwrappedDeg, lastTurnYaw, ref _yawVelDegPerSec, smoothTime, bodyTurnSpeed * view.yawDir);
+                   float directedSign = _followYawDir != 0 ? _followYawDir : (view.yawDir != 0 ? view.yawDir : Mathf.Sign(_yawVelDegPerSec));
+                   if (Mathf.Approximately(directedSign, 0f))
+                   {
+                       directedSign = Mathf.Sign(ShortestAngle(lastTurnYaw - pelvisYaw));
+                   }
+
+                   float yaw = SmoothDampAngleDirected(
+                       ref _yawUnwrappedDeg,
+                       lastTurnYaw,
+                       ref _yawVelDegPerSec,
+                       smoothTime,
+                       directedSign,
+                       Mathf.Abs(bodyTurnSpeed));
                    //float yaw = Mathf.SmoothDampAngle(pelvisYaw, lastTurnYaw, ref bodyYawVel, smoothTime, bodyTurnSpeed * view.yawDir);
                    SetBodyYaw(yaw);
                     Debug.Log($"Follow :yaw {yaw} pelvisYaw {pelvisYaw}:lastTurnYaw {lastTurnYaw}");
@@ -219,6 +249,7 @@ namespace Core.Graph.Camera
             while (deg < -180f) deg += 360f;
             return deg;
         }
+        
         /// <summary>
         /// 按指定方向对角度做插值，并把结果保持在 [-180, 180]。
         ///
@@ -311,113 +342,114 @@ namespace Core.Graph.Camera
             if (resetVelocity)
                 currentVelocity = 0f;
         }
-    /// <summary>
-    /// 根据方向选择“从 current 到 target”的角度差。
-    ///
-    /// 参数说明：
-    /// - currentDeg：当前角（已按 [-180,180] 语义处理更稳定）
-    /// - targetDeg：目标角（同上）
-    /// - dirSign：方向：
-    ///     +1：正向（你定义的顺时针；实现上等价于“角度增大方向”）
-    ///     -1：反向（你定义的逆时针；实现上等价于“角度减小方向”）
-    ///      0：不指定方向，走最短路（等价于 Unity 的 DeltaAngle 语义）
-    ///
-    /// 返回值：
-    /// - chosenDelta：选择后的角度差（单位：度），可能是短路（[-180,180]）或长路（幅度接近 360-|短路|）。
-    /// </summary>
-    private static float ChooseDirectedDelta(float currentDeg, float targetDeg, float dirSign)
-    {
-        // 归一化：避免输入超大角度导致差值判断不一致
-        currentDeg = ShortestAngle(currentDeg);
-        targetDeg  = ShortestAngle(targetDeg);
-
-        // dirSign 压缩到 {-1,0,+1}
-        dirSign = Mathf.Sign(dirSign);
-
-        // deltaShort：最短路差值（范围 [-180,180]，带正负方向）
-        float deltaShort = ShortestAngle(targetDeg - currentDeg);
-
-        // 不指定方向或差值几乎为 0：直接走最短路即可
-        if (dirSign == 0f || Mathf.Approximately(deltaShort, 0f))
-            return deltaShort;
-
-        // deltaLong：长路差值（方向与 deltaShort 相反，长度为 360 - |deltaShort|）
-        // 例：deltaShort=-20  => deltaLong=340
-        //     deltaShort=160  => deltaLong=-200
-        float deltaLong = deltaShort - 360f * Mathf.Sign(deltaShort);
-
-        // 如果你指定的方向与最短路方向一致 -> 走最短路
-        // 否则 -> 走长路（跨越 360-|deltaShort| 的那条）
-        return (Mathf.Sign(deltaShort) == dirSign) ? deltaShort : deltaLong;
-    }
-
-    /// <summary>
-    /// ✅ 推荐版：带“展开角度（unwrapped angle）状态”的 SmoothDampAngle（带方向）。
-    ///
-    /// 新名词解释：
-    /// - 展开角度（unwrapped angle）：不做 [-180,180] 截断的连续角度，例如 190、550、-725 都允许。
-    ///   这样跨越 ±180 时不会发生数值跳变，SmoothDamp 的速度状态才能连续稳定。
-    ///
-    /// 参数说明：
-    /// - currentUnwrappedDeg：当前角（展开角度，连续值），必须由调用方保存并每帧传回（状态量）
-    /// - targetDeg：目标角（任意角度都行，内部会归一化到 [-180,180] 来判定差值）
-    /// - currentVelocity：SmoothDamp 的速度状态（单位：度/秒；必须由调用方保存并每帧传回）
-    /// - smoothTime：平滑时间（秒）。越小越“跟手”，越大越“拖尾”。不能为负。
-    /// - dirSign：方向（-1 反向 / 0 最短路 / +1 正向）
-    /// - maxSpeed：最大角速度（度/秒），用于限速；Infinity 表示不限制
-    /// - deltaTime：帧间隔（秒）。传 -1 表示使用 Time.deltaTime
-    ///
-    /// 返回值：
-    /// - 返回归一化后的角度（[-180,180]），适合直接喂给 Quaternion.Euler 等
-    /// </summary>
-    public static float SmoothDampAngleDirected(
-        ref float currentUnwrappedDeg,
-        float targetDeg,
-        ref float currentVelocity,
-        float smoothTime,
-        float dirSign,
-        float maxSpeed = Mathf.Infinity,
-        float deltaTime = -1f)
-    {
-        // deltaTime：允许调用方显式传入（例如用 unscaledDeltaTime），否则默认 Time.deltaTime
-        if (deltaTime < 0f) deltaTime = Time.deltaTime;
-        float currentWrapped;
-        float chosenDelta;
-        // smoothTime：避免传入 0 或负数导致不稳定（0 时等价于“立刻到目标”）
-        if (smoothTime <= 0f)
+        
+        /// <summary>
+        /// 根据方向选择“从 current 到 target”的角度差。
+        ///
+        /// 参数说明：
+        /// - currentDeg：当前角（已按 [-180,180] 语义处理更稳定）
+        /// - targetDeg：目标角（同上）
+        /// - dirSign：方向：
+        ///     +1：正向（你定义的顺时针；实现上等价于“角度增大方向”）
+        ///     -1：反向（你定义的逆时针；实现上等价于“角度减小方向”）
+        ///      0：不指定方向，走最短路（等价于 Unity 的 DeltaAngle 语义）
+        ///
+        /// 返回值：
+        /// - chosenDelta：选择后的角度差（单位：度），可能是短路（[-180,180]）或长路（幅度接近 360-|短路|）。
+        /// </summary>
+        private static float ChooseDirectedDelta(float currentDeg, float targetDeg, float dirSign)
         {
-            // 仍然按方向选择目标（避免你想走长路但直接跳到短路）
-             currentWrapped = ShortestAngle(currentUnwrappedDeg);
-             chosenDelta = ChooseDirectedDelta(currentWrapped, targetDeg, dirSign);
+            // 归一化：避免输入超大角度导致差值判断不一致
+            currentDeg = ShortestAngle(currentDeg);
+            targetDeg  = ShortestAngle(targetDeg);
 
-            currentUnwrappedDeg = currentUnwrappedDeg + chosenDelta; // 直接跳到“方向指定”的目标
-            currentVelocity = 0f;                                    // 清空速度状态，避免下一帧带着旧速度冲出去
-            return ShortestAngle(currentUnwrappedDeg);
+            // dirSign 压缩到 {-1,0,+1}
+            dirSign = Mathf.Sign(dirSign);
+
+            // deltaShort：最短路差值（范围 [-180,180]，带正负方向）
+            float deltaShort = ShortestAngle(targetDeg - currentDeg);
+
+            // 不指定方向或差值几乎为 0：直接走最短路即可
+            if (dirSign == 0f || Mathf.Approximately(deltaShort, 0f))
+                return deltaShort;
+
+            // deltaLong：长路差值（方向与 deltaShort 相反，长度为 360 - |deltaShort|）
+            // 例：deltaShort=-20  => deltaLong=340
+            //     deltaShort=160  => deltaLong=-200
+            float deltaLong = deltaShort - 360f * Mathf.Sign(deltaShort);
+
+            // 如果你指定的方向与最短路方向一致 -> 走最短路
+            // 否则 -> 走长路（跨越 360-|deltaShort| 的那条）
+            return (Mathf.Sign(deltaShort) == dirSign) ? deltaShort : deltaLong;
         }
 
-        // currentWrapped：把当前展开角度映射到 [-180,180] 语义，用来“判定应该走哪条路”
-        currentWrapped = ShortestAngle(currentUnwrappedDeg);
+        /// <summary>
+        /// ✅ 推荐版：带“展开角度（unwrapped angle）状态”的 SmoothDampAngle（带方向）。
+        ///
+        /// 新名词解释：
+        /// - 展开角度（unwrapped angle）：不做 [-180,180] 截断的连续角度，例如 190、550、-725 都允许。
+        ///   这样跨越 ±180 时不会发生数值跳变，SmoothDamp 的速度状态才能连续稳定。
+        ///
+        /// 参数说明：
+        /// - currentUnwrappedDeg：当前角（展开角度，连续值），必须由调用方保存并每帧传回（状态量）
+        /// - targetDeg：目标角（任意角度都行，内部会归一化到 [-180,180] 来判定差值）
+        /// - currentVelocity：SmoothDamp 的速度状态（单位：度/秒；必须由调用方保存并每帧传回）
+        /// - smoothTime：平滑时间（秒）。越小越“跟手”，越大越“拖尾”。不能为负。
+        /// - dirSign：方向（-1 反向 / 0 最短路 / +1 正向）
+        /// - maxSpeed：最大角速度（度/秒），用于限速；Infinity 表示不限制
+        /// - deltaTime：帧间隔（秒）。传 -1 表示使用 Time.deltaTime
+        ///
+        /// 返回值：
+        /// - 返回归一化后的角度（[-180,180]），适合直接喂给 Quaternion.Euler 等
+        /// </summary>
+        public static float SmoothDampAngleDirected(
+            ref float currentUnwrappedDeg,
+            float targetDeg,
+            ref float currentVelocity,
+            float smoothTime,
+            float dirSign,
+            float maxSpeed = Mathf.Infinity,
+            float deltaTime = -1f)
+        {
+            // deltaTime：允许调用方显式传入（例如用 unscaledDeltaTime），否则默认 Time.deltaTime
+            if (deltaTime < 0f) deltaTime = Time.deltaTime;
+            float currentWrapped;
+            float chosenDelta;
+            // smoothTime：避免传入 0 或负数导致不稳定（0 时等价于“立刻到目标”）
+            if (smoothTime <= 0f)
+            {
+                // 仍然按方向选择目标（避免你想走长路但直接跳到短路）
+                 currentWrapped = ShortestAngle(currentUnwrappedDeg);
+                 chosenDelta = ChooseDirectedDelta(currentWrapped, targetDeg, dirSign);
 
-        // chosenDelta：根据 dirSign 选出的角度差（短路/长路）
-        chosenDelta = ChooseDirectedDelta(currentWrapped, targetDeg, dirSign);
+                currentUnwrappedDeg = currentUnwrappedDeg + chosenDelta; // 直接跳到“方向指定”的目标
+                currentVelocity = 0f;                                    // 清空速度状态，避免下一帧带着旧速度冲出去
+                return ShortestAngle(currentUnwrappedDeg);
+            }
 
-        // targetUnwrapped：把“方向选好的差值”加到展开角度上，得到连续目标
-        // 关键点：SmoothDamp 在连续数轴上工作，不能直接在 [-180,180] 的回绕空间里工作
-        float targetUnwrapped = currentUnwrappedDeg + chosenDelta;
+            // currentWrapped：把当前展开角度映射到 [-180,180] 语义，用来“判定应该走哪条路”
+            currentWrapped = ShortestAngle(currentUnwrappedDeg);
 
-        // SmoothDamp：对连续角度做平滑（不会被 180/-180 的回绕干扰）
-        currentUnwrappedDeg = Mathf.SmoothDamp(
-            currentUnwrappedDeg,  // current：当前展开角度
-            targetUnwrapped,      // target：连续目标角度（带方向）
-            ref currentVelocity,  // currentVelocity：速度状态（必须持久化）
-            smoothTime,           // smoothTime：平滑时间（秒）
-            maxSpeed,             // maxSpeed：最大速度（度/秒）
-            deltaTime             // deltaTime：帧间隔（秒）
-        );
+            // chosenDelta：根据 dirSign 选出的角度差（短路/长路）
+            chosenDelta = ChooseDirectedDelta(currentWrapped, targetDeg, dirSign);
 
-        // 返回归一化角度，方便直接用在 Transform / Quaternion 上
-        return ShortestAngle(currentUnwrappedDeg);
-    }
+            // targetUnwrapped：把“方向选好的差值”加到展开角度上，得到连续目标
+            // 关键点：SmoothDamp 在连续数轴上工作，不能直接在 [-180,180] 的回绕空间里工作
+            float targetUnwrapped = currentUnwrappedDeg + chosenDelta;
+
+            // SmoothDamp：对连续角度做平滑（不会被 180/-180 的回绕干扰）
+            currentUnwrappedDeg = Mathf.SmoothDamp(
+                currentUnwrappedDeg,  // current：当前展开角度
+                targetUnwrapped,      // target：连续目标角度（带方向）
+                ref currentVelocity,  // currentVelocity：速度状态（必须持久化）
+                smoothTime,           // smoothTime：平滑时间（秒）
+                maxSpeed,             // maxSpeed：最大速度（度/秒）
+                deltaTime             // deltaTime：帧间隔（秒）
+            );
+
+            // 返回归一化角度，方便直接用在 Transform / Quaternion 上
+            return ShortestAngle(currentUnwrappedDeg);
+        }
 
         private void OnAnimatorMove()
         {

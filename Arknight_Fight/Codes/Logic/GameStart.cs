@@ -19,7 +19,7 @@ namespace Assets.HotFix
 		public override void Run(GameStartEvent value)
 		{
 			RegisterManager();
-			HU_EVENTBUS.Publish<AfterGameStart>(new AfterGameStart());
+			HU_EVENTBUS.Publish(new AfterGameStart());
 		}
 
 		public void RegisterManager()

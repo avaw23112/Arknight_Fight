@@ -1,5 +1,6 @@
 using Arch;
 using Arch.Core;
+using Arch.Core.Extensions;
 using Attributes;
 using UnityEngine;
 using Core.Graph.PhysicsWrapper;
@@ -8,13 +9,14 @@ using UnityEngine.Scripting;
 namespace Core.Graph.PhysicsWrapper.System
 {
     /// <summary>
-    /// 基于采样的墙面检测，移除指向墙面的速度/位移分量，避免穿墙。
-    /// 开销极小：仅在命中墙时做几次向量投影。
+    /// Remove movement components that push into blocking walls.
     /// </summary>
     [System]
     [Preserve]
     public class WallConstraintSystem : UpdateSystem<PhysicsContactComponent, KinematicVelocityComponent, KinematicDeltaComponent>
     {
+        private const float SlopeTolerance = 0.5f;
+
         protected override void Run(Arch.Core.Entity entity, ref PhysicsContactComponent contact, ref KinematicVelocityComponent velocity, ref KinematicDeltaComponent delta)
         {
             if (!contact.State.HasWall)
@@ -22,17 +24,27 @@ namespace Core.Graph.PhysicsWrapper.System
                 return;
             }
 
-            Vector3 normal = contact.State.WallNormal; // 指向外侧
-            Vector3 intoDir = -normal;                 // 朝向墙内
+            float slopeLimit = 89f;
+            if (entity.Has<PhysicsProbeComponent>())
+            {
+                slopeLimit = entity.Get<PhysicsProbeComponent>().Config.SlopeLimit;
+            }
 
-            // 速度：去掉指向墙内的分量
+            // Walkable slopes are handled by surface constraint and should not be treated as walls.
+            if (contact.State.IsGrounded && contact.State.GroundSlope <= slopeLimit + SlopeTolerance)
+            {
+                return;
+            }
+
+            Vector3 normal = contact.State.WallNormal;
+            Vector3 intoDir = -normal;
+
             float vInto = Vector3.Dot(velocity.Velocity, intoDir);
             if (vInto > 0f)
             {
                 velocity.Velocity = Vector3.ProjectOnPlane(velocity.Velocity, normal);
             }
 
-            // 位移：同样去掉指向墙内的分量，防止本帧穿透
             float dInto = Vector3.Dot(delta.Delta, intoDir);
             if (dInto > 0f)
             {

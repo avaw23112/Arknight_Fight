@@ -25,7 +25,6 @@ namespace Core.Graph.Camera
         public void Update()
         {
             groupManager.Update();
-            turnManager.Update();
         }
     }
 }

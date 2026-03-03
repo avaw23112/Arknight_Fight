@@ -154,10 +154,10 @@ namespace Core.InputSystem.InputEventSwitcher
         }
         public void OnCharacterLook(Vector2 LookDelta)
         {
-            layerContainer.Drop(new LocalPlayerLookEvent()
+            layerContainer.DropDelay(new LocalPlayerLookEvent()
             {
                 LookDelta =  LookDelta
-            });
+            },InputPersistenceTime,(int)CharacterControlLayer.Look);
         }
         
         public void OnCharacterMove(float MoveAmount,Vector2 MoveVector)
@@ -176,6 +176,7 @@ namespace Core.InputSystem.InputEventSwitcher
                 DodgeLocalDirection = DodgeLocalDirection
             },InputPersistenceTime,(int)CharacterControlLayer.Action);
         }
+        
         public void OnCharacterJump()
         {
             layerContainer.DropDelay(new LocalPlayerJumpEvent(),InputPersistenceTime,(int)CharacterControlLayer.Action);

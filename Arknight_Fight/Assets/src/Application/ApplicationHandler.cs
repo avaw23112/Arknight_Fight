@@ -20,6 +20,8 @@ namespace Assets.src.Application
 				        .SetLogTracing((msg)=>ArchLog.LogDebug(msg))
 				        .SetRelease()
 				        .Build();
+
+				LayerHub.OnLayerEventError += info => ArchLog.LogError($"[{info.LayerFullName}][{info.EventFullName}][{info.HandlerFullName}]: {info.Exception.Message}");
 			}
 			catch (Exception e)
 			{

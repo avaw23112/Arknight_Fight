@@ -82,11 +82,6 @@ namespace Core.Graph.Camera
                 euler.x = view.pitch;
                 rig.pitchRoot.localRotation = Quaternion.Euler(euler);
             }
-
-            if (rig.pivot != null)
-            {
-                rig.pivot.position = view.viewPivotWorld;
-            }
         }
 
         private void ApplyOrbit(ViewState view, CameraGroup group)

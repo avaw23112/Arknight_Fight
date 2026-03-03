@@ -1,8 +1,12 @@
-﻿using Arch.Tools;
+﻿using Arch.Core.Extensions;
+using Arch.Tools;
+using Assets.HotFix.Test.CharacterTest.Character;
 using Core.Core.StateMachine;
 using Core.Core.Tool;
-using Core.Graph.Animation;
+using Core.Graph.Camera;
+using Core.Graph.PhysicsWrapper;
 using Core.InputSystem.CharacterControlEvent;
+using Tools;
 using UnityEngine;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
@@ -12,6 +16,14 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
     {
         public override void OnUpdate_Local()
         {
+       
+
+            if (Shell.CharacterAction.OnPlayerCrouch.TryGet(out _))
+            {
+                Shell.ChangeState<TestCharacterCroch_SM>();
+                return;
+            }
+
             if (Shell.CharacterAction.OnPlayerMove.TryGet(out LocalPlayerMoveEvent value))
             {
                 if (value.MoveAmount != 0 || value.MoveVector != Vector2.zero)
@@ -20,7 +32,17 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                     return;
                 }
             }
-
+            
+            //发送转身更新事件
+            if (Shell.CharacterAction.OnPlayerLook.TryGet(out _))
+            {
+                Layer.GraphLayer.PostDrop(new LocalCommend_TurnInPlaceEvent()
+                {
+                    CharacterToken = Shell.Character.Identify,
+                    ViewState =  Shell.Character.ViewState,
+                    isIdle = true
+                });
+            }
         }
 
         public override void OnUpdate_Net()
@@ -30,6 +52,9 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         public override void OnEnter_Local()
         {
             ArchLog.LogDebug("TestCharacter_Idle_SM:OnEnter_Local");
+            Shell.Character.AnimationController.CrossfadeState(0,"Idle",0.05f,loop:true);
+            ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
+            velocityComponent.Velocity = Vector3.zero;
         }   
 
         public override void OnEnter_Net()
