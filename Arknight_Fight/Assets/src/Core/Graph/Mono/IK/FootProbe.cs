@@ -7,6 +7,8 @@ namespace Core.Graph.Animation
     /// </summary>
     public class FootProbe : MonoBehaviour
     {
+        private static readonly RaycastHit[] rayHitBuffer = new RaycastHit[8];
+
         [Header("Refs")]
         [Tooltip("角色根（用于 LOD 距离判断）；默认为 Animator.transform。")]
         public Transform characterRoot;
@@ -76,7 +78,15 @@ namespace Core.Graph.Animation
         private void SampleGround()
         {
             Vector3 start = Origin.position + Vector3.up * originOffset;
-            if (Physics.Raycast(start, Vector3.down, out var hit, rayLength, groundMask, QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(
+                start,
+                Vector3.down,
+                rayHitBuffer,
+                rayLength,
+                groundMask,
+                QueryTriggerInteraction.Ignore);
+
+            if (TryGetClosestGroundHit(hitCount, out var hit))
             {
                 HasValidHit = true;
                 HitPoint = hit.point;
@@ -102,6 +112,43 @@ namespace Core.Graph.Animation
                 HitPoint = Origin.position;
                 HitNormal = Vector3.up;
             }
+        }
+
+        /// <summary>
+        /// 过滤角色自身层级的碰撞体，返回最近地面命中。
+        /// </summary>
+        private bool TryGetClosestGroundHit(int hitCount, out RaycastHit closestHit)
+        {
+            closestHit = default;
+            float closestDistance = float.MaxValue;
+            bool found = false;
+            Transform root = Root;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = rayHitBuffer[i];
+                if (hit.collider == null)
+                {
+                    continue;
+                }
+
+                // 避免脚底射线命中角色自身 Collider。
+                if (hit.collider.transform.IsChildOf(root))
+                {
+                    continue;
+                }
+
+                if (hit.distance >= closestDistance)
+                {
+                    continue;
+                }
+
+                closestDistance = hit.distance;
+                closestHit = hit;
+                found = true;
+            }
+
+            return found;
         }
 
         private void SmoothValues()

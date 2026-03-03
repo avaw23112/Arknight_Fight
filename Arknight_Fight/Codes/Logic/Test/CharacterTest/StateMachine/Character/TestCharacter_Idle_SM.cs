@@ -16,9 +16,21 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
     {
         public override void OnUpdate_Local()
         {
-       
-
-            if (Shell.CharacterAction.OnPlayerCrouch.TryGet(out _))
+            if (Shell.CharacterAction.OnPlayerDodge.TryTake(out var dodgeEvent))
+            {
+                Shell.ChangeState<TestCharacter_Dodge_SM, DodgeEnterInfo>(
+                    new DodgeEnterInfo { DodgeLocalDirection = dodgeEvent.DodgeLocalDirection },
+                    (state, info) => state.SetEnterInfo(info));
+                return;
+            }
+            
+            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) && CharacterPhysicsSystem.IsGrounded(Shell.Character))
+            {
+                Shell.ChangeState<TestCharacter_Jump_SM>();
+                return;
+            }
+            
+            if (Shell.CharacterAction.OnPlayerCrouch.TryTake(out _))
             {
                 Shell.ChangeState<TestCharacterCroch_SM>();
                 return;

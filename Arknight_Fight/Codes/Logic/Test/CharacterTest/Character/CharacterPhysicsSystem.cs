@@ -5,7 +5,7 @@ namespace Assets.HotFix.Test.CharacterTest.Character
 {
     public static class CharacterPhysicsSystem
     {
-        public static bool IsGrounded(this Core.Entity.Character character)
+        public static bool IsGrounded(Core.Entity.Character character)
         {
             return character.Entity.Get<PhysicsContactComponent>().State.IsGrounded;
         }

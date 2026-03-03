@@ -1,10 +1,6 @@
 using Arch;
-using Arch.Core;
-using Arch.Tools;
-using Attributes;
 using UnityEngine;
 using Core.Entity;
-using Core.Graph.PhysicsWrapper;
 using UnityEngine.Scripting;
 
 namespace Core.Graph.PhysicsWrapper.System

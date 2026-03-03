@@ -54,15 +54,22 @@ namespace Assets.HotFix.Test.CharacterTest.Character
             var CapsuleCollider = gameObject.GetComponent<CapsuleCollider>();
             RegisterPhysics(new PhysicsProbeConfig()
             {
+                CapsuleCenter = CapsuleCollider.center,
                 CapsuleRadius = CapsuleCollider.radius,
                 CapsuleHeight = CapsuleCollider.height,
-                SkinWidth = 0.1f,
+                SkinWidth = 0f,
                 VerticalCheckDistance = 0.5f,
+                GroundedDistanceThreshold = 0.08f,
                 ForwardCheckDistance = 0.5f,
                 StepOffset = 1f,
                 SlopeLimit = 45f,
                 CollisionMask = LayerMask.GetMask("Default"),
-                TriggerInteraction = QueryTriggerInteraction.Ignore
+                GroundMask = LayerMask.GetMask("Ground"),
+                CeilingMask = LayerMask.GetMask("Ground"),
+                WallMask = LayerMask.GetMask("Wall"),
+                StepMask = LayerMask.GetMask("Step"),
+                TriggerInteraction = QueryTriggerInteraction.Ignore,
+                IgnoreColliderInstanceId = CapsuleCollider.GetInstanceID()
             });
             ArchLog.LogInfo("注册物理组件");
 

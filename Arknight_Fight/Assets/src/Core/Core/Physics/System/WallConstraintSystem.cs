@@ -1,6 +1,5 @@
 using Arch;
 using Arch.Core;
-using Arch.Core.Extensions;
 using Attributes;
 using UnityEngine;
 using Core.Graph.PhysicsWrapper;
@@ -9,13 +8,13 @@ using UnityEngine.Scripting;
 namespace Core.Graph.PhysicsWrapper.System
 {
     /// <summary>
-    /// Remove movement components that push into blocking walls.
+    /// 墙面约束：移除朝向墙体内部的速度/位移分量，防止穿透。
     /// </summary>
     [System]
     [Preserve]
     public class WallConstraintSystem : UpdateSystem<PhysicsContactComponent, KinematicVelocityComponent, KinematicDeltaComponent>
     {
-        private const float SlopeTolerance = 0.5f;
+        private const float WallContactTolerance = 0.01f;
 
         protected override void Run(Arch.Core.Entity entity, ref PhysicsContactComponent contact, ref KinematicVelocityComponent velocity, ref KinematicDeltaComponent delta)
         {
@@ -24,14 +23,20 @@ namespace Core.Graph.PhysicsWrapper.System
                 return;
             }
 
-            float slopeLimit = 89f;
-            if (entity.Has<PhysicsProbeComponent>())
+            // 可抬阶时由 StepConstraintSystem 处理，不在此处阻断前向分量。
+            if (contact.State.HasStep && contact.State.StepHeight > 0f)
             {
-                slopeLimit = entity.Get<PhysicsProbeComponent>().Config.SlopeLimit;
+                return;
             }
 
-            // Walkable slopes are handled by surface constraint and should not be treated as walls.
-            if (contact.State.IsGrounded && contact.State.GroundSlope <= slopeLimit + SlopeTolerance)
+            // 墙探测可以“前瞻命中”，但只有本帧可能碰到墙时才执行阻挡。
+            float frameTravel = delta.Delta.magnitude;
+            if (frameTravel <= 1e-6f)
+            {
+                frameTravel = velocity.Velocity.magnitude * Time.deltaTime;
+            }
+
+            if (contact.State.WallDistance > frameTravel + WallContactTolerance)
             {
                 return;
             }

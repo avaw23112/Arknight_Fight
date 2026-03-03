@@ -41,14 +41,22 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                 });
             }
 
-            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) && Shell.Character.IsGrounded())
+            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) && CharacterPhysicsSystem.IsGrounded(Shell.Character))
             {
                 Shell.ChangeState<TestCharacter_Jump_SM>();
                 return;
             }
 
+            if (Shell.CharacterAction.OnPlayerDodge.TryTake(out var dodgeEvent))
+            {
+                Shell.ChangeState<TestCharacter_Dodge_SM, DodgeEnterInfo>(
+                    new DodgeEnterInfo { DodgeLocalDirection = dodgeEvent.DodgeLocalDirection },
+                    (state, info) => state.SetEnterInfo(info));
+                return;
+            }
 
-            if (Shell.CharacterAction.OnPlayerCrouch.TryGet(out _))
+
+            if (Shell.CharacterAction.OnPlayerCrouch.TryTake(out _))
             {
                 Shell.ChangeState<TestCharacterCroch_SM>();
                 return;
@@ -56,7 +64,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             
             var localInput = new Vector3(value.MoveVector.x,0, value.MoveVector.y);
             var localInputAmount = value.MoveAmount;
-            Shell.Character.Move(localInput,localInputAmount,ref localSmoothVelocity,ref localCurrentVelocity);
+            CharacterMoveSystem.Move(Shell.Character,localInput,localInputAmount,ref localSmoothVelocity,ref localCurrentVelocity);
         }
 
         public override void OnExit_Net()

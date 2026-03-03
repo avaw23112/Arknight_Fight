@@ -21,6 +21,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         private Vector3 localCurrentVelocity;
         private bool crouchColliderApplied;
         private float originalProbeHeight;
+        private Vector3 originalProbeCenter;
         private CapsuleCollider capsuleCollider;
         private float originalColliderHeight;
         private Vector3 originalColliderCenter;
@@ -41,6 +42,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             {
                 ref var probeComponent = ref Shell.Character.Entity.Get<PhysicsProbeComponent>();
                 originalProbeHeight = probeComponent.Config.CapsuleHeight;
+                originalProbeCenter = probeComponent.Config.CapsuleCenter;
                 float crouchProbeHeight = Mathf.Max(probeComponent.Config.CapsuleRadius * 2f, originalProbeHeight * CrouchColliderScale);
                 probeComponent.Config.CapsuleHeight = crouchProbeHeight;
             }
@@ -59,6 +61,12 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
 
                     capsuleCollider.height = crouchColliderHeight;
                     capsuleCollider.center = crouchCenter;
+
+                    if (Shell.Character.Entity.Has<PhysicsProbeComponent>())
+                    {
+                        ref var probeComponent = ref Shell.Character.Entity.Get<PhysicsProbeComponent>();
+                        probeComponent.Config.CapsuleCenter = crouchCenter;
+                    }
                 }
             }
 
@@ -76,6 +84,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             {
                 ref var probeComponent = ref Shell.Character.Entity.Get<PhysicsProbeComponent>();
                 probeComponent.Config.CapsuleHeight = originalProbeHeight;
+                probeComponent.Config.CapsuleCenter = originalProbeCenter;
             }
 
             if (capsuleCollider != null)
@@ -112,14 +121,21 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         {
             Shell.CharacterAction.OnPlayerMove.TryGet(out LocalPlayerMoveEvent moveEvent);
 
-            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) && Shell.Character.IsGrounded())
+            if (Shell.CharacterAction.OnPlayerDodge.TryGet(out var dodgeEvent))
+            {
+                Shell.ChangeState<TestCharacter_Dodge_SM, DodgeEnterInfo>(
+                    new DodgeEnterInfo { DodgeLocalDirection = dodgeEvent.DodgeLocalDirection },
+                    (state, info) => state.SetEnterInfo(info));
+                return;
+            }
+
+            if (Shell.CharacterAction.OnPlayerJump.TryGet(out _) &&CharacterPhysicsSystem.IsGrounded(Shell.Character))
             {
                 Shell.ChangeState<TestCharacter_Jump_SM>();
                 return;
             }
 
-            bool isCrouching = Shell.CharacterAction.OnPlayerCrouch.TryGet(out _);
-            if (!isCrouching)
+            if (!Shell.CharacterAction.OnPlayerCrouch.TryTake(out _))
             {
                 if (moveEvent.MoveAmount > 0f && moveEvent.MoveVector != Vector2.zero)
                 {
@@ -142,7 +158,7 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             }
 
             var localInput = new Vector3(moveEvent.MoveVector.x, 0, moveEvent.MoveVector.y);
-            Shell.Character.CrouchMove(localInput, moveEvent.MoveAmount, ref localSmoothVelocity, ref localCurrentVelocity);
+           CharacterMoveSystem.CrouchMove(Shell.Character,localInput, moveEvent.MoveAmount, ref localSmoothVelocity, ref localCurrentVelocity);
         }
 
         public override void OnExit_Local()

@@ -1,4 +1,4 @@
-using Arch;
+﻿using Arch;
 using Arch.Core;
 using Arch.Core.Extensions;
 using UnityEngine;
@@ -9,13 +9,17 @@ namespace Core.Graph.PhysicsWrapper.System
 {
     /// <summary>
     /// 采样并写入 PhysicsContactComponent.State。
-    /// - 依赖 Position/Quaternion 表示 ECS 位姿
-    /// - 可用 Velocity 或 DesiredMove 作为前向检测方向
+    /// 墙面/台阶探测只看平面移动方向，避免把重力Y速度误判成“前进”。
     /// </summary>
     [System]
     [Preserve]
     public class PhysicsContactUpdateSystem : UpdateSystem
     {
+        /// <summary>
+        /// 平面速度死区（m/s）：低于该值视为静止，避免微小数值噪声触发墙体采样。
+        /// </summary>
+        private const float PlanarSpeedDeadzone = 0.05f;
+
         public override QueryDescription Filter()
         {
             return new QueryDescription()
@@ -36,9 +40,16 @@ namespace Core.Graph.PhysicsWrapper.System
                 moveDir = entity.Get<KinematicVelocityComponent>().Velocity;
             }
 
-            // Wall/step probing should follow planar movement intent, not gravity vertical speed.
-            Vector3 planarMoveDir = Vector3.ProjectOnPlane(moveDir, rot.Value * Vector3.up);
-            float moveLen = planarMoveDir.magnitude * Time.deltaTime;
+            // 物理采样统一使用世界 Up，避免视角/骨骼旋转带来的伪平面速度。
+            Vector3 planarMoveDir = Vector3.ProjectOnPlane(moveDir, Vector3.up);
+            float planarSpeed = planarMoveDir.magnitude;
+            if (planarSpeed < PlanarSpeedDeadzone)
+            {
+                planarMoveDir = Vector3.zero;
+                planarSpeed = 0f;
+            }
+
+            float moveLen = planarSpeed * Time.deltaTime;
 
             contact.State = PhysicsContactSampler.SampleCapsule(
                 pos.Value,

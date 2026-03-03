@@ -121,89 +121,104 @@ namespace Core.Core.Manager
         /// <exception cref="Exception"></exception>
         public void ChangeState(Character character,CharacterStateMachine targetState)
         {
-            if (!StateMachineCollector.TryReturnInstance(character.StateMachineShell.CurrentCharacterStateMachine))
+            try
             {
-                throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentCharacterStateMachine.GetType().Name}");
+               if (!StateMachineCollector.TryReturnInstance(character.StateMachineShell.CurrentCharacterStateMachine))
+               {
+                   throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentCharacterStateMachine.GetType().Name}");
+               }
+               if (character.IsLocalCharacter)
+               {
+                   character.StateMachineShell.CurrentCharacterStateMachine.Shell = character.StateMachineShell;
+                   character.StateMachineShell.CurrentCharacterStateMachine.OnExit_Local();
+                   character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
+                   var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
+                   //发送本地状态切换消息
+                   layerContainer.PostDrop(new LocalManager_CharacterStateChangeEvent()
+                   {
+                       Token=stateMachineToken
+                   });
+                   //如果是Host就直接广播状态切换消息
+                   //如果是Client就只广播给Server
+                   NET_EVENTBUS.SendToServerOrBroadCast(new STC_ChangeCharacterStateMessage()
+                   {
+                       Identity = character.Identify,
+                       Token = stateMachineToken
+                   },new CTS_ChangeCharacterStateMessage()
+                   {
+                       token = stateMachineToken
+                   });
+                   targetState.Shell = character.StateMachineShell;
+                   character.StateMachineShell.CurrentCharacterStateMachine = targetState;
+                   character.StateMachineShell.Character = character;
+                   character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Local();
+               }
+               else
+               {
+                   targetState.Shell = character.StateMachineShell;
+                   character.StateMachineShell.CurrentCharacterStateMachine.OnExit_Net();
+                   character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
+                   character.StateMachineShell.CurrentCharacterStateMachine = targetState;
+                   character.StateMachineShell.Character = character;
+                   character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Net();
+               }
             }
-            if (character.IsLocalCharacter)
+            catch (Exception e)
             {
-                character.StateMachineShell.CurrentCharacterStateMachine.Shell = character.StateMachineShell;
-                character.StateMachineShell.CurrentCharacterStateMachine.OnExit_Local();
-                character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
-                var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
-                //发送本地状态切换消息
-                layerContainer.PostDrop(new LocalManager_CharacterStateChangeEvent()
-                {
-                    Token=stateMachineToken
-                });
-                //如果是Host就直接广播状态切换消息
-                //如果是Client就只广播给Server
-                NET_EVENTBUS.SendToServerOrBroadCast(new STC_ChangeCharacterStateMessage()
-                {
-                    Identity = character.Identify,
-                    Token = stateMachineToken
-                },new CTS_ChangeCharacterStateMessage()
-                {
-                    token = stateMachineToken
-                });
-                targetState.Shell = character.StateMachineShell;
-                character.StateMachineShell.CurrentCharacterStateMachine = targetState;
-                character.StateMachineShell.Character = character;
-                character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Local();
-            }
-            else
-            {
-                targetState.Shell = character.StateMachineShell;
-                character.StateMachineShell.CurrentCharacterStateMachine.OnExit_Net();
-                character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
-                character.StateMachineShell.CurrentCharacterStateMachine = targetState;
-                character.StateMachineShell.Character = character;
-                character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Net();
+                ArchLog.LogError(e);
             }
         }
 
         public void ChangeEquipState(Character character, EquipStateMachine targetState)
         {
-             if (!StateMachineCollector.TryReturnInstance(character.StateMachineShell.CurrentEquipStateMachine))
-             {
-                 throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentEquipStateMachine.GetType().Name}");
-             }
-             if (character.IsLocalCharacter)
-             {
-                 character.StateMachineShell.CurrentEquipStateMachine.Shell = character.StateMachineShell;
-                 character.StateMachineShell.CurrentEquipStateMachine.OnExit_Local();
-                 character.StateMachineShell.CurrentEquipStateMachine.Dispose();
-                 var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
-                 //发送本地状态切换消息
-                 layerContainer.PostDrop(new LocalManager_EquipStateChangeEvent()
-                 {
-                     Token=stateMachineToken,
-                     Identity = character.Identify
-                 });
-                 //如果是Host就直接广播状态切换消息
-                 //如果是Client就只广播给Server
-                 NET_EVENTBUS.SendToServerOrBroadCast(new STC_ChangeEquipStateMessage()
-                 {
-                     Identity = character.Identify,
-                     Token = stateMachineToken
-                 },new CTS_ChangeEquipStateMessage()
-                 {
-                     token = stateMachineToken
-                 });
-                 targetState.Shell = character.StateMachineShell;
-                 character.StateMachineShell.CurrentEquipStateMachine = targetState;
-                 character.StateMachineShell.Character = character;
-                 character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Local();
-             }
-             else
-             {
-                 targetState.Shell = character.StateMachineShell;
-                 character.StateMachineShell.CurrentEquipStateMachine.OnExit_Net();
-                 character.StateMachineShell.CurrentEquipStateMachine.Dispose();
-                 character.StateMachineShell.CurrentEquipStateMachine = targetState;
-                 character.StateMachineShell.Character = character;
-                 character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Net();
-             }
+            try
+            {
+                if (!StateMachineCollector.TryReturnInstance(character.StateMachineShell.CurrentEquipStateMachine))
+                {
+                    throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentEquipStateMachine.GetType().Name}");
+                }
+                if (character.IsLocalCharacter)
+                {
+                    character.StateMachineShell.CurrentEquipStateMachine.Shell = character.StateMachineShell;
+                    character.StateMachineShell.CurrentEquipStateMachine.OnExit_Local();
+                    character.StateMachineShell.CurrentEquipStateMachine.Dispose();
+                    var stateMachineToken = StateMachineCollector.GetToken(targetState.GetType());
+                    //发送本地状态切换消息
+                    layerContainer.PostDrop(new LocalManager_EquipStateChangeEvent()
+                    {
+                        Token=stateMachineToken,
+                        Identity = character.Identify
+                    });
+                    //如果是Host就直接广播状态切换消息
+                    //如果是Client就只广播给Server
+                    NET_EVENTBUS.SendToServerOrBroadCast(new STC_ChangeEquipStateMessage()
+                    {
+                        Identity = character.Identify,
+                        Token = stateMachineToken
+                    },new CTS_ChangeEquipStateMessage()
+                    {
+                        token = stateMachineToken
+                    });
+                    targetState.Shell = character.StateMachineShell;
+                    character.StateMachineShell.CurrentEquipStateMachine = targetState;
+                    character.StateMachineShell.Character = character;
+                    character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Local();
+                }
+                else
+                {
+                    targetState.Shell = character.StateMachineShell;
+                    character.StateMachineShell.CurrentEquipStateMachine.OnExit_Net();
+                    character.StateMachineShell.CurrentEquipStateMachine.Dispose();
+                    character.StateMachineShell.CurrentEquipStateMachine = targetState;
+                    character.StateMachineShell.Character = character;
+                    character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Net();
+                }
+            }
+            catch (Exception e)
+            {
+                ArchLog.LogError(e);
+            }
+             
         }
         
         public void ChangeState(Character character, StateMachineToken token)

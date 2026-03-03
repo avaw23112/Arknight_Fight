@@ -200,7 +200,7 @@ namespace Core.Graph.Animation
             data.targetRotationWeight = 1f;
             foot.constraint.data = data;
             foot.constraint.weight = Mathf.Max(foot.lockWeight, minIKWeight);
-            Debug.Log($"foot.constraint.weight :{foot.constraint.weight}");
+            //Debug.Log($"foot.constraint.weight :{foot.constraint.weight}");
         }
 
         private void DetachIfNeeded(Transform t)
@@ -254,17 +254,17 @@ namespace Core.Graph.Animation
             if (foot.foot == null || foot.probe == null) return;
 
             float plant = foot.hasPlantParam ? Mathf.Clamp01(animator.GetFloat(foot.plantParamHash)) : 1f;
-            Debug.Log($"{foot.foot.gameObject.name} : plant {plant}");
+            //Debug.Log($"{foot.foot.gameObject.name} : plant {plant}");
             float ground = foot.probe.GroundValidity;
-            Debug.Log($"{foot.foot.gameObject.name} : ground {ground}");
+            //Debug.Log($"{foot.foot.gameObject.name} : ground {ground}");
             float stability = foot.probe.Stability;
-            Debug.Log($"{foot.foot.gameObject.name} : stability {stability}");
+            //Debug.Log($"{foot.foot.gameObject.name} : stability {stability}");
             float reach = 1f;//ComputeReachability(foot);
-            Debug.Log($"{foot.foot.gameObject.name} : reach {reach}");
+            //Debug.Log($"{foot.foot.gameObject.name} : reach {reach}");
             
             float targetLock = Mathf.Clamp01(((reach + stability)*0.5f) * ground * plant);
             foot.lockWeight = Mathf.SmoothDamp(foot.lockWeight, targetLock, ref foot.lockVel, lockSmoothTime);
-            Debug.Log($"{foot.foot.gameObject.name} : targetLock {targetLock}");
+            //Debug.Log($"{foot.foot.gameObject.name} : targetLock {targetLock}");
 
             // RootMotion 位置上限（在锁定后再叠加位置回传）
             bool limitPos = animator.hasRootMotion && animator.applyRootMotion;

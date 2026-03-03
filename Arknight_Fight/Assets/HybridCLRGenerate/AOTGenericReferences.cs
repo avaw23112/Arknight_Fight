@@ -40,9 +40,13 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// Core.Core.Collector.TypeCollector<Core.Core.Collector.CharacterToken,object>
 	// Core.Core.Collector.TypeCollector<Core.Core.StatModifier.Equip.Collector.EquipToken,object>
 	// Core.Core.Collector.TypeCollector<Core.Core.StateMachine.Collector.StateMachineToken,object>
+	// Core.Core.StatModifier.Context.Context<Core.Core.Context.BaseDodgeState>
 	// Core.Core.StatModifier.Context.Context<Core.Core.Context.BaseMovementState>
+	// Core.Core.StatModifier.Modifier.IStatModifier<Core.Core.Context.BaseDodgeState>
 	// Core.Core.StatModifier.Modifier.IStatModifier<Core.Core.Context.BaseMovementState>
+	// Core.Core.StatModifier.Modifier.ModifierBuckets.<>c__DisplayClass5_0<Core.Core.Context.BaseDodgeState>
 	// Core.Core.StatModifier.Modifier.ModifierBuckets.<>c__DisplayClass5_0<Core.Core.Context.BaseMovementState>
+	// Core.Core.StatModifier.Modifier.ModifierBuckets<Core.Core.Context.BaseDodgeState>
 	// Core.Core.StatModifier.Modifier.ModifierBuckets<Core.Core.Context.BaseMovementState>
 	// Core.Core.StateMachine.StateMachineShell.StateMachineHook.Hook<float,float>
 	// Core.Core.StateMachine.StateMachineShell.StateMachineHook<float,float>
@@ -161,6 +165,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// LayerBase.Core.UnmanagedList.UnmanagedList<Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent>
 	// LayerBase.Core.UnmanagedList.UnmanagedList<LayerBase.Core.Event.Event<Core.Core.Event.LocalCommend_CreateCharacter>>
 	// LayerBase.Core.UnmanagedList.UnmanagedList<LayerBase.Core.Event.Event<Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent>>
+	// LayerBase.Event.Delay.IDelayPublisher<Core.InputSystem.CharacterControlEvent.LocalPlayerCrouchEvent>
+	// LayerBase.Event.Delay.IDelayPublisher<Core.InputSystem.CharacterControlEvent.LocalPlayerDodgeEvent>
+	// LayerBase.Event.Delay.IDelayPublisher<Core.InputSystem.CharacterControlEvent.LocalPlayerJumpEvent>
 	// LayerBase.Event.Delay.IDelayPublisher<Core.InputSystem.CharacterControlEvent.LocalPlayerLookEvent>
 	// LayerBase.Event.Delay.IDelayPublisher<Core.InputSystem.CharacterControlEvent.LocalPlayerMoveEvent>
 	// LayerBase.Event.EventMetaData.EventMetaData<Core.Core.Event.LocalCommend_CreateCharacter>
@@ -191,6 +198,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Action<UnityEngine.Vector2>
 	// System.Action<UnityEngine.Vector3>
 	// System.Action<int>
+	// System.Action<object,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo>
 	// System.Action<object,LayerBase.Core.Event.Event<Core.Core.Event.LocalCommend_CreateCharacter>>
 	// System.Action<object,LayerBase.Core.Event.Event<Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent>>
 	// System.Action<object,object,object>
@@ -687,51 +695,112 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	public void RefMethods()
 	{
 		// System.Void Arch.ArchExtensions_Entity.Setter<Core.Entity.ViewComponent>(Arch.Core.Entity,RefEvent.RefAction<Core.Entity.ViewComponent>)
+		// Core.Entity.IsDodgeComponent& Arch.Core.Archetype.Get<Core.Entity.IsDodgeComponent>(Arch.Core.Slot&)
 		// Core.Entity.ViewComponent& Arch.Core.Archetype.Get<Core.Entity.ViewComponent>(Arch.Core.Slot&)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& Arch.Core.Archetype.Get<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Arch.Core.Slot&)
+		// Core.Graph.PhysicsWrapper.GravityComponent& Arch.Core.Archetype.Get<Core.Graph.PhysicsWrapper.GravityComponent>(Arch.Core.Slot&)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& Arch.Core.Archetype.Get<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(Arch.Core.Slot&)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& Arch.Core.Archetype.Get<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(Arch.Core.Slot&)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& Arch.Core.Archetype.Get<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Arch.Core.Slot&)
 		// bool Arch.Core.Archetype.Has<Core.Entity.ViewComponent>()
+		// bool Arch.Core.Archetype.Has<Core.Graph.PhysicsWrapper.CollisionToggleComponent>()
+		// bool Arch.Core.Archetype.Has<Core.Graph.PhysicsWrapper.GravityComponent>()
+		// bool Arch.Core.Archetype.Has<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>()
 		// System.Void Arch.Core.Archetype.Set<Core.Entity.ViewComponent>(Arch.Core.Slot&,Core.Entity.ViewComponent&)
 		// System.Void Arch.Core.Chunk.Copy<Core.Entity.ViewComponent>(int,Core.Entity.ViewComponent&)
+		// Core.Entity.IsDodgeComponent& Arch.Core.Chunk.Get<Core.Entity.IsDodgeComponent>(int)
 		// Core.Entity.ViewComponent& Arch.Core.Chunk.Get<Core.Entity.ViewComponent>(int)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& Arch.Core.Chunk.Get<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(int)
+		// Core.Graph.PhysicsWrapper.GravityComponent& Arch.Core.Chunk.Get<Core.Graph.PhysicsWrapper.GravityComponent>(int)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& Arch.Core.Chunk.Get<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(int)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& Arch.Core.Chunk.Get<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(int)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& Arch.Core.Chunk.Get<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(int)
+		// Core.Entity.IsDodgeComponent[] Arch.Core.Chunk.GetArray<Core.Entity.IsDodgeComponent>()
 		// Core.Entity.ViewComponent[] Arch.Core.Chunk.GetArray<Core.Entity.ViewComponent>()
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent[] Arch.Core.Chunk.GetArray<Core.Graph.PhysicsWrapper.CollisionToggleComponent>()
+		// Core.Graph.PhysicsWrapper.GravityComponent[] Arch.Core.Chunk.GetArray<Core.Graph.PhysicsWrapper.GravityComponent>()
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent[] Arch.Core.Chunk.GetArray<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>()
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent[] Arch.Core.Chunk.GetArray<Core.Graph.PhysicsWrapper.PhysicsContactComponent>()
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent[] Arch.Core.Chunk.GetArray<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>()
+		// Core.Entity.IsDodgeComponent& Arch.Core.Chunk.GetFirst<Core.Entity.IsDodgeComponent>()
 		// Core.Entity.ViewComponent& Arch.Core.Chunk.GetFirst<Core.Entity.ViewComponent>()
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& Arch.Core.Chunk.GetFirst<Core.Graph.PhysicsWrapper.CollisionToggleComponent>()
+		// Core.Graph.PhysicsWrapper.GravityComponent& Arch.Core.Chunk.GetFirst<Core.Graph.PhysicsWrapper.GravityComponent>()
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& Arch.Core.Chunk.GetFirst<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>()
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& Arch.Core.Chunk.GetFirst<Core.Graph.PhysicsWrapper.PhysicsContactComponent>()
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& Arch.Core.Chunk.GetFirst<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>()
+		// int Arch.Core.Chunk.Index<Core.Entity.IsDodgeComponent>()
 		// int Arch.Core.Chunk.Index<Core.Entity.ViewComponent>()
+		// int Arch.Core.Chunk.Index<Core.Graph.PhysicsWrapper.CollisionToggleComponent>()
+		// int Arch.Core.Chunk.Index<Core.Graph.PhysicsWrapper.GravityComponent>()
 		// int Arch.Core.Chunk.Index<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>()
+		// int Arch.Core.Chunk.Index<Core.Graph.PhysicsWrapper.PhysicsContactComponent>()
+		// int Arch.Core.Chunk.Index<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>()
+		// Core.Entity.IsDodgeComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Entity.IsDodgeComponent>(Arch.Core.Entity&)
 		// Core.Entity.ViewComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Entity.ViewComponent>(Arch.Core.Entity&)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Arch.Core.Entity&)
+		// Core.Graph.PhysicsWrapper.GravityComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Graph.PhysicsWrapper.GravityComponent>(Arch.Core.Entity&)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(Arch.Core.Entity&)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(Arch.Core.Entity&)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& Arch.Core.Extensions.EntityExtensions.Get<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Arch.Core.Entity&)
 		// bool Arch.Core.Extensions.EntityExtensions.Has<Core.Entity.ViewComponent>(Arch.Core.Entity&)
+		// bool Arch.Core.Extensions.EntityExtensions.Has<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Arch.Core.Entity&)
+		// bool Arch.Core.Extensions.EntityExtensions.Has<Core.Graph.PhysicsWrapper.GravityComponent>(Arch.Core.Entity&)
+		// bool Arch.Core.Extensions.EntityExtensions.Has<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Arch.Core.Entity&)
 		// System.Void Arch.Core.Extensions.EntityExtensions.Set<Core.Entity.ViewComponent>(Arch.Core.Entity&,Core.Entity.ViewComponent&)
+		// Core.Entity.IsDodgeComponent& Arch.Core.World.Get<Core.Entity.IsDodgeComponent>(Arch.Core.Entity)
 		// Core.Entity.ViewComponent& Arch.Core.World.Get<Core.Entity.ViewComponent>(Arch.Core.Entity)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& Arch.Core.World.Get<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Arch.Core.Entity)
+		// Core.Graph.PhysicsWrapper.GravityComponent& Arch.Core.World.Get<Core.Graph.PhysicsWrapper.GravityComponent>(Arch.Core.Entity)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& Arch.Core.World.Get<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(Arch.Core.Entity)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& Arch.Core.World.Get<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(Arch.Core.Entity)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& Arch.Core.World.Get<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Arch.Core.Entity)
 		// Arch.Core.Events.Events<Core.Entity.ViewComponent>& modreq(System.Runtime.InteropServices.InAttribute) Arch.Core.World.GetEvents<Core.Entity.ViewComponent>()
 		// bool Arch.Core.World.Has<Core.Entity.ViewComponent>(Arch.Core.Entity)
+		// bool Arch.Core.World.Has<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Arch.Core.Entity)
+		// bool Arch.Core.World.Has<Core.Graph.PhysicsWrapper.GravityComponent>(Arch.Core.Entity)
+		// bool Arch.Core.World.Has<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Arch.Core.Entity)
 		// System.Void Arch.Core.World.OnComponentSet<Core.Entity.ViewComponent>(Arch.Core.Entity)
 		// System.Void Arch.Core.World.Set<Core.Entity.ViewComponent>(Arch.Core.Entity,Core.Entity.ViewComponent&)
 		// object Arch.Resource.ArchRes.Instantiate<object>(string,UnityEngine.Transform)
 		// Cysharp.Threading.Tasks.UniTask<object> Arch.Resource.ArchRes.InstantiateAsync<object>(string,UnityEngine.Transform)
 		// object Arch.Resource.IResProvider.Instantiate<object>(string,UnityEngine.Transform)
 		// Cysharp.Threading.Tasks.UniTask<object> Arch.Resource.IResProvider.InstantiateAsync<object>(string,UnityEngine.Transform)
+		// Core.Entity.IsDodgeComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Entity.IsDodgeComponent>(Core.Entity.IsDodgeComponent[])
 		// Core.Entity.ViewComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Entity.ViewComponent>(Core.Entity.ViewComponent[])
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Core.Graph.PhysicsWrapper.CollisionToggleComponent[])
+		// Core.Graph.PhysicsWrapper.GravityComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Graph.PhysicsWrapper.GravityComponent>(Core.Graph.PhysicsWrapper.GravityComponent[])
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(Core.Graph.PhysicsWrapper.KinematicVelocityComponent[])
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(Core.Graph.PhysicsWrapper.PhysicsContactComponent[])
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReference<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Core.Graph.PhysicsWrapper.PhysicsProbeComponent[])
 		// int& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReferenceAt<int>(int[],int)
 		// object& CommunityToolkit.HighPerformance.ArrayExtensions.DangerousGetReferenceAt<object>(object[],int)
+		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Entity.IsDodgeComponent>()
 		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Entity.ViewComponent>()
+		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Graph.PhysicsWrapper.CollisionToggleComponent>()
+		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Graph.PhysicsWrapper.GravityComponent>()
 		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>()
+		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Graph.PhysicsWrapper.PhysicsContactComponent>()
+		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>()
 		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<int>()
 		// System.IntPtr CommunityToolkit.HighPerformance.Helpers.Internals.RuntimeHelpers.GetArrayDataByteOffset<object>()
+		// Core.Entity.IsDodgeComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Entity.IsDodgeComponent>(object,System.IntPtr)
 		// Core.Entity.ViewComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Entity.ViewComponent>(object,System.IntPtr)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(object,System.IntPtr)
+		// Core.Graph.PhysicsWrapper.GravityComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Graph.PhysicsWrapper.GravityComponent>(object,System.IntPtr)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(object,System.IntPtr)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(object,System.IntPtr)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(object,System.IntPtr)
 		// int& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<int>(object,System.IntPtr)
 		// object& CommunityToolkit.HighPerformance.Helpers.ObjectMarshal.DangerousGetObjectDataReferenceAt<object>(object,System.IntPtr)
 		// Core.Core.Collector.CharacterToken Core.Core.Collector.CharacterCollector.GetToken<object>()
 		// Core.Core.Collector.CharacterToken Core.Core.Collector.TypeCollector<Core.Core.Collector.CharacterToken,object>.GetToken<object>()
 		// Core.Core.StatModifier.Equip.Collector.EquipToken Core.Core.Collector.TypeCollector<Core.Core.StatModifier.Equip.Collector.EquipToken,object>.GetToken<object>()
 		// Core.Core.StateMachine.Collector.StateMachineToken Core.Core.Collector.TypeCollector<Core.Core.StateMachine.Collector.StateMachineToken,object>.GetToken<object>()
+		// System.Void Core.Core.Manager.CharacterStateManager.ChangeState<object,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo>(Core.Entity.Character,Core.Core.StateMachine.Collector.StateMachineToken,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo,System.Action<object,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo>)
 		// Core.Core.StatModifier.Equip.Collector.EquipToken Core.Core.StatModifier.Equip.Collector.EquipCollector.GetToken<object>()
 		// Core.Core.StateMachine.Collector.StateMachineToken Core.Core.StateMachine.Collector.StateMachineCollector.GetToken<object>()
+		// System.Void Core.Core.StateMachine.StateMachineShell.StateMachineShell.ChangeState<object,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo>(Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo,System.Action<object,Assets.HotFix.Test.CharacterTest.StateMachine.Character.DodgeEnterInfo>)
 		// System.Void Core.Core.StateMachine.StateMachineShell.StateMachineShell.ChangeState<object>()
 		// object Core.Interactive.UI.Tools.UITools.UITool.FindComponentInChild<object>(UnityEngine.GameObject,string,bool,System.StringComparison)
 		// System.Void Events.HU_EVENTBUS.Publish<Test.AfterGameStart>(Test.AfterGameStart&)
@@ -804,13 +873,23 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 		// LayerBase.Tools.Timer.TimerToken LayerBase.Tools.Timer.TimerScheduler.RegisterOnFrequency<Core.Core.Event.LocalCommend_CreateCharacter>(Core.Core.Event.LocalCommend_CreateCharacter&,System.Action<LayerBase.Core.Event.Event<Core.Core.Event.LocalCommend_CreateCharacter>>)
 		// LayerBase.Tools.Timer.TimerToken LayerBase.Tools.Timer.TimerScheduler.RegisterOnFrequency<Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent>(Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent&,System.Action<LayerBase.Core.Event.Event<Core.InputSystem.Event.InteractLayerEvent.LocalCommend_SwitchInputSystemEvent>>)
 		// System.Void System.Array.Resize<object>(object[]&,int)
+		// Core.Entity.IsDodgeComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Entity.IsDodgeComponent>(Core.Entity.IsDodgeComponent&,int)
 		// Core.Entity.ViewComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Entity.ViewComponent>(Core.Entity.ViewComponent&,int)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Graph.PhysicsWrapper.CollisionToggleComponent>(Core.Graph.PhysicsWrapper.CollisionToggleComponent&,int)
+		// Core.Graph.PhysicsWrapper.GravityComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Graph.PhysicsWrapper.GravityComponent>(Core.Graph.PhysicsWrapper.GravityComponent&,int)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(Core.Graph.PhysicsWrapper.KinematicVelocityComponent&,int)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Graph.PhysicsWrapper.PhysicsContactComponent>(Core.Graph.PhysicsWrapper.PhysicsContactComponent&,int)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& System.Runtime.CompilerServices.Unsafe.Add<Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(Core.Graph.PhysicsWrapper.PhysicsProbeComponent&,int)
 		// int& System.Runtime.CompilerServices.Unsafe.Add<int>(int&,System.IntPtr)
 		// object& System.Runtime.CompilerServices.Unsafe.Add<object>(object&,System.IntPtr)
 		// byte& System.Runtime.CompilerServices.Unsafe.AddByteOffset<byte>(byte&,System.IntPtr)
+		// Core.Entity.IsDodgeComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Entity.IsDodgeComponent>(byte&)
 		// Core.Entity.ViewComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Entity.ViewComponent>(byte&)
+		// Core.Graph.PhysicsWrapper.CollisionToggleComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Graph.PhysicsWrapper.CollisionToggleComponent>(byte&)
+		// Core.Graph.PhysicsWrapper.GravityComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Graph.PhysicsWrapper.GravityComponent>(byte&)
 		// Core.Graph.PhysicsWrapper.KinematicVelocityComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Graph.PhysicsWrapper.KinematicVelocityComponent>(byte&)
+		// Core.Graph.PhysicsWrapper.PhysicsContactComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Graph.PhysicsWrapper.PhysicsContactComponent>(byte&)
+		// Core.Graph.PhysicsWrapper.PhysicsProbeComponent& System.Runtime.CompilerServices.Unsafe.As<byte,Core.Graph.PhysicsWrapper.PhysicsProbeComponent>(byte&)
 		// System.Threading.Volatile.VolatileObject& System.Runtime.CompilerServices.Unsafe.As<object,System.Threading.Volatile.VolatileObject>(object&)
 		// int& System.Runtime.CompilerServices.Unsafe.As<byte,int>(byte&)
 		// object& System.Runtime.CompilerServices.Unsafe.As<byte,object>(byte&)

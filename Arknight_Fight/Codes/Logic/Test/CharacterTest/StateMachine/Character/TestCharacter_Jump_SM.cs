@@ -38,9 +38,6 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             Shell.Character.AnimationController.CrossfadeState(0, "Jump", 0.05f, loop: false);
 
             var moveCtx = Shell.Character.BaseMovementState.GetFinal();
-            float baseSpeed = moveCtx.MoveSpeed;
-            float finalSpeed = baseSpeed;
-            Shell.CharacterSMHook.OnMove.Invoke(baseSpeed, ref finalSpeed);
 
             float gravityY = Physics.gravity.y;
             if (Shell.Character.Entity.Has<GravityComponent>())
@@ -62,22 +59,14 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
             var velocity = velocityComponent.Velocity;
             velocity.y = jumpVelocity;
-
-            airHorizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-            if (Shell.Character.IsGrounded() && airHorizontalVelocity.sqrMagnitude <= 0.0001f &&
-                Shell.CharacterAction.OnPlayerMove.TryGet(out LocalPlayerMoveEvent moveEvent))
-            {
-                Vector3 localInput = new Vector3(moveEvent.MoveVector.x, 0f, moveEvent.MoveVector.y);
-                if (localInput.sqrMagnitude > 0.0001f && moveEvent.MoveAmount > 0f)
-                {
-                    Vector3 worldMoveDir = Shell.Character.LocalToWorld(localInput);
-                    airHorizontalVelocity = worldMoveDir * finalSpeed;
-                }
-            }
-
-            velocity.x = airHorizontalVelocity.x;
-            velocity.z = airHorizontalVelocity.z;
             velocityComponent.Velocity = velocity;
+            bool hasMoveEvent = Shell.CharacterAction.OnPlayerMove.TryGet(out LocalPlayerMoveEvent moveEvent);
+            CharacterMoveSystem.InitializeAirHorizontalVelocity(
+                Shell.Character,
+                CharacterPhysicsSystem.IsGrounded(Shell.Character),
+                hasMoveEvent,
+                moveEvent,
+                ref airHorizontalVelocity);
 
             localSmoothVelocity = Vector3.zero;
             localCurrentVelocity = Vector3.zero;
@@ -102,44 +91,20 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                 });
             }
 
-  
-
-            var moveCtx = Shell.Character.BaseMovementState.GetFinal();
-            float baseSpeed = moveCtx.MoveSpeed;
-            float finalSpeed = baseSpeed;
-            Shell.CharacterSMHook.OnMove.Invoke(baseSpeed, ref finalSpeed);
-
-            Vector3 localInput = new Vector3(moveEvent.MoveVector.x, 0f, moveEvent.MoveVector.y);
-            Vector3 targetHorizontalVelocity = Vector3.zero;
-            if (localInput.sqrMagnitude > 0.0001f && moveEvent.MoveAmount > 0f)
-            {
-                Vector3 worldMoveDir = Shell.Character.LocalToWorld(localInput);
-                targetHorizontalVelocity = worldMoveDir * finalSpeed;
-            }
-
-            float accel = targetHorizontalVelocity.sqrMagnitude > 0f ? AirControlAcceleration : AirControlDeceleration;
-            airHorizontalVelocity = Vector3.MoveTowards(airHorizontalVelocity, targetHorizontalVelocity, accel * Time.deltaTime);
-
+            CharacterMoveSystem.AirMove(
+                Shell.Character,
+                moveEvent,
+                AirControlAcceleration,
+                AirControlDeceleration,
+                ref airHorizontalVelocity,
+                ref localSmoothVelocity,
+                ref localCurrentVelocity);
+            
             ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
             Vector3 velocity = velocityComponent.Velocity;
-            velocity.x = airHorizontalVelocity.x;
-            velocity.z = airHorizontalVelocity.z;
-            velocityComponent.Velocity = velocity;
-
-            Vector3 localVelocity = Shell.Character.WorldToLocal(airHorizontalVelocity);
-            if (localCurrentVelocity == Vector3.zero)
-            {
-                localCurrentVelocity = localVelocity;
-            }
-            else
-            {
-                localCurrentVelocity = Vector3.SmoothDamp(localCurrentVelocity, localVelocity, ref localSmoothVelocity, 0.1f);
-            }
-            Shell.Character.AnimationController.SetFloat("HorizontalSpeed", localCurrentVelocity.x);
-            Shell.Character.AnimationController.SetFloat("VerticalSpeed", localCurrentVelocity.z);
 
             airborneTime += Time.deltaTime;
-            bool isGrounded = Shell.Character.IsGrounded();
+            bool isGrounded =CharacterPhysicsSystem.IsGrounded(Shell.Character);
             if (!hasLeftGround && !isGrounded)
             {
                 hasLeftGround = true;

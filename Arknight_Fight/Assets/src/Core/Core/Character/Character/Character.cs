@@ -71,10 +71,14 @@ namespace Core.Entity
                 new PhysicsProbeComponent(),
                 new PhysicsContactComponent(),
                 new CollisionToggleComponent(),
-                new RigidbodyComponent(),
+                // 默认启用 AutoClearForces，避免外力累计导致速度漂移
+                RigidbodyComponent.Default,
                 new KinematicVelocityComponent(),
                 new KinematicDeltaComponent(),
-                new GravityComponent());
+                new GravityComponent(),
+                new IsDodgeComponent()
+                );
+            
         }
 
         /// <summary>
@@ -86,11 +90,29 @@ namespace Core.Entity
         /// <param name="mass">刚体质量，<=0 视为静态。</param>
         public void RegisterPhysics(in PhysicsProbeConfig config, bool enableCollision = true, bool enableGravity = true, float mass = 1f)
         {
-            PhysicsEntityBootstrap.EnsurePhysicsComponents(Entity, config, enableCollision);
+            PhysicsProbeConfig runtimeConfig = config;
+            if (runtimeConfig.IgnoreColliderInstanceId == 0 && gameObject != null)
+            {
+                // 默认忽略角色自身主碰撞体，避免采样误判为墙/地面。
+                Collider selfCollider = gameObject.GetComponent<Collider>();
+                if (selfCollider == null)
+                {
+                    selfCollider = gameObject.GetComponentInChildren<Collider>();
+                }
+                if (selfCollider != null)
+                {
+                    runtimeConfig.IgnoreColliderInstanceId = selfCollider.GetInstanceID();
+                }
+            }
+
+            PhysicsEntityBootstrap.EnsurePhysicsComponents(Entity, runtimeConfig, enableCollision);
 
             // 配置刚体质量（EnsurePhysicsComponents 已保证组件存在）。
             ref var body = ref Entity.Get<RigidbodyComponent>();
             body.Mass = mass;
+            // 角色采用“每帧消费外力”的模式，注册时强制清理历史力并开启自动清零。
+            body.AccumulatedForce = Vector3.zero;
+            body.AutoClearForces = true;
 
             // 按需开关重力。
             if (enableGravity)

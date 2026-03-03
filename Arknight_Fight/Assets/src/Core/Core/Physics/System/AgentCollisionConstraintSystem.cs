@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arch;
 using Arch.Core;
 using Arch.Core.Extensions;
+using Attributes;
 using UnityEngine;
 using Core.Entity;
 using Core.Core.Entity.Enemy.Component;
@@ -17,6 +18,7 @@ namespace Core.Graph.PhysicsWrapper.System
     /// - Boss ↔ Enemy：Boss 继续推开 Enemy（正向力）。
     /// </summary>
     [System]
+    [Forget]
     [Preserve]
     public class AgentCollisionConstraintSystem : UpdateSystem
     {
