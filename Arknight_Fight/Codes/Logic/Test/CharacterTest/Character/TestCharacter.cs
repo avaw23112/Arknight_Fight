@@ -102,6 +102,14 @@ namespace Assets.HotFix.Test.CharacterTest.Character
                 KeepVerticalVelocity = true,
                 AnimationStateName = "Dodge",
             });
+
+            BaseAttackState = new Context<BaseAttackState>(new BaseAttackState()
+            {
+                ComboQueueOpenNormalized = 0.35f,
+                ComboQueueCloseNormalized = 0.9f,
+                AttackEndNormalized = 0.98f,
+                HeavyPriorityOverLight = true,
+            });
         }
     }
 }

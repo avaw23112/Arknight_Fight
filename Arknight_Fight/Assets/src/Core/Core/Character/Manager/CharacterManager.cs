@@ -252,6 +252,7 @@ namespace Core.Core.Manager
             if (IsMarkedLocalCharacter)
             {
                 m_playerCharacter.StateMachineShell.CurrentCharacterStateMachine.OnUpdate_Local();
+                m_playerCharacter.StateMachineShell.CurrentEquipStateMachine.OnUpdate_Local();
                 m_playerCharacter.UploadingCharacterState();
                 m_playerCharacter.BuffController.Update(Time.deltaTime);
             }
@@ -259,6 +260,7 @@ namespace Core.Core.Manager
             foreach (var m_otherCharacter in m_otherCharactersDic.Values)
             {
                 m_otherCharacter.StateMachineShell.CurrentCharacterStateMachine.OnUpdate_Net();
+                m_otherCharacter.StateMachineShell.CurrentEquipStateMachine.OnUpdate_Net();
                 m_otherCharacter.BuffController.Update(Time.deltaTime);
             }
         }

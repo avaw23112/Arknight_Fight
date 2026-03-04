@@ -17,6 +17,8 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
         private const float AirControlAcceleration = 20f;
         private const float AirControlDeceleration = 8f;
         private const float JumpLockTime = 0.05f;
+        private const float MinMassEpsilon = 1e-4f;
+        private const float MinDeltaTimeEpsilon = 1e-4f;
 
         private Vector3 airHorizontalVelocity;
         private Vector3 localSmoothVelocity;
@@ -57,9 +59,15 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             float jumpVelocity = Mathf.Sqrt(2f * Mathf.Abs(gravityY) * jumpHeight);
 
             ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
-            var velocity = velocityComponent.Velocity;
-            velocity.y = jumpVelocity;
-            velocityComponent.Velocity = velocity;
+            ref var body = ref Shell.Character.Entity.Get<RigidbodyComponent>();
+
+            float mass = Mathf.Max(MinMassEpsilon, body.Mass);
+            float dt = Mathf.Max(MinDeltaTimeEpsilon, Time.deltaTime);
+            float currentVerticalSpeed = velocityComponent.Velocity.y;
+            float requiredDeltaV = Mathf.Max(0f, jumpVelocity - currentVerticalSpeed);
+            float jumpForceY = requiredDeltaV * mass / dt;
+            body.AccumulatedForce += Vector3.up * jumpForceY;
+
             bool hasMoveEvent = Shell.CharacterAction.OnPlayerMove.TryGet(out LocalPlayerMoveEvent moveEvent);
             CharacterMoveSystem.InitializeAirHorizontalVelocity(
                 Shell.Character,
@@ -99,30 +107,34 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
                 ref airHorizontalVelocity,
                 ref localSmoothVelocity,
                 ref localCurrentVelocity);
-            
+
             ref var velocityComponent = ref Shell.Character.Entity.Get<KinematicVelocityComponent>();
             Vector3 velocity = velocityComponent.Velocity;
 
             airborneTime += Time.deltaTime;
-            bool isGrounded =CharacterPhysicsSystem.IsGrounded(Shell.Character);
+            bool isGrounded = CharacterPhysicsSystem.IsGrounded(Shell.Character);
+
             if (!hasLeftGround && !isGrounded)
             {
                 hasLeftGround = true;
             }
 
-            if (airborneTime < JumpLockTime || !hasLeftGround || !isGrounded || velocity.y > 0f)
+            // Failsafe: if jump never leaves ground for a short window, exit jump state.
+            if (!hasLeftGround &&
+                isGrounded &&
+                airborneTime >= JumpLockTime)
+            {
+                ExitToGroundState(moveEvent);
+                return;
+            }
+
+            // Once character has truly left ground, re-grounding should end jump immediately.
+            if (airborneTime < JumpLockTime || !hasLeftGround || !isGrounded)
             {
                 return;
             }
 
-            if (moveEvent.MoveAmount > 0f && moveEvent.MoveVector != Vector2.zero)
-            {
-                Shell.ChangeState<TestCharacter_Move_SM>();
-            }
-            else
-            {
-                Shell.ChangeState<TestCharacter_Idle_SM>();
-            }
+            ExitToGroundState(moveEvent);
         }
 
         public override void OnExit_Local()
@@ -133,6 +145,18 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
             airHorizontalVelocity = Vector3.zero;
             hasLeftGround = false;
             airborneTime = 0f;
+        }
+
+        private void ExitToGroundState(in LocalPlayerMoveEvent moveEvent)
+        {
+            if (moveEvent.MoveAmount > 0f && moveEvent.MoveVector != Vector2.zero)
+            {
+                Shell.ChangeState<TestCharacter_Move_SM>();
+            }
+            else
+            {
+                Shell.ChangeState<TestCharacter_Idle_SM>();
+            }
         }
     }
 }

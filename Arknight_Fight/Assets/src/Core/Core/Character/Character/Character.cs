@@ -51,6 +51,7 @@ namespace Core.Entity
         //基础状态
         public Context<BaseMovementState> BaseMovementState;
         public Context<BaseDodgeState> BaseDodgeState;
+        public Context<BaseAttackState> BaseAttackState;
 
         protected Character()
         {
@@ -115,23 +116,10 @@ namespace Core.Entity
             body.AutoClearForces = true;
 
             // 按需开关重力。
-            if (enableGravity)
-            {
-                if (!Entity.Has<GravityComponent>())
-                {
-                    Entity.Set(GravityComponent.Default);
-                }
-                else
-                {
-                    ref var gravity = ref Entity.Get<GravityComponent>();
-                    gravity.Enabled = true;
-                }
-            }
-            else if (Entity.Has<GravityComponent>())
-            {
-                ref var gravity = ref Entity.Get<GravityComponent>();
-                gravity.Enabled = false;
-            }
+            ref var gravity = ref Entity.Get<GravityComponent>();
+            gravity.Enabled = enableGravity;
+            gravity.Gravity = Physics.gravity;
+            gravity.GravityScale = 1;
         }
 
         public void SyncPosition(Vector3 position)

@@ -1,6 +1,7 @@
 using Arch;
 using Arch.Core;
 using Arch.Core.Extensions;
+using Arch.Tools;
 using Attributes;
 using UnityEngine;
 using Core.Entity;
@@ -27,21 +28,19 @@ namespace Core.Graph.PhysicsWrapper.System
             Vector3 v = velocity.Velocity;
 
             // 顶部撞击，清理上升速度
-            if (contact.State.HasCeiling && v.y > 0f)
-            {
-                v.y = 0f;
-            }
-
+           if (contact.State.HasCeiling && v.y > 0f)
+           {
+               v.y = 0f;
+           }
+            
+            v += gravity.Gravity * gravity.GravityScale * dt;
+            
             // 贴地时保持微小下压，防抖
-            if (contact.State.IsGrounded && v.y <= 0f)
+            if (contact.State.IsGrounded)
             {
-                v.y = Mathf.Max(v.y, gravity.GroundedGravity);
+                v -= gravity.Gravity * gravity.GravityScale * dt;
             }
-            else
-            {
-                v += gravity.Gravity * gravity.GravityScale * dt;
-            }
-
+            
             velocity.Velocity = v;
         }
     }

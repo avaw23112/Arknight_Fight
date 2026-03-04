@@ -53,4 +53,20 @@ namespace Core.Core.Context
         };
     }
 
+    public struct BaseAttackState
+    {
+        public float ComboQueueOpenNormalized;
+        public float ComboQueueCloseNormalized;
+        public float AttackEndNormalized;
+        public bool HeavyPriorityOverLight;
+
+        public static BaseAttackState Default => new BaseAttackState
+        {
+            ComboQueueOpenNormalized = 0.35f,
+            ComboQueueCloseNormalized = 0.9f,
+            AttackEndNormalized = 0.98f,
+            HeavyPriorityOverLight = true,
+        };
+    }
+
 }

@@ -166,6 +166,7 @@ namespace Core.Core.Manager
             catch (Exception e)
             {
                 ArchLog.LogError(e);
+                throw;
             }
         }
 
@@ -217,6 +218,7 @@ namespace Core.Core.Manager
             catch (Exception e)
             {
                 ArchLog.LogError(e);
+                throw;
             }
              
         }
