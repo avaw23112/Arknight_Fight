@@ -105,10 +105,9 @@ namespace Assets.HotFix.Test.CharacterTest.Character
 
             BaseAttackState = new Context<BaseAttackState>(new BaseAttackState()
             {
-                ComboQueueOpenNormalized = 0.35f,
-                ComboQueueCloseNormalized = 0.9f,
-                AttackEndNormalized = 0.98f,
-                HeavyPriorityOverLight = true,
+                AttackSpeed = 1f,
+                CriticalChance = 0.1f,
+                CriticalDamageMultiplier = 1.5f,
             });
         }
     }

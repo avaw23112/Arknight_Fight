@@ -8,9 +8,27 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
     {
         public override void OnUpdate_Local()
         {
+            if (Shell.WeaponAction.OnPlayerCounterattack.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_GuardLightAttack_1_SM>();
+                return;
+            }
+
+            if (Shell.WeaponAction.OnPlayerBlockingOrAim.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_GuardPrepare_1_SM>();
+                return;
+            }
+
             if (Shell.WeaponAction.OnPlayerPrepareAttack1.TryTake(out _))
             {
                 Shell.ChangeEquipState<TestEquip_HeavyAttack_1_Prepare_SM>();
+                return;
+            }
+
+            if (Shell.WeaponAction.OnPlayerChargeAttack1.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_HeavyAttack_1_SM>();
                 return;
             }
 
@@ -20,26 +38,25 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
             }
         }
 
-        public override void OnUpdate_Net()
-        {
-        }
+        public override void OnUpdate_Net() { }
 
         public override void OnEnter_Local()
         {
-            Shell.Character.AnimationController.PlayState(1, "Idle", loop: true);
+            PlayIdleAnimation();
         }
 
         public override void OnEnter_Net()
         {
+            PlayIdleAnimation();
+        }
+
+        public override void OnExit_Local() { }
+
+        public override void OnExit_Net() { }
+
+        private void PlayIdleAnimation()
+        {
             Shell.Character.AnimationController.PlayState(1, "Idle", loop: true);
-        }
-
-        public override void OnExit_Local()
-        {
-        }
-
-        public override void OnExit_Net()
-        {
         }
     }
 }

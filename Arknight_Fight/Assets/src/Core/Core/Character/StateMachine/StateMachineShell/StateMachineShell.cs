@@ -162,17 +162,5 @@ namespace Core.Core.StateMachine.StateMachineShell
             var equipStateMachineToken = StateMachineCollector.GetToken<T>();
             characterStateManager.ChangeEquipState<T,StateInfo>(Character,equipStateMachineToken,stateInfo,stateDataImport);
         }
-
-        //状态机Hook
-        
-        //命中敌人
-        
-        //InAir
-        
-        //OnGround
-        
-        //OnWall
-        
-        //OnCrouch
     }
 }

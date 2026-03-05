@@ -10,7 +10,6 @@ using Core.Graph.PhysicsWrapper;
 using Core.Core.Entity.Boss;
 using Core.Core.Entity.Boss.Collector;
 using Core.Core.Entity.Boss.Component;
-using Core.Core.Entity.Enemy;
 using Core.Core.Entity.Enemy.Collector;
 using Core.Core.Entity.Enemy.Component;
 using Core.Core.Event;
@@ -37,6 +36,92 @@ namespace Core.Core.Entity
         private readonly IService service;
         private readonly EntityHandleTable entityHandleTable = new EntityHandleTable();
         private readonly List<NetEntityToken> destroyBuffer = new List<NetEntityToken>(32);
+        private static readonly ComponentType[] EnemyCreateSignature =
+        {
+            typeof(PositionComponent),
+            typeof(RotationComponent),
+            typeof(EnemyTag),
+            typeof(ArchetypeInfoComponent),
+            typeof(ViewComponent),
+            typeof(EnemyIdentityComponent),
+            typeof(EnemyCapabilityMaskComponent),
+            typeof(EnemyLodComponent),
+            typeof(EnemyBlackboardComponent),
+            typeof(EnemyDirtyFlagsComponent),
+            typeof(EnemySyncShadowComponent),
+            typeof(EnemyCommandMailboxComponent),
+            typeof(EnemyTargetRequestComponent),
+            typeof(EnemyNavRequestComponent),
+            typeof(EnemyHitInboxComponent),
+            typeof(EnemyBuffRequestComponent),
+            typeof(EnemyProjectileRequestComponent),
+            typeof(TargetPolicyComponent),
+            typeof(EnemyTargetRuntimeComponent),
+            typeof(EnemyPerceptionRuntimeComponent),
+            typeof(NavPolicyComponent),
+            typeof(NavTuningComponent),
+            typeof(EnemyNavRuntimeComponent),
+            typeof(EnemyAvoidanceComponent),
+            typeof(KinematicVelocityComponent),
+            typeof(KinematicDeltaComponent),
+            typeof(RigidbodyComponent),
+            typeof(CombatBaseStatComponent),
+            typeof(EnemyCombatRuntimeComponent),
+            typeof(HurtPolicyComponent),
+            typeof(EnemyInterruptStateComponent),
+            typeof(EnemyHurtStateComponent),
+            typeof(EnemyHitResolvedComponent),
+            typeof(EnemyBuffContainerComponent),
+            typeof(EnemyStatModifierAggregateComponent),
+            typeof(BuffResistTagComponent),
+            typeof(ProjectileWeaponConfigComponent),
+            typeof(EnemyChargeRuntimeComponent)
+        };
+
+        private static readonly ComponentType[] EnemyCreateSignatureWithPhysics =
+        {
+            typeof(PositionComponent),
+            typeof(RotationComponent),
+            typeof(EnemyTag),
+            typeof(ArchetypeInfoComponent),
+            typeof(ViewComponent),
+            typeof(EnemyIdentityComponent),
+            typeof(EnemyCapabilityMaskComponent),
+            typeof(EnemyLodComponent),
+            typeof(EnemyBlackboardComponent),
+            typeof(EnemyDirtyFlagsComponent),
+            typeof(EnemySyncShadowComponent),
+            typeof(EnemyCommandMailboxComponent),
+            typeof(EnemyTargetRequestComponent),
+            typeof(EnemyNavRequestComponent),
+            typeof(EnemyHitInboxComponent),
+            typeof(EnemyBuffRequestComponent),
+            typeof(EnemyProjectileRequestComponent),
+            typeof(TargetPolicyComponent),
+            typeof(EnemyTargetRuntimeComponent),
+            typeof(EnemyPerceptionRuntimeComponent),
+            typeof(NavPolicyComponent),
+            typeof(NavTuningComponent),
+            typeof(EnemyNavRuntimeComponent),
+            typeof(EnemyAvoidanceComponent),
+            typeof(KinematicVelocityComponent),
+            typeof(KinematicDeltaComponent),
+            typeof(RigidbodyComponent),
+            typeof(CombatBaseStatComponent),
+            typeof(EnemyCombatRuntimeComponent),
+            typeof(HurtPolicyComponent),
+            typeof(EnemyInterruptStateComponent),
+            typeof(EnemyHurtStateComponent),
+            typeof(EnemyHitResolvedComponent),
+            typeof(EnemyBuffContainerComponent),
+            typeof(EnemyStatModifierAggregateComponent),
+            typeof(BuffResistTagComponent),
+            typeof(ProjectileWeaponConfigComponent),
+            typeof(EnemyChargeRuntimeComponent),
+            typeof(PhysicsProbeComponent),
+            typeof(PhysicsContactComponent),
+            typeof(CollisionToggleComponent)
+        };
 
         private delegate bool TryGetArchetype<in TToken, TArchetype>(TToken token, out TArchetype archetype)
             where TArchetype : LogicEntityArchetype;
@@ -64,9 +149,34 @@ namespace Core.Core.Entity
             CreateInternal<BossArchetypeToken, BossArchetype, BossTag>(
                 token, spawnParams, BossArchetypeCollector.TryGetInstance, BossArchetypeCollector.TryReturnInstance);
 
-        internal Arch.Core.Entity CreateEnemy(EnemyArchetypeToken token, in LogicSpawnParams spawnParams) =>
-            CreateInternal<EnemyArchetypeToken, EnemyArchetype, EnemyTag>(
-                token, spawnParams, EnemyArchetypeCollector.TryGetInstance, EnemyArchetypeCollector.TryReturnInstance);
+        internal Arch.Core.Entity CreateEnemy(EnemyArchetypeToken token, in LogicSpawnParams spawnParams)
+        {
+            if (!EnemyArchetypeCollector.TryGetInstance(token, out var archetype))
+            {
+                ArchLog.LogError($"{nameof(EnemyArchetypeToken)} 不存在此token");
+                return Arch.Core.Entity.Null;
+            }
+
+            bool enablePhysics = spawnParams.EnablePhysics && archetype.EnablePhysics;
+            PhysicsProbeConfig probeConfig = archetype.GetPhysicsProbeConfig();
+            var entity = CreateEnemyEntity(enablePhysics);
+            var ctx = new LogicEntityBuildContext(world, entity, spawnParams);
+            archetype.InitializeEntity(in ctx, token, enablePhysics, archetype.EnableCollision, probeConfig);
+
+            object viewKey = archetype.GetViewKey();
+            GameObject view = viewPool?.Rent(viewKey, spawnParams);
+            if (view != null)
+            {
+                entity.Set(new ViewComponent { gameObject = view });
+                view.transform.SetPositionAndRotation(spawnParams.Position, spawnParams.Rotation);
+            }
+
+            archetype.Configure(in ctx);
+
+            entityHandleTable.Allocate(entity);
+            EnemyArchetypeCollector.TryReturnInstance(archetype);
+            return entity;
+        }
 
         internal void Destroy(Arch.Core.Entity entity)
         {
@@ -131,6 +241,12 @@ namespace Core.Core.Entity
 
             tryReturn(archetype);
             return entity;
+        }
+
+        private Arch.Core.Entity CreateEnemyEntity(bool enablePhysics)
+        {
+            var signature = enablePhysics ? EnemyCreateSignatureWithPhysics : EnemyCreateSignature;
+            return world.Create(signature);
         }
 
         #region 网络消息流：服务器创建 & 客户端同步
@@ -454,5 +570,6 @@ namespace Core.Core.Entity
         }
 
         #endregion
+
     }
 }

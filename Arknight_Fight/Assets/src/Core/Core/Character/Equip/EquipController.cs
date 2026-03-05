@@ -13,7 +13,7 @@ namespace Core.Core.Equip
         StateMachineShell StateMachineShell;
         private readonly List<BaseEquip> equips = new List<BaseEquip>();
         public IEnumerable<BaseEquip> Equips => equips;
-        
+        public BaseEquip CurrentEquip => equips.Count > 0 ? equips[0] : null;
         public EquipController(StateMachineShell stateMachineShell)
         {
             StateMachineShell = stateMachineShell;

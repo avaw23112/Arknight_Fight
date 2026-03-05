@@ -1,4 +1,5 @@
 using Core.Core.Tool;
+using Core.Core.Equip.Context;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
@@ -6,13 +7,14 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
     public class TestEquip_LightAttack_1_SM : TestEquip_AttackComboBase_SM
     {
         protected override string AnimationStateName => "LightAttack_1";
+        protected override EquipAttackWindowKey AttackHitWindowKey => EquipAttackWindowKey.LightAttack1;
 
-        protected override void ChangeToNextLight()
+        protected override void ChangeToLightState()
         {
             Shell.ChangeEquipState<TestEquip_LightAttack_2_SM>();
         }
 
-        protected override void ChangeToNextHeavyPrepare()
+        protected override void ChangeToHeavyState()
         {
             Shell.ChangeEquipState<TestEquip_HeavyAttack_1_Prepare_SM>();
         }

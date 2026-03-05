@@ -86,4 +86,20 @@ namespace Arch
 
 		protected abstract void Run(Entity entity, ref T1 component1, ref T2 component2, ref T3 component3, ref T4 component4, ref T5 component5, ref T6 component6);
 	}
+	
+	public abstract class ReactiveSystem<T1, T2, T3, T4, T5, T6,T7> : BaseReactiveSystem, IReactiveSystem
+		where T1 : IComponent
+		where T2 : IComponent
+		where T3 : IComponent
+		where T4 : IComponent
+		where T5 : IComponent
+		where T6 : IComponent
+	{
+		public override QueryDescription Filter()
+		{
+			return new QueryDescription().WithAll<T1, T2, T3, T4, T5, T6,T7>();
+		}
+
+		protected abstract void Run(Entity entity, ref T1 component1, ref T2 component2, ref T3 component3, ref T4 component4, ref T5 component5, ref T6 component6,ref T7 component7);
+	}
 }

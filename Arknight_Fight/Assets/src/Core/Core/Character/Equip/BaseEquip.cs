@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using Arch.Tools;
 using Core.Core.Domain;
+using Core.Core.Equip.Context;
 using Core.Core.StateMachine;
+using Core.Core.StatModifier.Context;
 using Core.Graph.Camera.Mono;
 using Core.Net.NetEvent.NetEvent.CharacterStateEvent;
 using Tools.WorldState;
@@ -13,9 +15,15 @@ namespace Core.Core.Equip
     public abstract class BaseEquip :RequireStateMachineHook, IDisposable,IWorldState<EquipState>
     {
         public IEnumerable<ModifierDefinition> equipModifierDefinitions;
+        public Context<BaseEquipState> BaseEquipState;
         public GameObject gameObject;
         internal void Init()
         {
+            if (BaseEquipState == null)
+            {
+                BaseEquipState = new Context<BaseEquipState>(default);
+            }
+
             equipModifierDefinitions = BuildDefinition();
             OnInit();
         }
