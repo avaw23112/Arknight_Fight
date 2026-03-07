@@ -20,7 +20,7 @@ namespace Assets.HotFix.Test.CharacterTest
     {
         public override void Run(AfterGameStart value)
         {
-            Manager.Scene.ChangeScene("RangeScene");
+            Manager.Scene.ChangeScene("TestScene");
 
             List<EquipToken> equipTokens = new List<EquipToken>();
             equipTokens.Add(EquipCollector.GetToken<TestEquip>());
