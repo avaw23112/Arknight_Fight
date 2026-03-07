@@ -1,22 +1,65 @@
 using Core.Core.Tool;
+using Core.Core.StateMachine.Combat;
 using Core.Core.Equip.Context;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
     [StateMachine]
-    public class TestEquip_LightAttack_2_SM : TestEquip_AttackComboBase_SM
+    public class TestEquip_LightAttack_2_SM : CombatAttackStateMachineBase
     {
         protected override string AnimationStateName => "LightAttack_2";
-        protected override EquipAttackWindowKey AttackHitWindowKey => EquipAttackWindowKey.LightAttack2;
-
-        protected override void ChangeToLightState()
+        protected override EquipAttackWindowKey AttackWindowKey => EquipAttackWindowKey.LightAttack2;
+        protected override void OnAttackEnter() { }
+        protected override void OnStartupInputWindowTick(float normalizedTime, float deltaTime)
         {
-            Shell.ChangeEquipState<TestEquip_LightAttack_3_SM>();
+            if (Shell.WeaponAction.OnPlayerBlockingOrAim.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_Block_1_SM>();
+                return;
+            }
+            if (Shell.WeaponAction.OnPlayerChargeAttack1.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_Prepare_1_SM>();
+            }
+        }
+        protected override void OnRecoveryInputWindowTick(float normalizedTime, float deltaTime)
+        {
+            if (Shell.WeaponAction.OnPlayerBlockingOrAim.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_Block_1_SM>();
+                return;
+            }
+
+            if (Shell.WeaponAction.OnPlayerCounterattack.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_BlockPush_SM>();
+                return;
+            }
+            if (Shell.WeaponAction.OnPlayerPrepareAttack1.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_Prepare_3_SM>();
+                return;
+            }
+            if (Shell.WeaponAction.OnPlayerAttack1.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_LightAttack_3_SM>();
+                return;
+            }
+            
+            if (Shell.WeaponAction.OnPlayerChargeAttack1.TryTake(out _))
+            {
+                Shell.ChangeEquipState<TestEquip_HeavyAttack_3_SM>();
+                return;
+            }
+        }
+        protected override void OnAttackActiveTick(float normalizedTime, float deltaTime) { }
+
+        protected override void OnAttackFinished()
+        {
+                       
+         
+            Shell.ChangeEquipState<TestEquip_Idle_SM>();
         }
 
-        protected override void ChangeToHeavyState()
-        {
-            Shell.ChangeEquipState<TestEquip_HeavyAttack_2_Prepare_SM>();
-        }
     }
 }

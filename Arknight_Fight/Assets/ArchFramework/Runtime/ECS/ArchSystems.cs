@@ -13,6 +13,7 @@ namespace Arch
 
 		private static readonly List<IPureAwake> m_pAwakes = new();
 		private static readonly List<IUpdate> m_updates = new();
+		private static readonly List<IFixedUpdate> m_fixedUpdates = new();
 		private static readonly List<IPureDestroy> m_pDestroys = new();
 
 		private static readonly List<IReactiveAwake> m_rAwakes = new();
@@ -82,6 +83,7 @@ namespace Arch
 			SystemSorter.SortSystems(m_pAwakes);
 			SystemSorter.SortSystems(m_rAwakes);
 			SystemSorter.SortSystems(m_updates);
+			SystemSorter.SortSystems(m_fixedUpdates);
 			SystemSorter.SortSystems(m_lateUpdates);
 			SystemSorter.SortSystems(m_rDestroys);
 			SystemSorter.SortSystems(m_pDestroys);
@@ -95,7 +97,7 @@ namespace Arch
 		{
 			RegisterSystemInternal();
 			scheduler = externalScheduler ?? new DefaultSystemScheduler();
-			scheduler.Start(Update, LateUpdate);
+			scheduler.Start(Update, FixedUpdate, LateUpdate);
 			ArchLog.LogInfo("ArchSystems 初始化完成。");
 		}
 
@@ -113,7 +115,8 @@ namespace Arch
 		private static void ResetAll()
 		{
 			m_pAwakes.Clear(); m_lateUpdates.Clear();
-			m_updates.Clear(); m_pDestroys.Clear();
+			m_updates.Clear(); m_fixedUpdates.Clear();
+			m_pDestroys.Clear();
 			m_rAwakes.Clear(); m_rDestroys.Clear();
 		}
 
@@ -122,6 +125,7 @@ namespace Arch
 		{
 			if (sys is IPureAwake a) m_pAwakes.Add(a);
 			if (sys is IUpdate u) m_updates.Add(u);
+			if (sys is IFixedUpdate f) m_fixedUpdates.Add(f);
 			if (sys is IPureLateUpdate l) m_lateUpdates.Add(l);
 			if (sys is IPureDestroy d) m_pDestroys.Add(d);
 			ArchLog.LogInfo($"[System] {sys.GetType().Name} has been regist");
@@ -131,6 +135,7 @@ namespace Arch
 		{
 			if (sys is IReactiveAwake a) m_rAwakes.Add(a);
 			if (sys is IUpdate u) m_updates.Add(u);
+			if (sys is IFixedUpdate f) m_fixedUpdates.Add(f);
 			if (sys is IPureLateUpdate l) m_lateUpdates.Add(l);
 			if (sys is IReactiveDestroy d) m_rDestroys.Add(d);
 			ArchLog.LogInfo($"[System] {sys.GetType().Name} has been regist");
@@ -162,6 +167,19 @@ namespace Arch
 			{
 				foreach (var s in m_lateUpdates)
 					s.LateUpdate();
+			}
+			catch (Exception e)
+			{
+				ArchLog.LogError(e);
+			}
+		}
+
+		public static void FixedUpdate()
+		{
+			try
+			{
+				foreach (var s in m_fixedUpdates)
+					s.FixedUpdate();
 			}
 			catch (Exception e)
 			{

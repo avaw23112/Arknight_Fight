@@ -127,6 +127,7 @@ namespace Core.Core.Manager
                {
                    throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentCharacterStateMachine.GetType().Name}");
                }
+               ArchLog.LogDebug($"Change motion SM {character.StateMachineShell.CurrentCharacterStateMachine.GetType().Name} to {targetState.GetType().Name}");
                if (character.IsLocalCharacter)
                {
                    character.StateMachineShell.CurrentCharacterStateMachine.Shell = character.StateMachineShell;
@@ -162,6 +163,7 @@ namespace Core.Core.Manager
                    character.StateMachineShell.Character = character;
                    character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Net();
                }
+    
             }
             catch (Exception e)
             {
@@ -178,6 +180,7 @@ namespace Core.Core.Manager
                 {
                     throw new Exception($"未注册的状态机类型 {character.StateMachineShell.CurrentEquipStateMachine.GetType().Name}");
                 }
+                ArchLog.LogDebug($"Change equip SM {character.StateMachineShell.CurrentEquipStateMachine.GetType().Name} to {targetState.GetType().Name}");
                 if (character.IsLocalCharacter)
                 {
                     character.StateMachineShell.CurrentEquipStateMachine.Shell = character.StateMachineShell;

@@ -212,7 +212,7 @@ namespace Core.Graph.Camera
                        Mathf.Abs(bodyTurnSpeed));
                    //float yaw = Mathf.SmoothDampAngle(pelvisYaw, lastTurnYaw, ref bodyYawVel, smoothTime, bodyTurnSpeed * view.yawDir);
                    SetBodyYaw(yaw);
-                    Debug.Log($"Follow :yaw {yaw} pelvisYaw {pelvisYaw}:lastTurnYaw {lastTurnYaw}");
+                   //Debug.Log($"Follow :yaw {yaw} pelvisYaw {pelvisYaw}:lastTurnYaw {lastTurnYaw}");
                }
            }
         }

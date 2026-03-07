@@ -1,6 +1,7 @@
 using Arch.Core.Extensions;
 using Core.Core.Entity.Enemy.Collector;
 using Core.Core.Entity.Enemy.Component;
+using Core.Core.StatModifier.Buff.Collector;
 using Core.Entity;
 using Core.Graph.PhysicsWrapper;
 using UnityEngine;
@@ -148,7 +149,7 @@ namespace Core.Core.Entity.Enemy
             entity.Set(new EnemyBuffContainerComponent
             {
                 Active = false,
-                BuffToken = 0,
+                BuffToken = BuffToken.Invalid,
                 RemainTime = 0f,
                 Stack = 0,
                 Source = Arch.Core.Entity.Null

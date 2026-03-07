@@ -43,6 +43,11 @@ namespace Arch
 		public void LateUpdate();
 	}
 
+	public interface IFixedUpdate
+	{
+		public void FixedUpdate();
+	}
+
 	public interface IReactiveAwake : IReactiveSystem
 	{
 		public void SubcribeEntityAwake();
@@ -53,6 +58,10 @@ namespace Arch
 	}
 
 	public interface IReactiveLateUpdate : IReactiveSystem, ILateUpdate
+	{
+	}
+
+	public interface IReactiveFixedUpdate : IReactiveSystem, IFixedUpdate
 	{
 	}
 
@@ -71,6 +80,10 @@ namespace Arch
 	}
 
 	public interface IPureLateUpdate : ISystem, ILateUpdate
+	{
+	}
+
+	public interface IPureFixedUpdate : ISystem, IFixedUpdate
 	{
 	}
 

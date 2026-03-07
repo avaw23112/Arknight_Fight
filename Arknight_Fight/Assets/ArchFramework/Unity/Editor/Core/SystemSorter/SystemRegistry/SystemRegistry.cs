@@ -50,6 +50,15 @@ namespace Arch.Compilation.Editor
 	}
 
 	[TargetRegistry]
+	public class FixedUpdateSystemRegistry : BaseTargetRegistry<IFixedUpdate, SystemAttribute>
+	{
+		public override IEnumerable<Type> RegisterTypes()
+		{
+			return SystemRegistryHelper.RegisterTypes<IFixedUpdate>();
+		}
+	}
+
+	[TargetRegistry]
 	public class LateUpdateSystemRegistry : BaseTargetRegistry<ILateUpdate, SystemAttribute>
 	{
 		public override IEnumerable<Type> RegisterTypes()

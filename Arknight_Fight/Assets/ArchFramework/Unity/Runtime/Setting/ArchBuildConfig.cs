@@ -37,22 +37,22 @@ namespace Arch
 	[Serializable]
 	public class BuildSetting
 	{
-		[Header("元数据程序集路径")]
+		[Header("Metadata Dll Path")]
 		public string MetaDllPath = "";
 
-		[Header("热更新程序集路径")]
+		[Header("Hotfix Dll Path")]
 		public string HotFixDllPath = "";
 
-		[Header("当前编译模式")]
+		[Header("Assembly Build Mode")]
 		public AssemblyBuildMode buildMode = AssemblyBuildMode.Isolated;
 
-		[Header("热重载程序集列表（按顺序加载）")]
+		[Header("Hot Reload Assemblies (ordered)")]
 		public List<string> hotReloadAssemblies = new();
 
-		[Header("独立编译条目（用于 Hotfix/模块化 DLL）")]
+		[Header("Isolated Build Items")]
 		public List<IsolatedAssembly> isolated = new();
 
-		[Header("全联编配置（把多个源码聚合为一个 DLL）")]
+		[Header("Full Link Build Item")]
 		public FullLinkAssembly fullLink = new FullLinkAssembly();
 
 		public enum AssemblyBuildMode
@@ -65,60 +65,92 @@ namespace Arch
 	[Serializable]
 	public class CompilePipeLineSetting
 	{
-		[Header("编译前处理设置")]
+		[Header("Pre Build Processors")]
 		public List<string> preBuildProcessors = new();
 
-		[Header("后处理设置")]
-		public List<string> postProcessors = new(); // 按顺序执行
+		[Header("Unit Post Build Processors")]
+		public List<string> postProcessors = new();
 
-		[Header("全局后处理设置")]
+		[Header("Global Post Build Processors")]
 		public List<string> globalPostProcessors = new();
 
-		[Header("后处理导出设置")]
+		[Header("Post Export Directory")]
 		public string postExportDir = "Assets/BuildOutput";
 
-		[Header("后处理导出后缀")]
+		[Header("Post Export Suffix")]
 		public string postExportSuffix = "hotfix";
 
-		[Header("代码编织器的路径")]
+		[Header("Weaver Paths")]
 		public List<string> weaverPaths = new();
+	}
+
+	[Serializable]
+	public class SystemCollectionEntry
+	{
+		public string id = Guid.NewGuid().ToString("N");
+		public string name = "New Collection";
+		public List<string> systems = new();
+	}
+
+	[Serializable]
+	public class SystemOrderItem
+	{
+		public bool isCollection;
+		public string value = "";
+	}
+
+	[Serializable]
+	public class SystemGroupLayout
+	{
+		public List<SystemCollectionEntry> collections = new();
+		public List<SystemOrderItem> topLevelItems = new();
 	}
 
 	[Serializable]
 	public class SystemBuildSetting
 	{
-		[Header("PureAwake 系统列表")]
+		[Header("PureAwake Systems")]
 		public List<string> pureAwakeSystems = new();
+		public SystemGroupLayout pureAwakeLayout = new();
 
-		[Header("ReactiveAwake 系统列表")]
+		[Header("ReactiveAwake Systems")]
 		public List<string> reactiveAwakeSystems = new();
+		public SystemGroupLayout reactiveAwakeLayout = new();
 
-		[Header("Update 系统列表")]
+		[Header("Update Systems")]
 		public List<string> updateSystems = new();
+		public SystemGroupLayout updateLayout = new();
 
-		[Header("LateUpdate 系统列表")]
+		[Header("FixedUpdate Systems")]
+		public List<string> fixedUpdateSystems = new();
+		public SystemGroupLayout fixedUpdateLayout = new();
+
+		[Header("LateUpdate Systems")]
 		public List<string> lateUpdateSystems = new();
+		public SystemGroupLayout lateUpdateLayout = new();
 
-		[Header("PureDestroy 系统列表")]
+		[Header("PureDestroy Systems")]
 		public List<string> pureDestroySystems = new();
+		public SystemGroupLayout pureDestroyLayout = new();
 
-		[Header("ReactiveDestroy 系统列表")]
+		[Header("ReactiveDestroy Systems")]
 		public List<string> reactiveDestroySystems = new();
+		public SystemGroupLayout reactiveDestroyLayout = new();
 	}
 
 	/// <summary>
-	/// 统一配置（仅保留 AssemblyBuilder 所需字段）。
+	/// Unified build config.
 	/// </summary>
 	[CreateAssetMenu(fileName = "ArchBuildConfig", menuName = "Arch/ArchBuildConfig")]
 	public class ArchBuildConfig : ScriptableObject
 	{
-		[Header("编译管线设置")]
+		[Header("Compile Pipeline Setting")]
 		public CompilePipeLineSetting compilePipeLineSetting = new CompilePipeLineSetting();
 
-		[Header("构建设置")]
+		[Header("Build Setting")]
 		public BuildSetting buildSetting = new BuildSetting();
 
-		[Header("System 构建设置")]
+		[Header("System Build Setting")]
 		public SystemBuildSetting systemBuildSetting = new SystemBuildSetting();
 
 		public static ArchBuildConfig LoadOrCreate()
@@ -129,11 +161,11 @@ namespace Arch
 #if UNITY_EDITOR
 			if (!File.Exists(GameRoot.Setting.ArchSettingPath))
 			{
-				System.IO.Directory.CreateDirectory(GameRoot.Setting.SettingPath);
+				Directory.CreateDirectory(GameRoot.Setting.SettingPath);
 				cfg = ScriptableObject.CreateInstance<ArchBuildConfig>();
-				UnityEditor.AssetDatabase.CreateAsset(cfg, GameRoot.Setting.ArchSettingPath);
-				UnityEditor.AssetDatabase.SaveAssets();
-				UnityEditor.AssetDatabase.Refresh();
+				AssetDatabase.CreateAsset(cfg, GameRoot.Setting.ArchSettingPath);
+				AssetDatabase.SaveAssets();
+				AssetDatabase.Refresh();
 			}
 			else
 			{
@@ -150,13 +182,15 @@ namespace Arch
 					ArchLog.LogError("Load archBuildConfig failed!");
 					return null;
 				}
+
 				cfg = handle.Result;
-				//避免查找到address但类型转换失效的情况
+				// Guard against address found but cast failed.
 				if (cfg == null)
 				{
 					ArchLog.LogError("Load archBuildConfig failed!");
 					return null;
 				}
+
 				return cfg;
 			}
 			catch

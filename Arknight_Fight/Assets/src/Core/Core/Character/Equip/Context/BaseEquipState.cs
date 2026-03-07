@@ -5,7 +5,9 @@ namespace Core.Core.Equip.Context
         None = 0,
         Prepare1 = 1,
         Prepare2 = 2,
-        GuardPrepare1 = 3,
+        Prepare3 = 3,
+        Prepare4 = 4,
+        GuardPrepare1 = 5,
     }
 
     public enum EquipAttackWindowKey : byte
@@ -14,76 +16,195 @@ namespace Core.Core.Equip.Context
         LightAttack1 = 1,
         LightAttack2 = 2,
         LightAttack3 = 3,
-        HeavyAttack1 = 4,
-        HeavyAttack2 = 5,
-        GuardLightAttack1 = 6,
-        GuardLightAttack2 = 7,
+        LightAttack4 = 4,
+        HeavyAttack1 = 5,
+        HeavyAttack2 = 6,
+        HeavyAttack3 = 7,
+        HeavyAttack4 = 8,
+        CounterAttack1 = 9,
+        BlockPush = 10,
     }
 
-    public struct EquipActionWindow
+    public struct NormalizedTimeWindow
     {
-        public float InputOpenNormalized;
-        public float InputCloseNormalized;
-        public float HitOpenNormalized;
-        public float HitCloseNormalized;
+        public float StartNormalized;
         public float EndNormalized;
+
+        public bool IsValid()
+        {
+            return EndNormalized > StartNormalized;
+        }
+
+        public bool Contains(float normalizedTime)
+        {
+            return normalizedTime >= StartNormalized && normalizedTime <= EndNormalized;
+        }
+    }
+
+    public struct EquipPrepareTimingWindow
+    {
+        public NormalizedTimeWindow InputWindow;
+        public float AnimationEndNormalized;
+    }
+
+    public struct EquipAttackTimingWindow
+    {
+        public NormalizedTimeWindow StartupInputWindow;
+        public NormalizedTimeWindow RecoveryInputWindow;
+        public NormalizedTimeWindow HitActiveWindow;
+        public float AnimationEndNormalized;
+
+        public bool IsInInputWindow(float normalizedTime)
+        {
+            bool inStartup = StartupInputWindow.IsValid() && StartupInputWindow.Contains(normalizedTime);
+            bool inRecovery = RecoveryInputWindow.IsValid() && RecoveryInputWindow.Contains(normalizedTime);
+            return inStartup || inRecovery;
+        }
     }
 
     public struct BaseEquipState
     {
-        public float Prepare1InputOpenNormalized;
-        public float Prepare1InputCloseNormalized;
-        public float Prepare1EndNormalized;
+        public float Prepare1InputWindowStartNormalized;
+        public float Prepare1InputWindowEndNormalized;
+        public float Prepare1AnimationEndNormalized;
 
-        public float Prepare2InputOpenNormalized;
-        public float Prepare2InputCloseNormalized;
-        public float Prepare2EndNormalized;
+        public float Prepare2InputWindowStartNormalized;
+        public float Prepare2InputWindowEndNormalized;
+        public float Prepare2AnimationEndNormalized;
 
-        public float GuardPrepare1InputOpenNormalized;
-        public float GuardPrepare1InputCloseNormalized;
-        public float GuardPrepare1EndNormalized;
+        public float Prepare3InputWindowStartNormalized;
+        public float Prepare3InputWindowEndNormalized;
+        public float Prepare3AnimationEndNormalized;
 
-        public float LightAttack1InputOpenNormalized;
-        public float LightAttack1InputCloseNormalized;
-        public float LightAttack1HitOpenNormalized;
-        public float LightAttack1HitCloseNormalized;
-        public float LightAttack1EndNormalized;
+        public float Prepare4InputWindowStartNormalized;
+        public float Prepare4InputWindowEndNormalized;
+        public float Prepare4AnimationEndNormalized;
 
-        public float LightAttack2InputOpenNormalized;
-        public float LightAttack2InputCloseNormalized;
-        public float LightAttack2HitOpenNormalized;
-        public float LightAttack2HitCloseNormalized;
-        public float LightAttack2EndNormalized;
+        public float GuardPrepare1InputWindowStartNormalized;
+        public float GuardPrepare1InputWindowEndNormalized;
+        public float GuardPrepare1AnimationEndNormalized;
 
-        public float LightAttack3InputOpenNormalized;
-        public float LightAttack3InputCloseNormalized;
-        public float LightAttack3HitOpenNormalized;
-        public float LightAttack3HitCloseNormalized;
-        public float LightAttack3EndNormalized;
+        public float LightAttack1StartupInputWindowStartNormalized;
+        public float LightAttack1StartupInputWindowEndNormalized;
+        public float LightAttack1RecoveryInputWindowStartNormalized;
+        public float LightAttack1RecoveryInputWindowEndNormalized;
+        public float LightAttack1HitActiveWindowStartNormalized;
+        public float LightAttack1HitActiveWindowEndNormalized;
+        public float LightAttack1AnimationEndNormalized;
 
-        public float HeavyAttack1InputOpenNormalized;
-        public float HeavyAttack1InputCloseNormalized;
-        public float HeavyAttack1HitOpenNormalized;
-        public float HeavyAttack1HitCloseNormalized;
-        public float HeavyAttack1EndNormalized;
+        public float LightAttack2StartupInputWindowStartNormalized;
+        public float LightAttack2StartupInputWindowEndNormalized;
+        public float LightAttack2RecoveryInputWindowStartNormalized;
+        public float LightAttack2RecoveryInputWindowEndNormalized;
+        public float LightAttack2HitActiveWindowStartNormalized;
+        public float LightAttack2HitActiveWindowEndNormalized;
+        public float LightAttack2AnimationEndNormalized;
 
-        public float HeavyAttack2InputOpenNormalized;
-        public float HeavyAttack2InputCloseNormalized;
-        public float HeavyAttack2HitOpenNormalized;
-        public float HeavyAttack2HitCloseNormalized;
-        public float HeavyAttack2EndNormalized;
+        public float LightAttack3StartupInputWindowStartNormalized;
+        public float LightAttack3StartupInputWindowEndNormalized;
+        public float LightAttack3RecoveryInputWindowStartNormalized;
+        public float LightAttack3RecoveryInputWindowEndNormalized;
+        public float LightAttack3HitActiveWindowStartNormalized;
+        public float LightAttack3HitActiveWindowEndNormalized;
+        public float LightAttack3AnimationEndNormalized;
 
-        public float GuardLightAttack1InputOpenNormalized;
-        public float GuardLightAttack1InputCloseNormalized;
-        public float GuardLightAttack1HitOpenNormalized;
-        public float GuardLightAttack1HitCloseNormalized;
-        public float GuardLightAttack1EndNormalized;
+        public float LightAttack4StartupInputWindowStartNormalized;
+        public float LightAttack4StartupInputWindowEndNormalized;
+        public float LightAttack4RecoveryInputWindowStartNormalized;
+        public float LightAttack4RecoveryInputWindowEndNormalized;
+        public float LightAttack4HitActiveWindowStartNormalized;
+        public float LightAttack4HitActiveWindowEndNormalized;
+        public float LightAttack4AnimationEndNormalized;
 
-        public float GuardLightAttack2InputOpenNormalized;
-        public float GuardLightAttack2InputCloseNormalized;
-        public float GuardLightAttack2HitOpenNormalized;
-        public float GuardLightAttack2HitCloseNormalized;
-        public float GuardLightAttack2EndNormalized;
+        public float HeavyAttack1StartupInputWindowStartNormalized;
+        public float HeavyAttack1StartupInputWindowEndNormalized;
+        public float HeavyAttack1RecoveryInputWindowStartNormalized;
+        public float HeavyAttack1RecoveryInputWindowEndNormalized;
+        public float HeavyAttack1HitActiveWindowStartNormalized;
+        public float HeavyAttack1HitActiveWindowEndNormalized;
+        public float HeavyAttack1AnimationEndNormalized;
+
+        public float HeavyAttack2StartupInputWindowStartNormalized;
+        public float HeavyAttack2StartupInputWindowEndNormalized;
+        public float HeavyAttack2RecoveryInputWindowStartNormalized;
+        public float HeavyAttack2RecoveryInputWindowEndNormalized;
+        public float HeavyAttack2HitActiveWindowStartNormalized;
+        public float HeavyAttack2HitActiveWindowEndNormalized;
+        public float HeavyAttack2AnimationEndNormalized;
+
+        public float HeavyAttack3StartupInputWindowStartNormalized;
+        public float HeavyAttack3StartupInputWindowEndNormalized;
+        public float HeavyAttack3RecoveryInputWindowStartNormalized;
+        public float HeavyAttack3RecoveryInputWindowEndNormalized;
+        public float HeavyAttack3HitActiveWindowStartNormalized;
+        public float HeavyAttack3HitActiveWindowEndNormalized;
+        public float HeavyAttack3AnimationEndNormalized;
+
+        public float HeavyAttack4StartupInputWindowStartNormalized;
+        public float HeavyAttack4StartupInputWindowEndNormalized;
+        public float HeavyAttack4RecoveryInputWindowStartNormalized;
+        public float HeavyAttack4RecoveryInputWindowEndNormalized;
+        public float HeavyAttack4HitActiveWindowStartNormalized;
+        public float HeavyAttack4HitActiveWindowEndNormalized;
+        public float HeavyAttack4AnimationEndNormalized;
+
+        public float CounterAttack1StartupInputWindowStartNormalized;
+        public float CounterAttack1StartupInputWindowEndNormalized;
+        public float CounterAttack1RecoveryInputWindowStartNormalized;
+        public float CounterAttack1RecoveryInputWindowEndNormalized;
+        public float CounterAttack1HitActiveWindowStartNormalized;
+        public float CounterAttack1HitActiveWindowEndNormalized;
+        public float CounterAttack1AnimationEndNormalized;
+
+        public float CounterAttack2StartupInputWindowStartNormalized;
+        public float CounterAttack2StartupInputWindowEndNormalized;
+        public float CounterAttack2RecoveryInputWindowStartNormalized;
+        public float CounterAttack2RecoveryInputWindowEndNormalized;
+        public float CounterAttack2HitActiveWindowStartNormalized;
+        public float CounterAttack2HitActiveWindowEndNormalized;
+        public float CounterAttack2AnimationEndNormalized;
+
+        public bool TryGetPrepareTimingWindow(EquipPrepareWindowKey key, out EquipPrepareTimingWindow window)
+        {
+            window = default;
+            switch (key)
+            {
+                case EquipPrepareWindowKey.Prepare1:
+                    FillPrepareWindow(ref window,
+                        Prepare1InputWindowStartNormalized,
+                        Prepare1InputWindowEndNormalized,
+                        Prepare1AnimationEndNormalized);
+                    break;
+                case EquipPrepareWindowKey.Prepare2:
+                    FillPrepareWindow(ref window,
+                        Prepare2InputWindowStartNormalized,
+                        Prepare2InputWindowEndNormalized,
+                        Prepare2AnimationEndNormalized);
+                    break;
+                case EquipPrepareWindowKey.Prepare3:
+                    FillPrepareWindow(ref window,
+                        Prepare3InputWindowStartNormalized,
+                        Prepare3InputWindowEndNormalized,
+                        Prepare3AnimationEndNormalized);
+                    break;
+                case EquipPrepareWindowKey.Prepare4:
+                    FillPrepareWindow(ref window,
+                        Prepare4InputWindowStartNormalized,
+                        Prepare4InputWindowEndNormalized,
+                        Prepare4AnimationEndNormalized);
+                    break;
+                case EquipPrepareWindowKey.GuardPrepare1:
+                    FillPrepareWindow(ref window,
+                        GuardPrepare1InputWindowStartNormalized,
+                        GuardPrepare1InputWindowEndNormalized,
+                        GuardPrepare1AnimationEndNormalized);
+                    break;
+                default:
+                    return false;
+            }
+
+            return window.AnimationEndNormalized > 0f;
+        }
 
         public bool TryGetPrepareWindow(EquipPrepareWindowKey key, out float inputOpen, out float inputClose, out float end)
         {
@@ -91,90 +212,127 @@ namespace Core.Core.Equip.Context
             inputClose = 0f;
             end = 0f;
 
-            switch (key)
+            if (!TryGetPrepareTimingWindow(key, out var window))
             {
-                case EquipPrepareWindowKey.Prepare1:
-                    inputOpen = Prepare1InputOpenNormalized;
-                    inputClose = Prepare1InputCloseNormalized;
-                    end = Prepare1EndNormalized;
-                    break;
-                case EquipPrepareWindowKey.Prepare2:
-                    inputOpen = Prepare2InputOpenNormalized;
-                    inputClose = Prepare2InputCloseNormalized;
-                    end = Prepare2EndNormalized;
-                    break;
-                case EquipPrepareWindowKey.GuardPrepare1:
-                    inputOpen = GuardPrepare1InputOpenNormalized;
-                    inputClose = GuardPrepare1InputCloseNormalized;
-                    end = GuardPrepare1EndNormalized;
-                    break;
-                default:
-                    return false;
+                return false;
             }
 
-            return end > 0f;
+            inputOpen = window.InputWindow.StartNormalized;
+            inputClose = window.InputWindow.EndNormalized;
+            end = window.AnimationEndNormalized;
+            return true;
         }
 
-        public bool TryGetAttackWindow(EquipAttackWindowKey key, out EquipActionWindow window)
+        public bool TryGetAttackWindow(EquipAttackWindowKey key, out EquipAttackTimingWindow window)
         {
             window = default;
-
             switch (key)
             {
                 case EquipAttackWindowKey.LightAttack1:
-                    window.InputOpenNormalized = LightAttack1InputOpenNormalized;
-                    window.InputCloseNormalized = LightAttack1InputCloseNormalized;
-                    window.HitOpenNormalized = LightAttack1HitOpenNormalized;
-                    window.HitCloseNormalized = LightAttack1HitCloseNormalized;
-                    window.EndNormalized = LightAttack1EndNormalized;
+                    FillAttackWindow(ref window,
+                        LightAttack1StartupInputWindowStartNormalized,
+                        LightAttack1StartupInputWindowEndNormalized,
+                        LightAttack1RecoveryInputWindowStartNormalized,
+                        LightAttack1RecoveryInputWindowEndNormalized,
+                        LightAttack1HitActiveWindowStartNormalized,
+                        LightAttack1HitActiveWindowEndNormalized,
+                        LightAttack1AnimationEndNormalized);
                     break;
                 case EquipAttackWindowKey.LightAttack2:
-                    window.InputOpenNormalized = LightAttack2InputOpenNormalized;
-                    window.InputCloseNormalized = LightAttack2InputCloseNormalized;
-                    window.HitOpenNormalized = LightAttack2HitOpenNormalized;
-                    window.HitCloseNormalized = LightAttack2HitCloseNormalized;
-                    window.EndNormalized = LightAttack2EndNormalized;
+                    FillAttackWindow(ref window,
+                        LightAttack2StartupInputWindowStartNormalized,
+                        LightAttack2StartupInputWindowEndNormalized,
+                        LightAttack2RecoveryInputWindowStartNormalized,
+                        LightAttack2RecoveryInputWindowEndNormalized,
+                        LightAttack2HitActiveWindowStartNormalized,
+                        LightAttack2HitActiveWindowEndNormalized,
+                        LightAttack2AnimationEndNormalized);
                     break;
                 case EquipAttackWindowKey.LightAttack3:
-                    window.InputOpenNormalized = LightAttack3InputOpenNormalized;
-                    window.InputCloseNormalized = LightAttack3InputCloseNormalized;
-                    window.HitOpenNormalized = LightAttack3HitOpenNormalized;
-                    window.HitCloseNormalized = LightAttack3HitCloseNormalized;
-                    window.EndNormalized = LightAttack3EndNormalized;
+                    FillAttackWindow(ref window,
+                        LightAttack3StartupInputWindowStartNormalized,
+                        LightAttack3StartupInputWindowEndNormalized,
+                        LightAttack3RecoveryInputWindowStartNormalized,
+                        LightAttack3RecoveryInputWindowEndNormalized,
+                        LightAttack3HitActiveWindowStartNormalized,
+                        LightAttack3HitActiveWindowEndNormalized,
+                        LightAttack3AnimationEndNormalized);
+                    break;
+                case EquipAttackWindowKey.LightAttack4:
+                    FillAttackWindow(ref window,
+                        LightAttack4StartupInputWindowStartNormalized,
+                        LightAttack4StartupInputWindowEndNormalized,
+                        LightAttack4RecoveryInputWindowStartNormalized,
+                        LightAttack4RecoveryInputWindowEndNormalized,
+                        LightAttack4HitActiveWindowStartNormalized,
+                        LightAttack4HitActiveWindowEndNormalized,
+                        LightAttack4AnimationEndNormalized);
                     break;
                 case EquipAttackWindowKey.HeavyAttack1:
-                    window.InputOpenNormalized = HeavyAttack1InputOpenNormalized;
-                    window.InputCloseNormalized = HeavyAttack1InputCloseNormalized;
-                    window.HitOpenNormalized = HeavyAttack1HitOpenNormalized;
-                    window.HitCloseNormalized = HeavyAttack1HitCloseNormalized;
-                    window.EndNormalized = HeavyAttack1EndNormalized;
+                    FillAttackWindow(ref window,
+                        HeavyAttack1StartupInputWindowStartNormalized,
+                        HeavyAttack1StartupInputWindowEndNormalized,
+                        HeavyAttack1RecoveryInputWindowStartNormalized,
+                        HeavyAttack1RecoveryInputWindowEndNormalized,
+                        HeavyAttack1HitActiveWindowStartNormalized,
+                        HeavyAttack1HitActiveWindowEndNormalized,
+                        HeavyAttack1AnimationEndNormalized);
                     break;
                 case EquipAttackWindowKey.HeavyAttack2:
-                    window.InputOpenNormalized = HeavyAttack2InputOpenNormalized;
-                    window.InputCloseNormalized = HeavyAttack2InputCloseNormalized;
-                    window.HitOpenNormalized = HeavyAttack2HitOpenNormalized;
-                    window.HitCloseNormalized = HeavyAttack2HitCloseNormalized;
-                    window.EndNormalized = HeavyAttack2EndNormalized;
+                    FillAttackWindow(ref window,
+                        HeavyAttack2StartupInputWindowStartNormalized,
+                        HeavyAttack2StartupInputWindowEndNormalized,
+                        HeavyAttack2RecoveryInputWindowStartNormalized,
+                        HeavyAttack2RecoveryInputWindowEndNormalized,
+                        HeavyAttack2HitActiveWindowStartNormalized,
+                        HeavyAttack2HitActiveWindowEndNormalized,
+                        HeavyAttack2AnimationEndNormalized);
                     break;
-                case EquipAttackWindowKey.GuardLightAttack1:
-                    window.InputOpenNormalized = GuardLightAttack1InputOpenNormalized;
-                    window.InputCloseNormalized = GuardLightAttack1InputCloseNormalized;
-                    window.HitOpenNormalized = GuardLightAttack1HitOpenNormalized;
-                    window.HitCloseNormalized = GuardLightAttack1HitCloseNormalized;
-                    window.EndNormalized = GuardLightAttack1EndNormalized;
+                case EquipAttackWindowKey.HeavyAttack3:
+                    FillAttackWindow(ref window,
+                        HeavyAttack3StartupInputWindowStartNormalized,
+                        HeavyAttack3StartupInputWindowEndNormalized,
+                        HeavyAttack3RecoveryInputWindowStartNormalized,
+                        HeavyAttack3RecoveryInputWindowEndNormalized,
+                        HeavyAttack3HitActiveWindowStartNormalized,
+                        HeavyAttack3HitActiveWindowEndNormalized,
+                        HeavyAttack3AnimationEndNormalized);
                     break;
-                case EquipAttackWindowKey.GuardLightAttack2:
-                    window.InputOpenNormalized = GuardLightAttack2InputOpenNormalized;
-                    window.InputCloseNormalized = GuardLightAttack2InputCloseNormalized;
-                    window.HitOpenNormalized = GuardLightAttack2HitOpenNormalized;
-                    window.HitCloseNormalized = GuardLightAttack2HitCloseNormalized;
-                    window.EndNormalized = GuardLightAttack2EndNormalized;
+                case EquipAttackWindowKey.HeavyAttack4:
+                    FillAttackWindow(ref window,
+                        HeavyAttack4StartupInputWindowStartNormalized,
+                        HeavyAttack4StartupInputWindowEndNormalized,
+                        HeavyAttack4RecoveryInputWindowStartNormalized,
+                        HeavyAttack4RecoveryInputWindowEndNormalized,
+                        HeavyAttack4HitActiveWindowStartNormalized,
+                        HeavyAttack4HitActiveWindowEndNormalized,
+                        HeavyAttack4AnimationEndNormalized);
+                    break;
+                case EquipAttackWindowKey.CounterAttack1:
+                    FillAttackWindow(ref window,
+                        CounterAttack1StartupInputWindowStartNormalized,
+                        CounterAttack1StartupInputWindowEndNormalized,
+                        CounterAttack1RecoveryInputWindowStartNormalized,
+                        CounterAttack1RecoveryInputWindowEndNormalized,
+                        CounterAttack1HitActiveWindowStartNormalized,
+                        CounterAttack1HitActiveWindowEndNormalized,
+                        CounterAttack1AnimationEndNormalized);
+                    break;
+                case EquipAttackWindowKey.BlockPush:
+                    FillAttackWindow(ref window,
+                        CounterAttack2StartupInputWindowStartNormalized,
+                        CounterAttack2StartupInputWindowEndNormalized,
+                        CounterAttack2RecoveryInputWindowStartNormalized,
+                        CounterAttack2RecoveryInputWindowEndNormalized,
+                        CounterAttack2HitActiveWindowStartNormalized,
+                        CounterAttack2HitActiveWindowEndNormalized,
+                        CounterAttack2AnimationEndNormalized);
                     break;
                 default:
                     return false;
             }
 
-            return window.EndNormalized > 0f;
+            return window.AnimationEndNormalized > 0f;
         }
 
         public bool TryGetAttackHitWindow(EquipAttackWindowKey key, out float start, out float end)
@@ -186,9 +344,38 @@ namespace Core.Core.Equip.Context
                 return false;
             }
 
-            start = window.HitOpenNormalized;
-            end = window.HitCloseNormalized;
+            start = window.HitActiveWindow.StartNormalized;
+            end = window.HitActiveWindow.EndNormalized;
             return end > start;
+        }
+
+        private static void FillPrepareWindow(ref EquipPrepareTimingWindow window, float inputStart, float inputEnd, float animationEnd)
+        {
+            window.InputWindow.StartNormalized = inputStart;
+            window.InputWindow.EndNormalized = inputEnd;
+            window.AnimationEndNormalized = animationEnd;
+        }
+
+        private static void FillAttackWindow(
+            ref EquipAttackTimingWindow window,
+            float startupInputStart,
+            float startupInputEnd,
+            float recoveryInputStart,
+            float recoveryInputEnd,
+            float hitActiveStart,
+            float hitActiveEnd,
+            float animationEnd)
+        {
+            window.StartupInputWindow.StartNormalized = startupInputStart;
+            window.StartupInputWindow.EndNormalized = startupInputEnd;
+
+            window.RecoveryInputWindow.StartNormalized = recoveryInputStart;
+            window.RecoveryInputWindow.EndNormalized = recoveryInputEnd;
+
+            window.HitActiveWindow.StartNormalized = hitActiveStart;
+            window.HitActiveWindow.EndNormalized = hitActiveEnd;
+
+            window.AnimationEndNormalized = animationEnd;
         }
     }
 }

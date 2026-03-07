@@ -47,6 +47,7 @@ public class EditorStart
 		systemsPage.RegisterSection(new PureAwakeSection());
 		systemsPage.RegisterSection(new ReactiveAwakeSection());
 		systemsPage.RegisterSection(new UpdateSection());
+		systemsPage.RegisterSection(new FixedUpdateSection());
 		systemsPage.RegisterSection(new LateUpdateSection());
 		systemsPage.RegisterSection(new PureDestroySection());
 		systemsPage.RegisterSection(new ReactiveDestroySection());

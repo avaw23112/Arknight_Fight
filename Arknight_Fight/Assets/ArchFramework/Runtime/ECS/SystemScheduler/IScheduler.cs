@@ -8,7 +8,7 @@ namespace Assets.src.AOT.ECS.SystemScheduler
 {
 	public interface ISystemScheduler
 	{
-		void Start(Action update, Action lateUpdate);
+		void Start(Action update, Action fixedUpdate, Action lateUpdate);
 
 		void Stop();
 	}

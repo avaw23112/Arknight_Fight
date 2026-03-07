@@ -69,20 +69,135 @@ MonoBehaviour:
     pureAwakeSystems:
     - Arch.CommendBufferComponentAwakeSystem
     - Arch.EntityBindingSystem
+    pureAwakeLayout:
+      collections: []
+      topLevelItems:
+      - isCollection: 0
+        value: Arch.CommendBufferComponentAwakeSystem
+      - isCollection: 0
+        value: Arch.EntityBindingSystem
     reactiveAwakeSystems: []
+    reactiveAwakeLayout:
+      collections: []
+      topLevelItems: []
     updateSystems:
     - Core.Graph.PhysicsWrapper.System.PhysicsContactUpdateSystem
     - Core.Graph.PhysicsWrapper.System.SurfaceConstraintSystem
-    - Core.Graph.PhysicsWrapper.System.GravitySystem
     - Core.Graph.PhysicsWrapper.System.ForceIntegrationSystem
     - Core.Graph.PhysicsWrapper.System.VelocityIntegrationSystem
+    - Core.Graph.PhysicsWrapper.System.GravitySystem
     - Core.Graph.PhysicsWrapper.System.StepConstraintSystem
     - Core.Graph.PhysicsWrapper.System.WallConstraintSystem
     - Core.Graph.PhysicsWrapper.System.PositionIntegrationSystem
     - Core.Graph.PhysicsWrapper.System.ViewPositionSyncSystem
+    - Core.Core.Entity.Enemy.System.EnemyTargetLostSystem
+    - Core.Core.Entity.Enemy.System.EnemyTargetCommitSystem
+    - Core.Core.Entity.Enemy.System.EnemyTargetScoreSystem
+    - Core.Core.Entity.Enemy.System.EnemyTargetSenseBroadphaseSystem
+    - Core.Core.Entity.Enemy.System.EnemyDirtyCollectSystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileDestroySystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileHitEmitSystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileCollisionSystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileSimulateSystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileSpawnSystem
+    - Core.Core.Entity.Enemy.System.EnemyAvoidApplySystem
+    - Core.Core.Entity.Enemy.System.EnemyAvoidSolveSystem
+    - Core.Core.Entity.Enemy.System.EnemyAvoidBroadphaseSystem
+    - Core.Core.Entity.Enemy.System.EnemyNavMoveIntentOutputSystem
+    - Core.Core.Entity.Enemy.System.EnemyFlowFieldSampleSystem
+    - Core.Core.Entity.Enemy.System.EnemyFlowFieldBuildOrReuseSystem
+    - Core.Core.Entity.Enemy.System.EnemyNavRequestResolveSystem
+    - Core.Core.Entity.Enemy.System.EnemyPoiseRecoverSystem
+    - Core.Core.Entity.Enemy.System.EnemyHurtForceApplySystem
+    - Core.Core.Entity.Enemy.System.EnemyHurtStateTransitionSystem
+    - Core.Core.Entity.Enemy.System.EnemyInterruptResolveSystem
+    - Core.Core.Entity.Enemy.System.EnemyDamagePoiseApplySystem
+    - Core.Core.Entity.Enemy.System.EnemyHitResolveSystem
+    - Core.Core.Entity.Enemy.System.EnemyHitInboxCollectSystem
+    - Core.Core.Entity.Enemy.System.EnemyLodScheduleSystem
+    - Core.Core.Entity.Enemy.System.EnemyProjectileDispatchSystem
+    - Core.Core.Entity.Enemy.System.EnemyCommandDispatchSystem
+    - Core.Core.Entity.Enemy.System.EnemyBuffEventClearSystem
+    - Core.Core.Entity.Enemy.System.EnemyBuffEffectDispatchSystem
+    - Core.Core.Entity.Enemy.System.EnemyBuffExpireSystem
+    - Core.Core.Entity.Enemy.System.EnemyBuffTickFrequenceSystem
+    - Core.Core.Entity.Enemy.System.EnemyBuffApplySystem
+    updateLayout:
+      collections:
+      - id: 56713218d60f472e9dceece04f57b067
+        name: PhysicsSystem
+        systems:
+        - Core.Graph.PhysicsWrapper.System.PhysicsContactUpdateSystem
+        - Core.Graph.PhysicsWrapper.System.SurfaceConstraintSystem
+        - Core.Graph.PhysicsWrapper.System.ForceIntegrationSystem
+        - Core.Graph.PhysicsWrapper.System.VelocityIntegrationSystem
+        - Core.Graph.PhysicsWrapper.System.GravitySystem
+        - Core.Graph.PhysicsWrapper.System.StepConstraintSystem
+        - Core.Graph.PhysicsWrapper.System.WallConstraintSystem
+        - Core.Graph.PhysicsWrapper.System.PositionIntegrationSystem
+        - Core.Graph.PhysicsWrapper.System.ViewPositionSyncSystem
+      - id: 08dce6efc64f4e3f9e9d38afaeb4c596
+        name: Entity
+        systems:
+        - Core.Core.Entity.Enemy.System.EnemyTargetLostSystem
+        - Core.Core.Entity.Enemy.System.EnemyTargetCommitSystem
+        - Core.Core.Entity.Enemy.System.EnemyTargetScoreSystem
+        - Core.Core.Entity.Enemy.System.EnemyTargetSenseBroadphaseSystem
+        - Core.Core.Entity.Enemy.System.EnemyDirtyCollectSystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileDestroySystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileHitEmitSystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileCollisionSystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileSimulateSystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileSpawnSystem
+        - Core.Core.Entity.Enemy.System.EnemyAvoidApplySystem
+        - Core.Core.Entity.Enemy.System.EnemyAvoidSolveSystem
+        - Core.Core.Entity.Enemy.System.EnemyAvoidBroadphaseSystem
+        - Core.Core.Entity.Enemy.System.EnemyNavMoveIntentOutputSystem
+        - Core.Core.Entity.Enemy.System.EnemyFlowFieldSampleSystem
+        - Core.Core.Entity.Enemy.System.EnemyFlowFieldBuildOrReuseSystem
+        - Core.Core.Entity.Enemy.System.EnemyNavRequestResolveSystem
+        - Core.Core.Entity.Enemy.System.EnemyPoiseRecoverSystem
+        - Core.Core.Entity.Enemy.System.EnemyHurtForceApplySystem
+        - Core.Core.Entity.Enemy.System.EnemyHurtStateTransitionSystem
+        - Core.Core.Entity.Enemy.System.EnemyInterruptResolveSystem
+        - Core.Core.Entity.Enemy.System.EnemyDamagePoiseApplySystem
+        - Core.Core.Entity.Enemy.System.EnemyHitResolveSystem
+        - Core.Core.Entity.Enemy.System.EnemyHitInboxCollectSystem
+        - Core.Core.Entity.Enemy.System.EnemyLodScheduleSystem
+        - Core.Core.Entity.Enemy.System.EnemyProjectileDispatchSystem
+        - Core.Core.Entity.Enemy.System.EnemyCommandDispatchSystem
+        - Core.Core.Entity.Enemy.System.EnemyBuffEventClearSystem
+        - Core.Core.Entity.Enemy.System.EnemyBuffEffectDispatchSystem
+        - Core.Core.Entity.Enemy.System.EnemyBuffExpireSystem
+        - Core.Core.Entity.Enemy.System.EnemyBuffTickFrequenceSystem
+        - Core.Core.Entity.Enemy.System.EnemyBuffApplySystem
+      topLevelItems:
+      - isCollection: 1
+        value: 56713218d60f472e9dceece04f57b067
+      - isCollection: 1
+        value: 08dce6efc64f4e3f9e9d38afaeb4c596
+    fixedUpdateSystems: []
+    fixedUpdateLayout:
+      collections: []
+      topLevelItems: []
     lateUpdateSystems:
     - Arch.CommendBufferComponentLateUpdateSystem
+    lateUpdateLayout:
+      collections: []
+      topLevelItems:
+      - isCollection: 0
+        value: Arch.CommendBufferComponentLateUpdateSystem
     pureDestroySystems: []
+    pureDestroyLayout:
+      collections: []
+      topLevelItems: []
     reactiveDestroySystems:
     - Arch.CommendBufferComponentAwakeSystem
     - Arch.EntityBindingSystem
+    reactiveDestroyLayout:
+      collections: []
+      topLevelItems:
+      - isCollection: 0
+        value: Arch.CommendBufferComponentAwakeSystem
+      - isCollection: 0
+        value: Arch.EntityBindingSystem

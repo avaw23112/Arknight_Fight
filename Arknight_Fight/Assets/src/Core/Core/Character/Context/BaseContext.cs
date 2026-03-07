@@ -58,13 +58,6 @@ namespace Core.Core.Context
         public float AttackSpeed;
         public float CriticalChance;
         public float CriticalDamageMultiplier;
-
-        public static BaseAttackState Default => new BaseAttackState
-        {
-            AttackSpeed = 1f,
-            CriticalChance = 0.05f,
-            CriticalDamageMultiplier = 1.5f,
-        };
     }
 
 }

@@ -75,6 +75,14 @@ namespace Arch
 			protected abstract void OnUpdate(ref T component);
 		}
 
+		public abstract class FixedUpdateSystem<T> : IPureFixedUpdate where T : IComponent
+		{
+			public void FixedUpdate()
+				=> Unique.Component<T>.Setter((ref T component) => OnFixedUpdate(ref component));
+
+			protected abstract void OnFixedUpdate(ref T component);
+		}
+
 		public abstract class LateUpdateSystem<T> : IPureLateUpdate where T : IComponent
 		{
 			public void LateUpdate()

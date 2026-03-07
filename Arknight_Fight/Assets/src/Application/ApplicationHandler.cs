@@ -25,8 +25,8 @@ namespace Assets.src.Application
 			}
 			catch (Exception e)
 			{
-				ArchLog.LogError(e);
 				ApplicationEnd();
+				throw;
 			}
 		}
 
@@ -38,7 +38,7 @@ namespace Assets.src.Application
 			}
 			catch (Exception e)
 			{
-				ArchLog.LogError(e);
+				throw;
 			}
 		}
 
@@ -50,7 +50,7 @@ namespace Assets.src.Application
 			}
 			catch (Exception e)
 			{
-				ArchLog.LogError(e);
+				throw;
 			}
 		}
 	}

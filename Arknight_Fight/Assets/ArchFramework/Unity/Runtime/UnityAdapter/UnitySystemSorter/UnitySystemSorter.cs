@@ -57,6 +57,7 @@ namespace Arch
 			if (typeof(IPureAwake).IsAssignableFrom(typeof(T))) return setting.pureAwakeSystems;
 			if (typeof(IReactiveAwake).IsAssignableFrom(typeof(T))) return setting.reactiveAwakeSystems;
 			if (typeof(IUpdate).IsAssignableFrom(typeof(T))) return setting.updateSystems;
+			if (typeof(IFixedUpdate).IsAssignableFrom(typeof(T))) return setting.fixedUpdateSystems;
 			if (typeof(ILateUpdate).IsAssignableFrom(typeof(T))) return setting.lateUpdateSystems;
 			if (typeof(IPureDestroy).IsAssignableFrom(typeof(T))) return setting.pureDestroySystems;
 			if (typeof(IReactiveDestroy).IsAssignableFrom(typeof(T))) return setting.reactiveDestroySystems;
