@@ -420,6 +420,11 @@ namespace Core.Core.Entity
            return  entityHandleTable.TryGetEntity(token, out entity);
         }
 
+        public bool TryGetToken(Arch.Core.Entity entity, out NetEntityToken token)
+        {
+            return entityHandleTable.TryGetToken(entity, out token);
+        }
+
         public bool HasPendingDestroy => destroyBuffer.Count > 0;
 
         /// <summary>导出当前世界快照。</summary>
@@ -463,10 +468,21 @@ namespace Core.Core.Entity
 
             if (entity != Arch.Core.Entity.Null)
             {
+                ulong actorArchetypeTokenId = tokenId;
+                if (entity.Has<ArchetypeInfoComponent>())
+                {
+                    var existingInfo = entity.Get<ArchetypeInfoComponent>();
+                    if (existingInfo.ActorArchetypeTokenId != 0)
+                    {
+                        actorArchetypeTokenId = existingInfo.ActorArchetypeTokenId;
+                    }
+                }
+
                 var archetypeInfo = new ArchetypeInfoComponent
                 {
                     IsBoss = isBoss,
                     ArchetypeTokenId = tokenId,
+                    ActorArchetypeTokenId = actorArchetypeTokenId,
                     EnablePhysicsAtSpawn = spawn.EnablePhysics
                 };
                 entity.Set(archetypeInfo);

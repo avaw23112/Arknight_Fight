@@ -113,20 +113,22 @@ namespace Core.Core.Attack
             Register<ArchetypeInfoComponent>(
                 a =>
                 {
-                    var buffer = new byte[10];
+                    var buffer = new byte[18];
                     buffer[0] = a.IsBoss ? (byte)1 : (byte)0;
                     WriteUInt64(buffer, 1, a.ArchetypeTokenId);
-                    buffer[9] = a.EnablePhysicsAtSpawn ? (byte)1 : (byte)0;
+                    WriteUInt64(buffer, 9, a.ActorArchetypeTokenId);
+                    buffer[17] = a.EnablePhysicsAtSpawn ? (byte)1 : (byte)0;
                     return buffer;
                 },
                 bytes =>
                 {
-                    if (bytes == null || bytes.Length < 10) return null;
+                    if (bytes == null || bytes.Length < 18) return null;
                     return new ArchetypeInfoComponent
                     {
                         IsBoss = bytes[0] != 0,
                         ArchetypeTokenId = ReadUInt64(bytes, 1),
-                        EnablePhysicsAtSpawn = bytes[9] != 0
+                        ActorArchetypeTokenId = ReadUInt64(bytes, 9),
+                        EnablePhysicsAtSpawn = bytes[17] != 0
                     };
                 });
         }

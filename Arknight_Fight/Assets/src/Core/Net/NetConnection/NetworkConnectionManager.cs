@@ -2,6 +2,7 @@
 using System.Linq;
 using Arch.Tools;
 using Core.Core.Attack;
+using Core.Core.Actor.Event;
 using Core.Net.Event.LocalEvent;
 using Core.Net.Event.LocalEvent.Server;
 using Core.Net.Event.NetEvent.ClientMessage;
@@ -57,11 +58,11 @@ namespace Core.Net
             NET_EVENTBUS.SubscribeClient<STC_DestroyEntitiesMessage>(OnServerDestroyEntities);
             NET_EVENTBUS.SubscribeClient<STC_EntityWorldStateSyncMessage>(OnServerEntityWorldStateSync);
 
-            // 攻击命中确认
-            NET_EVENTBUS.SubscribeServer<CTS_AttackHitMessage>(OnClientAttackHit);
-            NET_EVENTBUS.SubscribeServer<CTS_AttackHitBatchMessage>(OnClientAttackHitBatch);
-            NET_EVENTBUS.SubscribeClient<STC_AttackHitMessage>(OnServerAttackHit);
-            NET_EVENTBUS.SubscribeClient<STC_AttackHitBatchMessage>(OnServerAttackHitBatch);
+            // Actor攻击同步
+            NET_EVENTBUS.SubscribeClient<STC_ActorAttackMessage>(OnServerActorAttackMessage);
+            NET_EVENTBUS.SubscribeServer<CTS_ActorAttackMessage>(OnClientActorAttackMessage);
+
+
         }
 
         #region 自定义网络事件
@@ -187,39 +188,27 @@ namespace Core.Net
             });
         }
 
-        private void OnClientAttackHit(NetworkConnectionToClient conn, CTS_AttackHitMessage msg)
+        private void OnClientActorAttackMessage(NetworkConnectionToClient conn, CTS_ActorAttackMessage msg)
         {
-            if (!NetworkServer.active) return;
-            layContainer.PostBubble(new LocalSRC_AttackHitEvent
+            if (!NetworkServer.active)
+            {
+                return;
+            }
+
+            layContainer.PostBubble(new LocalSRC_ActorAttackMessage
             {
                 identifyToken = new NetworkIdentifyToken(conn),
-                command = msg.command
+                target = ActorTargetRef.FromEntityToken(msg.targetToken),
+                hitInfo = msg.hitInfo
             });
         }
 
-        private void OnClientAttackHitBatch(NetworkConnectionToClient conn, CTS_AttackHitBatchMessage msg)
+        private void OnServerActorAttackMessage(STC_ActorAttackMessage msg)
         {
-            if (!NetworkServer.active) return;
-            layContainer.PostBubble(new LocalSRC_AttackHitBatchEvent
+            layContainer.PostBubble(new LocalCRS_ActorAttackMessage
             {
-                identifyToken = new NetworkIdentifyToken(conn),
-                batch = msg.batch
-            });
-        }
-
-        private void OnServerAttackHit(STC_AttackHitMessage msg)
-        {
-            layContainer.PostBubble(new LocalCRS_AttackHitEvent
-            {
-                command = msg.command
-            });
-        }
-
-        private void OnServerAttackHitBatch(STC_AttackHitBatchMessage msg)
-        {
-            layContainer.PostBubble(new LocalCRS_AttackHitBatchEvent
-            {
-                batch = msg.batch
+                target = ActorTargetRef.FromEntityToken(msg.targetToken),
+                hitInfo = msg.hitInfo
             });
         }
    

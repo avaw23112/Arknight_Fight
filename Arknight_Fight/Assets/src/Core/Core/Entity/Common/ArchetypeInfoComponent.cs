@@ -9,6 +9,7 @@ namespace Core.Core.Entity
     {
         public bool IsBoss;
         public ulong ArchetypeTokenId;
+        public ulong ActorArchetypeTokenId;
         public bool EnablePhysicsAtSpawn;
     }
 }

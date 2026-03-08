@@ -33,6 +33,7 @@ namespace Core.Core.Entity.Enemy
             {
                 IsBoss = false,
                 ArchetypeTokenId = token.Value,
+                ActorArchetypeTokenId = token.Value,
                 EnablePhysicsAtSpawn = context.Spawn.EnablePhysics
             });
             entity.Set(new ViewComponent { gameObject = null });
