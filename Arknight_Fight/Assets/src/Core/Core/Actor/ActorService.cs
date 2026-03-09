@@ -14,6 +14,7 @@ using LayerBase.DI.Options;
 using LayerBase.Layers;
 using Layers;
 using Mirror;
+using Tools.CommendPipeline.CommendDispatcher;
 
 namespace Core.Core.Actor
 {
@@ -25,10 +26,12 @@ namespace Core.Core.Actor
     {
         private ActorManager actorManager;
         private EntityManager entityManager;
+        private CommendDispatcherManager commendDispatcherManager;
 
         public void ConfigureServices(IServiceCollection services)
         {
             actorManager = new ActorManager();
+            commendDispatcherManager = new CommendDispatcherManager(this);
 
             this.Subscribe<LocalCommend_AttackEvent>(OnLocalAttackCommand);
             this.Subscribe<LocalSRC_ActorAttackMessage>(OnServerReceiveClientAttack);
@@ -38,6 +41,7 @@ namespace Core.Core.Actor
         public void Update()
         {
             actorManager.Update();
+            commendDispatcherManager.Update();
         }
 
         private void EnsureDependencies()
