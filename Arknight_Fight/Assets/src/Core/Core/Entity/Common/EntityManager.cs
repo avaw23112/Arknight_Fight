@@ -16,6 +16,7 @@ using Core.Core.Event;
 using Core.Net.NetEvent.ServerMessage;
 using Core.Net.NetEvent.ClientEvent;
 using Core.Net.NetEventBus;
+using Core.Net.Component;
 using LayerBase.Async;
 using LayerBase.DI;
 using System.Collections.Generic;
@@ -42,6 +43,7 @@ namespace Core.Core.Entity
             typeof(RotationComponent),
             typeof(EnemyTag),
             typeof(ArchetypeInfoComponent),
+            typeof(NetEntityTokenComponent),
             typeof(ViewComponent),
             typeof(EnemyIdentityComponent),
             typeof(EnemyCapabilityMaskComponent),
@@ -84,6 +86,7 @@ namespace Core.Core.Entity
             typeof(RotationComponent),
             typeof(EnemyTag),
             typeof(ArchetypeInfoComponent),
+            typeof(NetEntityTokenComponent),
             typeof(ViewComponent),
             typeof(EnemyIdentityComponent),
             typeof(EnemyCapabilityMaskComponent),
@@ -217,7 +220,8 @@ namespace Core.Core.Entity
 
             var entity = world.Create(new PositionComponent { Value = spawnParams.Position },
                                       new RotationComponent { Value = spawnParams.Rotation },
-                                      default(TTag));
+                                      default(TTag),
+                                      default(NetEntityTokenComponent));
 
             bool enablePhysics = spawnParams.EnablePhysics && archetype.EnablePhysics;
             if (enablePhysics)
@@ -422,6 +426,15 @@ namespace Core.Core.Entity
 
         public bool TryGetToken(Arch.Core.Entity entity, out NetEntityToken token)
         {
+            if (entity != Arch.Core.Entity.Null && entity.Has<NetEntityTokenComponent>())
+            {
+                token = entity.Get<NetEntityTokenComponent>().Token;
+                if (token.IsValid)
+                {
+                    return true;
+                }
+            }
+
             return entityHandleTable.TryGetToken(entity, out token);
         }
 
@@ -512,7 +525,29 @@ namespace Core.Core.Entity
                 resolvedToken = entityHandleTable.Allocate(entity);
             }
 
+            if (entity != Arch.Core.Entity.Null && resolvedToken.IsValid)
+            {
+                WriteNetTokenComponent(entity, resolvedToken);
+            }
+
             return entity;
+        }
+
+        private static void WriteNetTokenComponent(Arch.Core.Entity entity, NetEntityToken token)
+        {
+            var component = new NetEntityTokenComponent
+            {
+                Token = token
+            };
+
+            if (entity.Has<NetEntityTokenComponent>())
+            {
+                entity.Set(component);
+            }
+            else
+            {
+                entity.Add(component);
+            }
         }
 
         private static bool TryResolveToken(bool isBoss, BossArchetypeToken bossToken, EnemyArchetypeToken enemyToken, out ulong tokenId)

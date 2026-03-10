@@ -18,19 +18,18 @@ namespace Tools.CommendPipeline.CommendChannel
     }
 
     /// <summary>
-    /// 小根堆命令频道：
-    /// 1) 写入阶段入堆（按 entity.Id 升序）；
-    /// 2) SwapFrame 阶段按升序弹出到读缓冲；
+    /// 命令频道：
+    /// 1) 写入阶段顺序追加（O(1)）；
+    /// 2) SwapFrame 阶段按 entity.Id 做稳定基数排序（O(n)）；
     /// 3) 读阶段顺序遍历，天然同实体聚集。
     /// </summary>
     public sealed class CommandChannel<TCommand> : ICommendChannel where TCommand : struct, IEntityTargetCommend
     {
-        private TCommand[] writeHeap = new TCommand[64];
-        private ulong[] writeSequence = new ulong[64];
+        private TCommand[] writeBuffer = new TCommand[64];
         private int writeCount;
-        private ulong nextSequence;
 
         private TCommand[] readBuffer = new TCommand[64];
+        private TCommand[] sortBuffer = new TCommand[64];
         private int readCount;
 
         public int Count => readCount;
@@ -40,46 +39,52 @@ namespace Tools.CommendPipeline.CommendChannel
             return readBuffer[index];
         }
 
+        /// <summary>
+        /// 获取当前帧读缓冲区只读视图。
+        /// 仅允许在执行阶段只读使用，且调用方需保证不会并发触发 SwapFrame。
+        /// </summary>
+        public ReadOnlySpan<TCommand> GetReadBufferUnsafe()
+        {
+            return readBuffer.AsSpan(0, readCount);
+        }
+
         public void Enqueue(in TCommand cmd)
         {
             EnsureWriteCapacity(writeCount + 1);
-
-            int index = writeCount;
-            writeHeap[index] = cmd;
-            writeSequence[index] = nextSequence++;
+            writeBuffer[writeCount] = cmd;
             writeCount++;
-
-            SiftUp(index);
         }
 
         public void SwapFrame()
         {
             int count = writeCount;
             EnsureReadCapacity(count);
+            EnsureSortCapacity(count);
 
-            for (int i = 0; i < count; i++)
+            if (count > 0)
             {
-                readBuffer[i] = ExtractMin();
+                Array.Copy(writeBuffer, 0, readBuffer, 0, count);
+                StableSortByEntityId(readBuffer, sortBuffer, count);
             }
 
             readCount = count;
+            writeCount = 0;
         }
 
         private void EnsureWriteCapacity(int target)
         {
-            if (target <= writeHeap.Length)
+            if (target <= writeBuffer.Length)
             {
                 return;
             }
 
-            int newSize = writeHeap.Length;
+            int newSize = writeBuffer.Length;
             while (newSize < target)
             {
                 newSize <<= 1;
             }
 
-            Array.Resize(ref writeHeap, newSize);
-            Array.Resize(ref writeSequence, newSize);
+            Array.Resize(ref writeBuffer, newSize);
         }
 
         private void EnsureReadCapacity(int target)
@@ -98,83 +103,64 @@ namespace Tools.CommendPipeline.CommendChannel
             Array.Resize(ref readBuffer, newSize);
         }
 
-        private TCommand ExtractMin()
+        private void EnsureSortCapacity(int target)
         {
-            TCommand result = writeHeap[0];
-
-            int lastIndex = writeCount - 1;
-            writeCount = lastIndex;
-
-            if (lastIndex > 0)
+            if (target <= sortBuffer.Length)
             {
-                writeHeap[0] = writeHeap[lastIndex];
-                writeSequence[0] = writeSequence[lastIndex];
-                SiftDown(0);
+                return;
             }
 
-            return result;
-        }
-
-        private void SiftUp(int index)
-        {
-            while (index > 0)
+            int newSize = sortBuffer.Length;
+            while (newSize < target)
             {
-                int parent = (index - 1) >> 1;
-                if (!Less(index, parent))
-                {
-                    break;
-                }
-
-                SwapNode(index, parent);
-                index = parent;
-            }
-        }
-
-        private void SiftDown(int index)
-        {
-            while (true)
-            {
-                int left = (index << 1) + 1;
-                if (left >= writeCount)
-                {
-                    return;
-                }
-
-                int right = left + 1;
-                int smallest = left;
-
-                if (right < writeCount && Less(right, left))
-                {
-                    smallest = right;
-                }
-
-                if (!Less(smallest, index))
-                {
-                    return;
-                }
-
-                SwapNode(index, smallest);
-                index = smallest;
-            }
-        }
-
-        private bool Less(int left, int right)
-        {
-            int leftId = writeHeap[left].TargetEntity.Id;
-            int rightId = writeHeap[right].TargetEntity.Id;
-
-            if (leftId != rightId)
-            {
-                return leftId < rightId;
+                newSize <<= 1;
             }
 
-            return writeSequence[left] < writeSequence[right];
+            Array.Resize(ref sortBuffer, newSize);
         }
 
-        private void SwapNode(int left, int right)
+        private static void StableSortByEntityId(TCommand[] source, TCommand[] temp, int count)
         {
-            (writeHeap[left], writeHeap[right]) = (writeHeap[right], writeHeap[left]);
-            (writeSequence[left], writeSequence[right]) = (writeSequence[right], writeSequence[left]);
+            if (count <= 1)
+            {
+                return;
+            }
+
+            const uint signMask = 0x80000000u;
+            TCommand[] src = source;
+            TCommand[] dst = temp;
+            Span<int> counts = stackalloc int[256];
+
+            for (int shift = 0; shift < 32; shift += 8)
+            {
+                counts.Clear();
+
+                for (int i = 0; i < count; i++)
+                {
+                    uint key = ((uint)src[i].TargetEntity.Id) ^ signMask;
+                    int bucket = (int)((key >> shift) & 0xFF);
+                    counts[bucket]++;
+                }
+
+                int running = 0;
+                for (int i = 0; i < counts.Length; i++)
+                {
+                    int bucketCount = counts[i];
+                    counts[i] = running;
+                    running += bucketCount;
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    TCommand cmd = src[i];
+                    uint key = ((uint)cmd.TargetEntity.Id) ^ signMask;
+                    int bucket = (int)((key >> shift) & 0xFF);
+                    int index = counts[bucket]++;
+                    dst[index] = cmd;
+                }
+
+                (src, dst) = (dst, src);
+            }
         }
     }
 

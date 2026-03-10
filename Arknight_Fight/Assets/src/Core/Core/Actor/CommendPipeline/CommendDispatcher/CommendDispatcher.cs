@@ -1,10 +1,82 @@
-﻿using System.Collections.Concurrent;
 using LayerBase.Core.Event;
 using LayerBase.DI;
 using Tools.CommendPipeline.CommendChannel;
 
 namespace Tools.CommendPipeline.CommendDispatcher
 {
+    internal sealed class CommendRingBuffer<T> where T : struct
+    {
+        private T[] buffer;
+        private int head;
+        private int tail;
+        private int count;
+
+        public CommendRingBuffer(int initialCapacity = 64)
+        {
+            if (initialCapacity < 4)
+            {
+                initialCapacity = 4;
+            }
+
+            buffer = new T[initialCapacity];
+        }
+
+        public void Enqueue(in T item)
+        {
+            EnsureCapacity(count + 1);
+            buffer[tail] = item;
+            tail = (tail + 1) % buffer.Length;
+            count++;
+        }
+
+        public bool TryDequeue(out T item)
+        {
+            if (count == 0)
+            {
+                item = default;
+                return false;
+            }
+
+            item = buffer[head];
+            head = (head + 1) % buffer.Length;
+            count--;
+            return true;
+        }
+
+        private void EnsureCapacity(int targetCount)
+        {
+            if (targetCount <= buffer.Length)
+            {
+                return;
+            }
+
+            int newSize = buffer.Length;
+            while (newSize < targetCount)
+            {
+                newSize <<= 1;
+            }
+
+            T[] resized = new T[newSize];
+            if (count > 0)
+            {
+                if (head < tail)
+                {
+                    System.Array.Copy(buffer, head, resized, 0, count);
+                }
+                else
+                {
+                    int rightCount = buffer.Length - head;
+                    System.Array.Copy(buffer, head, resized, 0, rightCount);
+                    System.Array.Copy(buffer, 0, resized, rightCount, tail);
+                }
+            }
+
+            buffer = resized;
+            head = 0;
+            tail = count;
+        }
+    }
+
     public interface ICommendDispatcher
     {
         void Ensure(IService service);
@@ -19,10 +91,12 @@ namespace Tools.CommendPipeline.CommendDispatcher
     /// </summary>
     public abstract class CommendDispatcher<TPayload> : ICommendDispatcher where TPayload : struct
     {
-        private readonly ConcurrentQueue<Commend.Commend<TPayload>> commends =
-            new ConcurrentQueue<Commend.Commend<TPayload>>();
+        // 事件总线在本项目主线程驱动，这里使用无锁环形缓冲替代 ConcurrentQueue。
+        private readonly CommendRingBuffer<Commend.Commend<TPayload>> commends =
+            new CommendRingBuffer<Commend.Commend<TPayload>>();
 
         private bool ensured;
+        protected IService service;
 
         public void Ensure(IService service)
         {
@@ -31,19 +105,20 @@ namespace Tools.CommendPipeline.CommendDispatcher
                 return;
             }
 
+            this.service = service;
             service.Subscribe<Commend.Commend<TPayload>>(OnReceiveCommend);
             ensured = true;
         }
 
         private EventHandledState OnReceiveCommend(in Commend.Commend<TPayload> @event)
         {
-            commends.Enqueue(@event);
+            commends.Enqueue(in @event);
             return EventHandledState.Handled;
         }
 
         public void Dispatch()
         {
-            while (commends.TryDequeue(out var commend))
+            while (commends.TryDequeue(out Commend.Commend<TPayload> commend))
             {
                 OnDispatch(in commend);
             }
