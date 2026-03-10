@@ -1,4 +1,6 @@
+using Arch.Core;
 using Core.Core.Actor.Event;
+using UnityEngine;
 
 namespace Core.Core.Actor.CommendPipeline.Payload
 {
@@ -8,7 +10,12 @@ namespace Core.Core.Actor.CommendPipeline.Payload
     /// </summary>
     public struct ActorAttackPayload
     {
+        public Arch.Core.Entity source;
         public HitInfo hitInfo;
+        public byte interruptLevel;
+        public Vector3 force;
+        public Vector3 hitPoint;
+        public uint flags;
         public bool allowNetBroadcast;
     }
 }

@@ -1,10 +1,14 @@
+using Arch;
 using Core.Core.Actor.CommendPipeline.Payload;
+using Core.Core.Actor.Event;
 using Core.Core.Actor.Extensions;
 using Core.Core.Attack;
 using Core.Core.Entity;
+using Core.Core.Manager;
 using Core.Net.NetEventBus;
+using Core.Net.Event.NetEvent.ClientMessage;
 using Core.Net.NetEvent.ServerMessage;
-using Mirror;
+using LayerBase.DI;
 using Tools.Attributes;
 using Tools.CommendPipeline.Commend;
 using Tools.CommendPipeline.CommendDispatcher;
@@ -20,6 +24,9 @@ namespace Core.Core.Actor.CommendPipeline.Dispatcher
     [CommendDispatcher]
     public sealed class ActorAttackCommendDispatcher : CommendDispatcher<ActorAttackPayload>
     {
+        private EntityManager entityManager;
+        private CharacterManager characterManager;
+
         public override void OnDispatch(in Commend<ActorAttackPayload> commend)
         {
             var channel = GetChannel<PipelineCommend<ActorAttackPayload>>();
@@ -29,21 +36,62 @@ namespace Core.Core.Actor.CommendPipeline.Dispatcher
                 payload = commend.payload
             });
 
-            if (!commend.payload.allowNetBroadcast || !NetworkServer.active)
+            if (!commend.payload.allowNetBroadcast)
             {
                 return;
             }
 
-            if (!commend.entity.TryGetNetToken(out NetEntityToken token))
+            entityManager ??= service.GetService<EntityManager>();
+            characterManager ??= service.GetService<CharacterManager>();
+            if (entityManager == null || !entityManager.TryGetToken(commend.entity, out NetEntityToken token))
             {
                 return;
             }
 
-            NET_EVENTBUS.Broadcast(new STC_ActorAttackMessage
+            ActorSourceRef sourceRef = BuildSourceRef(commend.payload.source);
+            NET_EVENTBUS.SendToServerOrBroadCast(
+                new STC_ActorAttackMessage
+                {
+                    source = sourceRef,
+                    targetToken = token,
+                    hitInfo = commend.payload.hitInfo,
+                    interruptLevel = commend.payload.interruptLevel,
+                    force = commend.payload.force,
+                    hitPoint = commend.payload.hitPoint,
+                    flags = commend.payload.flags
+                },
+                new CTS_ActorAttackMessage
+                {
+                    source = sourceRef,
+                    targetToken = token,
+                    hitInfo = commend.payload.hitInfo,
+                    interruptLevel = commend.payload.interruptLevel,
+                    force = commend.payload.force,
+                    hitPoint = commend.payload.hitPoint,
+                    flags = commend.payload.flags
+                });
+        }
+
+        private ActorSourceRef BuildSourceRef(Arch.Core.Entity source)
+        {
+            if (!source.isVaild())
             {
-                targetToken = token,
-                hitInfo = commend.payload.hitInfo
-            });
+                return default;
+            }
+
+            if (characterManager != null &&
+                characterManager.TryGetIdentifyByEntity(source, out var characterToken))
+            {
+                return ActorSourceRef.FromCharacter(characterToken);
+            }
+
+            if (entityManager != null &&
+                entityManager.TryGetToken(source, out NetEntityToken entityToken))
+            {
+                return ActorSourceRef.FromEntityToken(entityToken);
+            }
+
+            return default;
         }
     }
 }

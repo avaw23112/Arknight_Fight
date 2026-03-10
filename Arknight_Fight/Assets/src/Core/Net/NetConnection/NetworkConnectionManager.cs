@@ -198,8 +198,13 @@ namespace Core.Net
             layContainer.PostBubble(new LocalSRC_ActorAttackMessage
             {
                 identifyToken = new NetworkIdentifyToken(conn),
+                source = msg.source,
                 target = ActorTargetRef.FromEntityToken(msg.targetToken),
-                hitInfo = msg.hitInfo
+                hitInfo = msg.hitInfo,
+                interruptLevel = msg.interruptLevel,
+                force = msg.force,
+                hitPoint = msg.hitPoint,
+                flags = msg.flags
             });
         }
 
@@ -207,8 +212,13 @@ namespace Core.Net
         {
             layContainer.PostBubble(new LocalCRS_ActorAttackMessage
             {
+                source = msg.source,
                 target = ActorTargetRef.FromEntityToken(msg.targetToken),
-                hitInfo = msg.hitInfo
+                hitInfo = msg.hitInfo,
+                interruptLevel = msg.interruptLevel,
+                force = msg.force,
+                hitPoint = msg.hitPoint,
+                flags = msg.flags
             });
         }
    

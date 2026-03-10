@@ -3,6 +3,7 @@ using Arch;
 using Arch.Core.Extensions;
 using Arch.Tools;
 using Core.Core.Context;
+using Core.Core.BuffV2.Runtime;
 using Core.Core.Equip;
 using Core.Core.Skill;
 using Core.Core.StateMachine.StateMachineShell;
@@ -76,6 +77,8 @@ namespace Core.Entity
                 new GravityComponent(),
                 new IsDodgeComponent()
                 );
+
+            BuffEntityBootstrap.EnsurePlaceholderComponents(Entity);
             
         }
 

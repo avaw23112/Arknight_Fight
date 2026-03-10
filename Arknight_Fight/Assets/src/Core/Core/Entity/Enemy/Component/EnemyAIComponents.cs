@@ -1,5 +1,6 @@
 using System;
 using Arch;
+using Core.Core.BuffV2;
 using Core.Core.StatModifier.Buff.Collector;
 using UnityEngine;
 
@@ -140,6 +141,7 @@ namespace Core.Core.Entity.Enemy.Component
         public Arch.Core.Entity Source;
         public int Damage;
         public float PoiseDamage;
+        public bool IsCritical;
         public byte InterruptLevel;
         public Vector3 Force;
         public Vector3 HitPoint;
@@ -150,10 +152,18 @@ namespace Core.Core.Entity.Enemy.Component
     {
         public EnemyBuffCommandType Type;
         public BuffToken BuffToken;
+        public BuffTemplateId TemplateId;
         public float Duration;
         public float FrequenceIntervalOverride;
         public short StackDelta;
         public Arch.Core.Entity Source;
+        public float Chance01;
+        public int StatusTypeId;
+        public int SkillId;
+        public int ImmunityTagId;
+        public float RollValue01;
+        public BuffStatusApplyFlags StatusFlags;
+        public BuffRemoveReason RemoveReason;
     }
 
     public struct CmdFireProjectile

@@ -36,7 +36,12 @@ namespace Core.Core.Actor.CommendPipeline.Dispatcher
                 entity = target,
                 payload = new ActorAttackPayload
                 {
+                    source = Arch.Core.Entity.Null,
                     hitInfo = commend.payload.hitInfo,
+                    interruptLevel = commend.payload.interruptLevel,
+                    force = commend.payload.force,
+                    hitPoint = commend.payload.hitPoint,
+                    flags = commend.payload.flags,
                     allowNetBroadcast = false
                 }
             });

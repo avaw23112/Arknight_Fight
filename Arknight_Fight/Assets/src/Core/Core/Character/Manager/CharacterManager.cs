@@ -239,6 +239,62 @@ namespace Core.Core.Manager
 
             return m_otherCharactersDic.GetValueOrDefault(token);
         }
+
+        public bool TryGetCharacter(NetworkIdentifyToken token, out Character character)
+        {
+            character = null;
+            if (!token.IsValid)
+            {
+                return false;
+            }
+
+            if (m_playerCharacter != null && m_playerCharacter.Identify == token)
+            {
+                character = m_playerCharacter;
+                return true;
+            }
+
+            return m_otherCharactersDic.TryGetValue(token, out character);
+        }
+
+        public bool TryGetCharacterEntity(NetworkIdentifyToken token, out Arch.Core.Entity entity)
+        {
+            entity = Arch.Core.Entity.Null;
+            if (!TryGetCharacter(token, out Character character) || character == null)
+            {
+                return false;
+            }
+
+            entity = character.Entity;
+            return entity != Arch.Core.Entity.Null;
+        }
+
+        public bool TryGetIdentifyByEntity(Arch.Core.Entity entity, out NetworkIdentifyToken identifyToken)
+        {
+            identifyToken = NetworkIdentifyToken.None;
+            if (entity == Arch.Core.Entity.Null)
+            {
+                return false;
+            }
+
+            if (m_playerCharacter != null && m_playerCharacter.Entity == entity)
+            {
+                identifyToken = m_playerCharacter.Identify;
+                return identifyToken.IsValid;
+            }
+
+            foreach (var pair in m_otherCharactersDic)
+            {
+                if (pair.Value != null && pair.Value.Entity == entity)
+                {
+                    identifyToken = pair.Key;
+                    return identifyToken.IsValid;
+                }
+            }
+
+            return false;
+        }
+
         public void ExportState(ref CharactersCurrentState stateSyncEvent)
         {
         }

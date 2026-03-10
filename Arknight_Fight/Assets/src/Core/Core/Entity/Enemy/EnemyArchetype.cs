@@ -146,7 +146,6 @@ namespace Core.Core.Entity.Enemy
                 FinalInterruptLevel = 0,
                 FinalForce = Vector3.zero
             });
-
             entity.Set(new EnemyBuffContainerComponent
             {
                 Active = false,
