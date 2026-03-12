@@ -1,11 +1,14 @@
 using Core.Core.Tool;
 using Core.Core.StateMachine.Combat;
+using Core.Core.Entity.Component;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
     [StateMachine]
     public class TestEquip_PrepareIdle_3_SM : CombatPrepareIdleStateMachineBase
     {
+        public override CombatState CombatState => CombatState.Prepare_3;
+
         protected override string AnimationStateName => "Prepare_Idle_3";
         protected override bool LoopAnimation => true;
         protected override void OnPrepareEnter() { }

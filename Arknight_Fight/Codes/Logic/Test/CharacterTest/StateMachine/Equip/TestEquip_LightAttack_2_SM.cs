@@ -1,5 +1,6 @@
 using Core.Core.Tool;
 using Core.Core.StateMachine.Combat;
+using Core.Core.Entity.Component;
 using Core.Core.Equip.Context;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
@@ -7,6 +8,8 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
     [StateMachine]
     public class TestEquip_LightAttack_2_SM : CombatAttackStateMachineBase
     {
+        public override CombatState CombatState => CombatState.LightAttack_2;
+
         protected override string AnimationStateName => "LightAttack_2";
         protected override EquipAttackWindowKey AttackWindowKey => EquipAttackWindowKey.LightAttack2;
         protected override void OnAttackEnter() { }

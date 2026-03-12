@@ -3,7 +3,7 @@ using Arch;
 using Arch.Core.Extensions;
 using Arch.Tools;
 using Core.Core.Context;
-using Core.Core.BuffV2.Runtime;
+using Core.Core.Entity.Component;
 using Core.Core.Equip;
 using Core.Core.Skill;
 using Core.Core.StateMachine.StateMachineShell;
@@ -75,11 +75,10 @@ namespace Core.Entity
                 new KinematicVelocityComponent(),
                 new KinematicDeltaComponent(),
                 new GravityComponent(),
-                new IsDodgeComponent()
+                new IsDodgeComponent(),
+                new StateMachineComponent()
                 );
 
-            BuffEntityBootstrap.EnsurePlaceholderComponents(Entity);
-            
         }
 
         /// <summary>

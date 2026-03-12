@@ -1,12 +1,15 @@
 ﻿using Core.Core.Equip.Context;
 using Core.Core.StateMachine.Combat;
 using Core.Core.Tool;
+using Core.Core.Entity.Component;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
     [StateMachine]
     public class TestEquip_BlockPush_SM : CombatAttackStateMachineBase
     {
+        public override CombatState CombatState => CombatState.BlockPush;
+
         protected override string AnimationStateName => "BlockPush";
         protected override EquipAttackWindowKey AttackWindowKey => EquipAttackWindowKey.BlockPush;
         protected override void OnAttackEnter()

@@ -1,6 +1,7 @@
 ﻿using System;
 using Arch.Tools;
 using Core.Core.Event;
+using Core.Core.Entity.Component;
 using Core.Core.StateMachine;
 using Core.Core.StateMachine.BaseMotion;
 using Core.Core.StateMachine.Collector;
@@ -39,6 +40,21 @@ namespace Core.Core.Manager
             layerContainer.Subscribe<LocalCommend_ChangeEquipState>(OnLocalEquipStateChangeEvent);
             layerContainer.Subscribe<LocalSRC_ChangeEquipStateMessage>(OnSRCChangeEquipStateMessage);
             layerContainer.Subscribe<LocalCRS_ChangeEquipStateMessage>(OnCRSChangeEquipStateMessage);
+        }
+
+        private static void OverwriteStateMachineComponent(Character character, StateMachine.StateMachine stateMachine)
+        {
+            ref var stateMachineComponent = ref character.Entity.Get<StateMachineComponent>();
+
+            if (stateMachine.MotionState != MotionState.None)
+            {
+                stateMachineComponent.motionState = stateMachine.MotionState;
+            }
+
+            if (stateMachine.CombatState != CombatState.None)
+            {
+                stateMachineComponent.combatState = stateMachine.CombatState;
+            }
         }
 
         private EventHandledState OnCRSChangeEquipStateMessage(in LocalCRS_ChangeEquipStateMessage value)
@@ -156,6 +172,7 @@ namespace Core.Core.Manager
                    targetState.Shell = character.StateMachineShell;
                    character.StateMachineShell.CurrentCharacterStateMachine = targetState;
                    character.StateMachineShell.Character = character;
+                   OverwriteStateMachineComponent(character, character.StateMachineShell.CurrentCharacterStateMachine);
                    character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Local();
                }
                else
@@ -165,6 +182,7 @@ namespace Core.Core.Manager
                    character.StateMachineShell.CurrentCharacterStateMachine.Dispose();
                    character.StateMachineShell.CurrentCharacterStateMachine = targetState;
                    character.StateMachineShell.Character = character;
+                   OverwriteStateMachineComponent(character, character.StateMachineShell.CurrentCharacterStateMachine);
                    character.StateMachineShell.CurrentCharacterStateMachine.OnEnter_Net();
                }
     
@@ -210,6 +228,7 @@ namespace Core.Core.Manager
                     targetState.Shell = character.StateMachineShell;
                     character.StateMachineShell.CurrentEquipStateMachine = targetState;
                     character.StateMachineShell.Character = character;
+                    OverwriteStateMachineComponent(character, character.StateMachineShell.CurrentEquipStateMachine);
                     character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Local();
                 }
                 else
@@ -219,6 +238,7 @@ namespace Core.Core.Manager
                     character.StateMachineShell.CurrentEquipStateMachine.Dispose();
                     character.StateMachineShell.CurrentEquipStateMachine = targetState;
                     character.StateMachineShell.Character = character;
+                    OverwriteStateMachineComponent(character, character.StateMachineShell.CurrentEquipStateMachine);
                     character.StateMachineShell.CurrentEquipStateMachine.OnEnter_Net();
                 }
             }

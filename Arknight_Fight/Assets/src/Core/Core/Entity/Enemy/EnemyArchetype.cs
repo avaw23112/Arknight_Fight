@@ -16,16 +16,19 @@ namespace Core.Core.Entity.Enemy
         /// <summary>
         /// 敌人公共组件初始化入口：EntityManager 创建固定签名后调用，子类可重写。
         /// </summary>
-        public virtual void InitializeEntity(
-            in LogicEntityBuildContext context,
-            EnemyArchetypeToken token,
-            bool enablePhysics,
-            bool enableCollision,
-            in PhysicsProbeConfig probeConfig)
+        public virtual void Initialize()
         {
-            var entity = context.Entity;
-            CombatBaseStatComponent baseStat = CombatBaseStatComponent.Default;
+           
+        }
 
+        internal void InitializeEntity( in LogicEntityBuildContext context,
+                                      EnemyArchetypeToken        token,
+                                      bool                       enablePhysics,
+                                      bool                       enableCollision,
+                                      in PhysicsProbeConfig      probeConfig)
+        {
+             var entity = context.Entity;
+            CombatBaseStatComponent baseStat = CombatBaseStatComponent.Default;
             entity.Set(new PositionComponent { Value = context.Spawn.Position });
             entity.Set(new RotationComponent { Value = context.Spawn.Rotation });
             entity.Set(new EnemyTag());
@@ -74,13 +77,10 @@ namespace Core.Core.Entity.Enemy
                 LastHurtState = EnemyHurtState.None
             });
 
-            entity.Set(new EnemyCommandMailboxComponent());
             entity.Set(new EnemyTargetRequestComponent());
             entity.Set(new EnemyNavRequestComponent());
             entity.Set(new EnemyHitInboxComponent());
-            entity.Set(new EnemyBuffRequestComponent());
-            entity.Set(new EnemyProjectileRequestComponent());
-
+            
             entity.Set(TargetPolicyComponent.Default);
             entity.Set(new EnemyTargetRuntimeComponent
             {

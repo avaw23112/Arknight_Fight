@@ -1,5 +1,6 @@
 using Core.Core.Tool;
 using Core.Core.StateMachine.Combat;
+using Core.Core.Entity.Component;
 using Core.Core.Equip.Context;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
@@ -7,6 +8,8 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
     [StateMachine]
     public class TestEquip_Prepare_3_SM : CombatPrepareStateMachineBase
     {
+        public override CombatState CombatState => CombatState.Prepare_3;
+
         protected override string AnimationStateName => "Prepare_3";
         protected override EquipPrepareWindowKey PrepareWindowKey => EquipPrepareWindowKey.Prepare3;
         protected override void OnPrepareEnter() { }

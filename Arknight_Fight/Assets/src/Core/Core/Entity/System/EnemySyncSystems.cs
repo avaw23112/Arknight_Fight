@@ -19,7 +19,6 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyDirtyFlagsComponent：输出脏位供网络层打包发送。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyDirtyCollectSystem : UpdateSystem<EnemyDirtyFlagsComponent, EnemySyncShadowComponent, PositionComponent, KinematicVelocityComponent, EnemyTargetRuntimeComponent, EnemyCombatRuntimeComponent, EnemyHurtStateComponent>
     {

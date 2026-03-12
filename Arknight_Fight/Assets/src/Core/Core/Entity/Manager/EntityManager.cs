@@ -51,12 +51,9 @@ namespace Core.Core.Entity
             typeof(EnemyBlackboardComponent),
             typeof(EnemyDirtyFlagsComponent),
             typeof(EnemySyncShadowComponent),
-            typeof(EnemyCommandMailboxComponent),
             typeof(EnemyTargetRequestComponent),
             typeof(EnemyNavRequestComponent),
             typeof(EnemyHitInboxComponent),
-            typeof(EnemyBuffRequestComponent),
-            typeof(EnemyProjectileRequestComponent),
             typeof(TargetPolicyComponent),
             typeof(EnemyTargetRuntimeComponent),
             typeof(EnemyPerceptionRuntimeComponent),
@@ -94,12 +91,9 @@ namespace Core.Core.Entity
             typeof(EnemyBlackboardComponent),
             typeof(EnemyDirtyFlagsComponent),
             typeof(EnemySyncShadowComponent),
-            typeof(EnemyCommandMailboxComponent),
             typeof(EnemyTargetRequestComponent),
             typeof(EnemyNavRequestComponent),
             typeof(EnemyHitInboxComponent),
-            typeof(EnemyBuffRequestComponent),
-            typeof(EnemyProjectileRequestComponent),
             typeof(TargetPolicyComponent),
             typeof(EnemyTargetRuntimeComponent),
             typeof(EnemyPerceptionRuntimeComponent),
@@ -165,7 +159,7 @@ namespace Core.Core.Entity
             var entity = CreateEnemyEntity(enablePhysics);
             var ctx = new LogicEntityBuildContext(world, entity, spawnParams);
             archetype.InitializeEntity(in ctx, token, enablePhysics, archetype.EnableCollision, probeConfig);
-
+            archetype.Initialize();
             object viewKey = archetype.GetViewKey();
             GameObject view = viewPool?.Rent(viewKey, spawnParams);
             if (view != null)

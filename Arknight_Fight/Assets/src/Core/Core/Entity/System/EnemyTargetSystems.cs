@@ -1,8 +1,6 @@
-using Arch;
-using Arch.Core;
+﻿using Arch;
 using Arch.Core.Extensions;
 using Arch.Tools.Pool;
-using Attributes;
 using Core.Core.Entity.Enemy.Component;
 using Core.Entity;
 using UnityEngine;

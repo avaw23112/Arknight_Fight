@@ -2,11 +2,9 @@
 using Arch.Tools;
 using Assets.HotFix.Test.CharacterTest.Character;
 using Assets.HotFix.Test.CharacterTest.Equip;
-using Attributes;
 using Core.Core.Collector;
 using Core.Core.Event;
 using Core.Core.StatModifier.Equip.Collector;
-using Core.InputSystem.Event.Commend;
 using Core.InputSystem.Event.InteractLayerEvent;
 using Core.Net;
 using Events;

@@ -1,12 +1,15 @@
 using Core.Core.StateMachine.Combat;
 using Core.Core.StateMachine.Equip;
 using Core.Core.Tool;
+using Core.Core.Entity.Component;
 
 namespace Assets.HotFix.Test.CharacterTest.StateMachine.Equip
 {
     [StateMachine]
     public class TestEquip_Idle_SM:CombatIdleStateMachineBase
     {
+        public override CombatState CombatState => CombatState.Idle;
+
         protected override void ChangeToLightAttack()
         {
            Shell.ChangeEquipState<TestEquip_LightAttack_1_SM>();

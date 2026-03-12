@@ -18,6 +18,7 @@ namespace Core.Core.StateMachine.Combat
         protected virtual bool LoopAnimation => false;
         protected abstract string AnimationStateName { get; }
         
+
         /// <summary>
         /// 可修改当前状态的速度
         /// </summary>

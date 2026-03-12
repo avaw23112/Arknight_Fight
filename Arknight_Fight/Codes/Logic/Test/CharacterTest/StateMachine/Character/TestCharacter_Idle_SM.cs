@@ -1,4 +1,5 @@
 using Arch.Tools;
+using Core.Core.Entity.Component;
 using Core.Core.StateMachine.BaseMotion;
 using Core.Core.Tool;
 using Core.InputSystem.CharacterControlEvent;
@@ -8,6 +9,8 @@ namespace Assets.HotFix.Test.CharacterTest.StateMachine.Character
     [StateMachine]
     public class TestCharacter_Idle_SM : CharacterIdleStateMachineBase
     {
+        public override MotionState MotionState => MotionState.Idle;
+
         protected override void ChangeToMove()
         {
             Shell.ChangeState<TestCharacter_Move_SM>();
