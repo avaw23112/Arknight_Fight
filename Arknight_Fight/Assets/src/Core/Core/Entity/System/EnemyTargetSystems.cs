@@ -18,7 +18,6 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyLodComponent：控制感知刷新频率。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyTargetSenseBroadphaseSystem : UpdateSystem<EnemyLodComponent, PositionComponent, RotationComponent, TargetPolicyComponent, EnemyPerceptionRuntimeComponent, EnemyTargetRuntimeComponent>
     {
@@ -104,7 +103,13 @@ namespace Core.Core.Entity.Enemy.System
 
             ListPool<Arch.Core.Entity>.Release(candidates);
         }
-
+        
+        /// <summary>
+        /// 判断两个世界坐标点之间是否存在“视线可达”。就是从起点看向终点，中间没有任何碰撞体挡住。
+        /// </summary>
+        /// <param name="origin"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
         private static bool HasLineOfSight(in Vector3 origin, in Vector3 target)
         {
             Vector3 from = origin + Vector3.up * 1.0f;
@@ -121,7 +126,6 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyBlackboardComponent：输出 threat 分数，供业务 AI 读取。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyTargetScoreSystem : UpdateSystem<EnemyPerceptionRuntimeComponent, TargetPolicyComponent, EnemyBlackboardComponent>
     {
@@ -148,7 +152,6 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyDirtyFlagsComponent：目标变化时标记脏位。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyTargetCommitSystem : UpdateSystem<EnemyTargetRequestComponent, EnemyPerceptionRuntimeComponent, EnemyTargetRuntimeComponent, EnemyBlackboardComponent, TargetPolicyComponent, EnemyDirtyFlagsComponent>
     {
@@ -209,7 +212,6 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyDirtyFlagsComponent：在目标丢失时标记同步脏位。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyTargetLostSystem : UpdateSystem<EnemyTargetRuntimeComponent, TargetPolicyComponent, PositionComponent, EnemyDirtyFlagsComponent>
     {

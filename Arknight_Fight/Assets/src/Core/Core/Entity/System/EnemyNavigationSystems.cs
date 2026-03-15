@@ -20,11 +20,10 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyDirtyFlagsComponent：标记导航状态变更供网络同步。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyNavRequestResolveSystem : UpdateSystem<EnemyNavRequestComponent, EnemyNavRuntimeComponent, EnemyTargetRuntimeComponent, PositionComponent, EnemyDirtyFlagsComponent>
     {
-        private const float CellSize = 0.5f;
+        private const float DefaultCellSize = 0.5f;
 
         protected override void Run(Arch.Core.Entity entity, ref EnemyNavRequestComponent request, ref EnemyNavRuntimeComponent nav, ref EnemyTargetRuntimeComponent targetRuntime, ref PositionComponent position, ref EnemyDirtyFlagsComponent dirty)
         {
@@ -82,8 +81,9 @@ namespace Core.Core.Entity.Enemy.System
             }
 
             // 请求解析完成后统一刷新当前/目标栅格坐标与重规划时间戳。
-            nav.CurrentCell = ToCell(position.Value, CellSize);
-            nav.GoalCell = ToCell(nav.TargetPos, CellSize);
+            float cellSize = EnemyFlowFieldRuntime.GetCellSizeOrDefault(DefaultCellSize);
+            nav.CurrentCell = ToCell(position.Value, cellSize);
+            nav.GoalCell = ToCell(nav.TargetPos, cellSize);
             nav.LastPathTick = (uint)Time.frameCount;
             dirty.Flags |= EnemyDirtyFlags.Navigation;
         }
@@ -136,11 +136,10 @@ namespace Core.Core.Entity.Enemy.System
     /// - EnemyTargetRuntimeComponent：兜底更新目标位置。
     /// </summary>
     [System]
-    
     [Preserve]
     public class EnemyFlowFieldSampleSystem : UpdateSystem<EnemyNavRuntimeComponent, NavPolicyComponent, PositionComponent, EnemyTargetRuntimeComponent>
     {
-        private const float CellSize = 0.5f;
+        private const float DefaultCellSize = 0.5f;
 
         protected override void Run(Arch.Core.Entity entity, ref EnemyNavRuntimeComponent nav, ref NavPolicyComponent policy, ref PositionComponent position, ref EnemyTargetRuntimeComponent targetRuntime)
         {
@@ -152,15 +151,17 @@ namespace Core.Core.Entity.Enemy.System
             }
 
             // 优先用导航目标实体位置刷新目标点，其次用锁敌目标位置兜底。
+            float cellSize = EnemyFlowFieldRuntime.GetCellSizeOrDefault(DefaultCellSize);
+
             if (nav.TargetEntity != Arch.Core.Entity.Null && world.IsAlive(nav.TargetEntity) && nav.TargetEntity.Has<PositionComponent>())
             {
                 nav.TargetPos = nav.TargetEntity.Get<PositionComponent>().Value;
-                nav.GoalCell = ToCell(nav.TargetPos, CellSize);
+                nav.GoalCell = ToCell(nav.TargetPos, cellSize);
             }
             else if (targetRuntime.CurrentTarget != Arch.Core.Entity.Null && world.IsAlive(targetRuntime.CurrentTarget) && targetRuntime.CurrentTarget.Has<PositionComponent>())
             {
                 nav.TargetPos = targetRuntime.CurrentTarget.Get<PositionComponent>().Value;
-                nav.GoalCell = ToCell(nav.TargetPos, CellSize);
+                nav.GoalCell = ToCell(nav.TargetPos, cellSize);
             }
 
             Vector3 toTarget = nav.TargetPos - position.Value;
@@ -193,7 +194,7 @@ namespace Core.Core.Entity.Enemy.System
             }
 
             // 中远距离使用 Flow Field 采样方向。
-            nav.PreferredDir = EnemyFlowFieldRuntime.SampleDirection(position.Value, nav.GoalCell, CellSize);
+            nav.PreferredDir = EnemyFlowFieldRuntime.SampleDirection(position.Value, nav.FieldId, nav.FieldVersion, nav.GoalCell, cellSize);
         }
 
         private static Vector2Int ToCell(in Vector3 pos, float cellSize)
